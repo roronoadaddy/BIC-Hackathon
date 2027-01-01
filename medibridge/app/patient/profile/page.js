@@ -1,7 +1,7 @@
 import ProfileForm from "../../../features/profile/profile-form";
 
 export const metadata = {
-  title: "Settings",
+  title: "Profile",
 };
 
 export default function PatientProfilePage() {

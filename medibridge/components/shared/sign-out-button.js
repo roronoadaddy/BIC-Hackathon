@@ -8,6 +8,11 @@ import Icon from "../ui/icon";
 
 export default function SignOutButton({ className }) {
   const { signOut } = usePortal();
+  return <SessionButton className={className} signOut={signOut} />;
+}
+
+export function SessionButton({ className, signOut }) {
+  const demo = !signOut;
   const dialog = useRef(null);
   const titleId = useId();
   const [open, setOpen] = useState(false);
@@ -19,7 +24,7 @@ export default function SignOutButton({ className }) {
     setPending(true);
     setError("");
     try {
-      const result = await signOut();
+      const result = await signOut?.();
       if (result?.error) throw result.error;
       window.location.replace("/");
     } catch {
@@ -31,7 +36,7 @@ export default function SignOutButton({ className }) {
   return (
     <>
       <button className={className} type="button" onClick={() => { setError(""); setOpen(true); }}>
-        <Icon name="logout" size={18} /> Log out
+        <Icon name="logout" size={18} /> {demo ? "Exit demo" : "Log out"}
       </button>
       {open && createPortal(
         <dialog
@@ -44,12 +49,12 @@ export default function SignOutButton({ className }) {
           onCancel={(event) => { if (pending) event.preventDefault(); }}
           onClose={() => setOpen(false)}
         >
-          <h2 id={titleId} className="text-xl font-extrabold">Sign out?</h2>
-          <p className="mt-2 text-muted">Are you sure you want to sign out of MediBridge?</p>
+          <h2 id={titleId} className="text-xl font-extrabold">{demo ? "Exit demo?" : "Sign out?"}</h2>
+          <p className="mt-2 text-muted">{demo ? "Return to the MediBridge landing page?" : "Are you sure you want to sign out of MediBridge?"}</p>
           {error && <p role="alert" className="mt-3 text-danger">{error}</p>}
           <div className="mt-5 flex justify-end gap-3">
             <Button autoFocus kind="outline" disabled={pending} onClick={() => dialog.current?.close()}>Cancel</Button>
-            <Button disabled={pending} onClick={confirm}>{pending ? "Signing out…" : "Sign out"}</Button>
+            <Button disabled={pending} onClick={confirm}>{demo ? "Exit demo" : pending ? "Signing out…" : "Sign out"}</Button>
           </div>
         </dialog>,
         document.body,

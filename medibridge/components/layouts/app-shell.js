@@ -45,8 +45,6 @@ export default function AppShell({ section, children }) {
     error,
     setError,
     onlineNow,
-    simulateOffline,
-    goOfflineToggle,
     notice,
     dayLabel,
   } = usePortal();
@@ -58,8 +56,10 @@ export default function AppShell({ section, children }) {
   const firstRender = useRef(true);
 
   const current = findNavItem(section, pathname);
+
   const title = current ? current.label : section.portal;
   const accountName = me?.full_name || "Your account";
+  const settingsHref = section.preferences.find(item => item.icon === "settings")?.href;
   const helpHref =
     section.preferences.find((item) => item.icon === "help")?.href ?? "/patient/help";
   const personalizationHref =
@@ -91,7 +91,7 @@ export default function AppShell({ section, children }) {
   if (wrongWorkspace) return <WorkspaceState message="Opening your workspace…" />;
 
   return (
-    <div className="min-h-dvh">
+    <div className={`min-h-dvh ${menu.workspace}`}>
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-[224px] flex-col border-r border-line bg-white md:flex xl:w-[248px]">
         <div className="flex h-[73px] items-center border-b border-line px-6">
           <Brand />
@@ -106,7 +106,7 @@ export default function AppShell({ section, children }) {
               return (
                 <Link
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left font-bold ${
+                  className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left font-bold transition-[background-color,color,box-shadow] duration-200 ${
                     active ? "bg-mist ring-1 ring-inset ring-[#bce9f9]" : "hover:bg-paper"
                   }`}
                   href={item.href}
@@ -150,17 +150,7 @@ export default function AppShell({ section, children }) {
                 <p className="truncate font-extrabold">{accountName} {isDoctor && <DoctorBadge approved={myDoctor?.approved} />}</p>
                 <p className="text-sm text-muted">{section.role} account</p>
               </div>
-              <AccountPreferenceLinks profileHref={section.account.href} personalizationHref={personalizationHref} helpHref={helpHref} onNavigate={() => setAccountMenu(false)} />
-              <button
-                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-paper"
-                onClick={() => {
-                  goOfflineToggle();
-                  setAccountMenu(false);
-                }}
-                type="button"
-              >
-                <Icon name="pulse" size={18} /> {simulateOffline ? "End offline demo" : "Simulate offline"}
-              </button>
+              <AccountPreferenceLinks profileHref={section.account.href} settingsHref={settingsHref} personalizationHref={personalizationHref} helpHref={helpHref} onNavigate={() => setAccountMenu(false)} />
               <SignOutButton className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-[#ffe2ec]" />
             </section>
           )}
@@ -173,7 +163,7 @@ export default function AppShell({ section, children }) {
             <Brand />
           </div>
           <div className="hidden items-center gap-2 font-bold md:flex">
-            <span className="text-muted">{section.portal}</span>
+            <Link className={menu.portal} href="/">{section.portal}</Link>
             <Icon name="chevron" size={14} />
             <span>{title}</span>
           </div>
@@ -241,17 +231,7 @@ export default function AppShell({ section, children }) {
                 <p className="truncate font-extrabold">{accountName} {isDoctor && <DoctorBadge approved={myDoctor?.approved} />}</p>
                 <p className="text-sm text-muted">{section.role} account</p>
               </div>
-              <AccountPreferenceLinks profileHref={section.account.href} personalizationHref={personalizationHref} helpHref={helpHref} onNavigate={() => setAccountMenu(false)} />
-              <button
-                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-paper"
-                onClick={() => {
-                  goOfflineToggle();
-                  setAccountMenu(false);
-                }}
-                type="button"
-              >
-                <Icon name="pulse" size={18} /> {simulateOffline ? "End offline demo" : "Simulate offline"}
-              </button>
+              <AccountPreferenceLinks profileHref={section.account.href} settingsHref={settingsHref} personalizationHref={personalizationHref} helpHref={helpHref} onNavigate={() => setAccountMenu(false)} />
               <SignOutButton className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-[#ffe2ec]" />
             </section>
           )}
@@ -270,11 +250,6 @@ export default function AppShell({ section, children }) {
               <span className="font-bold">
                 Offline · You can browse what has already loaded.
               </span>
-              {simulateOffline && (
-                <Button kind="outline" onClick={goOfflineToggle}>
-                  Go back online
-                </Button>
-              )}
             </div>
           )}
           {error && (
@@ -315,7 +290,7 @@ export default function AppShell({ section, children }) {
           )}
 
           {/* Keep the route mounted for Next.js navigation validation while the session loads. */}
-          <div hidden={!ready}>{children}</div>
+          <div key={pathname} className={menu.page} hidden={!ready}>{children}</div>
 
           <footer className="mt-7 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-line pt-3 text-muted">
             <span className="inline-flex items-center gap-2">
@@ -337,7 +312,7 @@ export default function AppShell({ section, children }) {
           return (
             <Link
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-xs font-bold ${
+              className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-xs font-bold transition-colors duration-200 ${
                 active ? "bg-mist" : ""
               }`}
               href={item.href}

@@ -15,10 +15,11 @@ export default function DemoShell({ section, accountName, children }) {
   const [accountMenu, setAccountMenu] = useState(false);
   const [demoName, setDemoName] = useState(accountName);
   const dashboardHref = section === "patient" ? "/demo/patient" : "/demo/doctor";
+  const settingsHref = `/demo/${section}/settings`;
   const helpHref = `/demo/${section}/help`;
   const profileHref = section === "patient" ? "/demo/patient/profile" : "/demo/doctor/profile";
   const personalizationHref = section === "patient" ? "/demo/patient/personalization" : "/demo/doctor/personalization";
-  const pageLabel = pathname === profileHref ? "Profile & settings" : pathname === personalizationHref ? "Personalization" : pathname === helpHref ? "Help & support" : section === "patient" ? "Home" : "Dashboard";
+  const pageLabel = pathname === settingsHref ? "Settings" : pathname === profileHref ? "Profile" : pathname === personalizationHref ? "Personalization" : pathname === helpHref ? "Help & support" : section === "patient" ? "Home" : "Dashboard";
   const nav = section === "patient"
     ? [
         { label: "Home", icon: "home", href: dashboardHref, active: pathname === dashboardHref },
@@ -110,7 +111,7 @@ export default function DemoShell({ section, accountName, children }) {
                 <p className="truncate font-extrabold">{demoName} {section === "doctor" && <DoctorBadge approved demo />}</p>
                 <p className="text-sm text-muted">{section === "patient" ? "Patient Demo Account" : "Doctor Demo Account"}</p>
               </div>
-              <AccountPreferenceLinks profileHref={profileHref} personalizationHref={personalizationHref} helpHref={helpHref} onNavigate={() => setAccountMenu(false)} />
+              <AccountPreferenceLinks profileHref={profileHref} settingsHref={settingsHref} personalizationHref={personalizationHref} helpHref={helpHref} onNavigate={() => setAccountMenu(false)} />
             </section>
           )}
         </div>
@@ -120,7 +121,7 @@ export default function DemoShell({ section, accountName, children }) {
         <header className="relative z-10 flex h-[73px] items-center justify-between gap-2 border-b border-line bg-white px-4 sm:px-6 xl:px-8">
           <div className="md:hidden"><Brand /></div>
           <div className="hidden items-center gap-2 font-bold md:flex">
-            <span className="text-muted">{section === "patient" ? "Patient portal" : "Doctor portal"}</span>
+            <Link className={menu.portal} href="/">{section === "patient" ? "Patient portal" : "Doctor portal"}</Link>
             <Icon name="chevron" size={14} />
             <span>{pageLabel}</span>
           </div>
@@ -150,12 +151,12 @@ export default function DemoShell({ section, accountName, children }) {
               <p className="truncate font-extrabold">{demoName} {section === "doctor" && <DoctorBadge approved demo />}</p>
               <p className="text-sm text-muted">{section === "patient" ? "Patient Demo Account" : "Doctor Demo Account"}</p>
             </div>
-            <AccountPreferenceLinks profileHref={profileHref} personalizationHref={personalizationHref} helpHref={helpHref} onNavigate={() => setAccountMenu(false)} />
+            <AccountPreferenceLinks profileHref={profileHref} settingsHref={settingsHref} personalizationHref={personalizationHref} helpHref={helpHref} onNavigate={() => setAccountMenu(false)} />
           </section>
         )}
 
         <main className="mx-auto max-w-[1440px] px-4 pt-5 pb-28 outline-none sm:px-6 md:pb-6 xl:px-8 xl:pt-7">
-          {children}
+          <div key={pathname} className={menu.page}>{children}</div>
           <footer className="mt-7 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-line pt-3 text-muted">
             <span className="inline-flex items-center gap-2">
               <Icon name="shield" size={17} /> Demo workspace · Fictional Nepali data

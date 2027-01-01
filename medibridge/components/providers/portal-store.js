@@ -61,7 +61,8 @@ function isoDate([year, month, day]) {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-export default function PortalProvider({ today, children }) {
+export default function PortalProvider({ children }) {
+  const [today, setToday] = useState(null);
   // loading -> ready | signed-out | error. Every screen renders inside this, so
   // the three states are handled once, here.
   const [status, setStatus] = useState("loading");
@@ -76,9 +77,9 @@ export default function PortalProvider({ today, children }) {
     appointments: [],
     checks: [],
     emergencyRequests: [],
+    photo: "",
   });
   const [online, setOnline] = useState(true);
-  const [simulateOffline, setSimulateOffline] = useState(false);
 
   const load = useCallback(async (includePhoto = false) => {
     const supabase = createClient();
@@ -142,8 +143,9 @@ export default function PortalProvider({ today, children }) {
       city: null,
       created_at: null,
     }));
+    setToday(todayParts());
     setRows(previous => ({
-      photo: includePhoto ? settings.data?.photo : previous.photo,
+      photo: includePhoto ? (settings.data?.photo ?? "") : previous.photo,
       profiles: [...(profiles.data ?? []), ...careTeamProfiles],
       doctors: (doctors.data ?? []).map((doctor) => ({
         ...doctor,
@@ -266,7 +268,7 @@ export default function PortalProvider({ today, children }) {
     );
 
     const myDoctor = isDoctor ? (doctorsById.get(meId) ?? null) : null;
-    const onlineNow = online && !simulateOffline;
+    const onlineNow = online;
 
     function requireOnline() {
       if (onlineNow) return true;
@@ -686,14 +688,9 @@ export default function PortalProvider({ today, children }) {
       patients,
       schedule: myDoctor?.weekdays ?? [],
       accepting: myDoctor?.accepting ?? false,
-      dayLabel: (offset, options) => formatDay(today, offset, options),
+      dayLabel: (offset, options) => today ? formatDay(today, offset, options) : "",
       weekdayOf: (offset) => formatDay(today, offset, { weekday: "long" }),
       onlineNow,
-      simulateOffline,
-      goOfflineToggle() {
-        setSimulateOffline((was) => !was);
-        setError("");
-      },
       requireOnline,
       addAppointment,
       updateAppointment,
@@ -718,7 +715,6 @@ export default function PortalProvider({ today, children }) {
     error,
     notice,
     online,
-    simulateOffline,
     load,
   ]);
 

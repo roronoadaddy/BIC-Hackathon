@@ -18,7 +18,7 @@ import {
 } from "recharts";
 import { usePortal } from "../../../components/providers/portal-store";
 import { Badge, Button, Tile, card, field } from "../../../components/ui/primitives";
-import { dayOffset, formatDay } from "../../../lib/utils";
+import { dayOffset, formatDay, todayParts } from "../../../lib/utils";
 
 const RANGES = [
   { days: 30, label: "Last 30 days", bucketSize: 1 },
@@ -368,16 +368,17 @@ export default function AnalyticsView() {
   const [exportError, setExportError] = useState("");
   const [exporting, setExporting] = useState("");
   const range = RANGES.find((item) => item.days === days) ?? RANGES[1];
+  const reportToday = Array.isArray(today) ? today : todayParts();
   const report = useMemo(
     () =>
       buildReport(
         uniqueProfiles(profiles),
         doctors,
         appointments,
-        today,
+        reportToday,
         range,
       ),
-    [profiles, doctors, appointments, today, range],
+    [profiles, doctors, appointments, reportToday, range],
   );
   const totalRoles = report.roleCounts.reduce((total, item) => total + item.value, 0);
   const maxSpecialty = Math.max(1, ...report.topSpecialties.map((item) => item.value));

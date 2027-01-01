@@ -13,7 +13,8 @@ export const navigation = {
       { label: "Health history", href: "/patient/history", icon: "clock" },
     ],
     preferences: [
-      { label: "Settings", href: "/patient/profile", icon: "settings" },
+      { label: "Profile", href: "/patient/profile", icon: "user" },
+      { label: "Settings", href: "/patient/settings", icon: "settings" },
       { label: "Personalization", href: "/patient/personalization", icon: "spark" },
       { label: "Help & support", href: "/patient/help", icon: "help" },
     ],
@@ -39,6 +40,7 @@ export const navigation = {
       { label: "Profile", href: "/doctor/profile", icon: "user" },
     ],
     preferences: [
+      { label: "Settings", href: "/doctor/settings", icon: "settings" },
       { label: "Personalization", href: "/doctor/personalization", icon: "spark" },
       { label: "Help & support", href: "/doctor/help", icon: "help" },
     ],
@@ -59,13 +61,16 @@ export const navigation = {
       { label: "Requests", href: "/emergency/requests", icon: "file" },
       { label: "Tracking", href: "/emergency/tracking", icon: "pin" },
     ],
-    preferences: [],
+    preferences: [
+      { label: "Profile", href: "/emergency/profile", icon: "user" },
+      { label: "Settings", href: "/emergency/settings", icon: "settings" },
+    ],
     mobile: [
       { label: "Dashboard", href: "/emergency/dashboard", icon: "ambulance", urgent: true },
       { label: "Requests", href: "/emergency/requests", icon: "file" },
       { label: "Tracking", href: "/emergency/tracking", icon: "pin" },
     ],
-    account: { href: "/emergency/dashboard" },
+    account: { href: "/emergency/profile" },
   },
   admin: {
     roleId: "admin",
@@ -79,7 +84,8 @@ export const navigation = {
       { label: "Ambulances", href: "/admin/ambulances", icon: "ambulance", urgent: true },
     ],
     preferences: [
-      { label: "Profile & settings", href: "/admin/profile", icon: "settings" },
+      { label: "Profile", href: "/admin/profile", icon: "user" },
+      { label: "Settings", href: "/admin/settings", icon: "settings" },
       { label: "Personalization", href: "/admin/personalization", icon: "spark" },
       { label: "Help & support", href: "/admin/help", icon: "help" },
     ],

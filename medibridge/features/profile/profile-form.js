@@ -5,8 +5,6 @@ import { authenticatedFetch } from "../../lib/supabase/client";
 import { useState } from "react";
 import DoctorBadge from "../../components/ui/doctor-badge";
 import ProfileDetails from "./profile-details";
-import SignOutButton from "../../components/shared/sign-out-button";
-import Icon from "../../components/ui/icon";
 import { Avatar, Button, Heading, Input, card } from "../../components/ui/primitives";
 import { usePortal } from "../../components/providers/portal-store";
 import { WEEKDAYS } from "../../constants/workspace";
@@ -25,8 +23,6 @@ export default function ProfileForm({ viewer }) {
     setAccepting,
     toggleWeekday,
     setError,
-    simulateOffline,
-    goOfflineToggle,
   } = usePortal();
   const isDoctor = viewer === "doctor";
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -150,7 +146,7 @@ export default function ProfileForm({ viewer }) {
         </p>
       )}
       {me?.id && <ProfileDetails key={me.id} userId={me.id} />}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="max-w-2xl">
         <form
           className={`${card} grid gap-4 p-5`}
           onSubmit={formSubmit((data) => {
@@ -253,15 +249,6 @@ export default function ProfileForm({ viewer }) {
           )}
           <Button type="submit">Save profile</Button>
         </form>
-
-        <section className={`${card} grid content-start justify-items-start gap-3 p-5`}>
-          <h2 className="text-lg font-extrabold">Session</h2>
-          <p className="text-muted">Your details are saved to your account.</p>
-          <Button kind="outline" onClick={goOfflineToggle}>
-            {simulateOffline ? "End offline simulation" : "Simulate offline"}
-          </Button>
-          <SignOutButton className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-line bg-white px-4 py-2 text-sm font-extrabold hover:bg-paper" />
-        </section>
       </div>
     </>
   );
