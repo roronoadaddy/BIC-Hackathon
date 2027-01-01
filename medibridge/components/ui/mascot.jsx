@@ -330,252 +330,252 @@ export default function Mascot({ size = 340, controls = true, interactive = true
 
   return (
     <Paint.Provider value={paint}>
-    <div className="mb-root" style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 12, maxWidth: "100%" }}>
-      <style>{CSS}</style>
+      <div className="mb-root" style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 12, maxWidth: "100%" }}>
+        <style>{CSS}</style>
 
-      <div ref={bubbleRef} key={bubble} className="mb-pop" role="status" style={{ background: "#fff", color: "#14213d", border: "2px solid #14213d", borderRadius: 18, padding: "10px 16px", fontSize: 14, fontWeight: 700, textAlign: "center", maxWidth: size, transition: "height 300ms ease, opacity 300ms ease" }}>
-        {bubble}
-      </div>
+        <div ref={bubbleRef} key={bubble} className="mb-pop" role="status" style={{ background: "#fff", color: "#14213d", border: "2px solid #14213d", borderRadius: 18, padding: "10px 16px", fontSize: 14, fontWeight: 700, textAlign: "center", maxWidth: size, transition: "height 300ms ease, opacity 300ms ease" }}>
+          {bubble}
+        </div>
 
-      <Visual
-        type={interactive ? "button" : undefined}
-        onClick={interactive ? tap : undefined}
-        onDoubleClick={interactive ? () => show("dance", 4000) : undefined}
-        onPointerEnter={interactive ? () => setHover(true) : undefined}
-        onPointerLeave={interactive ? () => setHover(false) : undefined}
-        aria-label="Doctor mascot. Press to change mood."
-        role={interactive ? undefined : "img"}
-        style={{ background: "none", border: 0, padding: 0, cursor: interactive ? "pointer" : "default", width: size, maxWidth: "100%", touchAction: "manipulation" }}
-      >
-        <div style={{ perspective: 900 }}>
-        <div ref={tiltRef}>
-        <svg ref={svgRef} viewBox="0 0 300 410" width="100%" style={{ filter: "drop-shadow(0 10px 10px rgba(60,30,10,.18))" }}>
-          <defs>
-            <pattern id={`${id}d`} width="26" height="30" patternUnits="userSpaceOnUse" x="7" y="4">
-              <rect width="26" height="30" fill="#f6b7a0" />
-              <path d="M13 0L26 15L13 30L0 15Z" fill="#c63d45" />
-              <path d="M13 5L22 15L13 25L4 15Z" fill="#fbe0c4" />
-              <path d="M13 9L18 15L13 21L8 15Z" fill="#6e2138" />
-              <path d="M13 13l2 2-2 2-2-2z" fill="#f29a45" />
-              <path d="M0 0l5 0-5 6zM26 0l-5 0 5 6zM0 30l5 0-5-6zM26 30l-5 0 5-6z" fill="#4b5563" />
-            </pattern>
-            <radialGradient id={`${id}skin`} cx=".36" cy=".3" r=".8">
-              <stop offset="0" stopColor="#fff0dc" />
-              <stop offset=".55" stopColor="#ffd0a6" />
-              <stop offset="1" stopColor="#e79c74" />
-            </radialGradient>
-            <radialGradient id={`${id}coat`} cx=".4" cy=".25" r=".85">
-              <stop offset="0" stopColor="#ffffff" />
-              <stop offset=".6" stopColor="#f0f3fa" />
-              <stop offset="1" stopColor="#b9c2d8" />
-            </radialGradient>
-            <radialGradient id={`${id}hair`} cx=".38" cy=".2" r=".9">
-              <stop offset="0" stopColor="#a86a47" />
-              <stop offset=".55" stopColor="#74402a" />
-              <stop offset="1" stopColor="#43200f" />
-            </radialGradient>
-            <radialGradient id={`${id}shoe`} cx=".36" cy=".3" r=".8">
-              <stop offset="0" stopColor="#d98a5c" />
-              <stop offset=".6" stopColor="#96502e" />
-              <stop offset="1" stopColor="#55260f" />
-            </radialGradient>
-            <radialGradient id={`${id}shirt`} cx=".36" cy=".3" r=".8">
-              <stop offset="0" stopColor="#ff6a6a" />
-              <stop offset="1" stopColor="#a81f31" />
-            </radialGradient>
-            <radialGradient id={`${id}iris`} cx=".5" cy=".75" r=".8">
-              <stop offset="0" stopColor="#b8683a" />
-              <stop offset=".6" stopColor="#6b3420" />
-              <stop offset="1" stopColor="#2b1008" />
-            </radialGradient>
-            <radialGradient id={`${id}metal`} cx=".36" cy=".3" r=".8">
-              <stop offset="0" stopColor="#ffffff" />
-              <stop offset=".45" stopColor="#bcc4d4" />
-              <stop offset="1" stopColor="#646d82" />
-            </radialGradient>
-            <radialGradient id={`${id}shade`} cx=".34" cy=".25" r=".85">
-              <stop offset="0" stopColor="#ffffff" stopOpacity=".55" />
-              <stop offset=".45" stopColor="#ffffff" stopOpacity="0" />
-              <stop offset="1" stopColor="#3a0d12" stopOpacity=".55" />
-            </radialGradient>
-            <radialGradient id={`${id}floor`} cx=".5" cy=".5" r=".5">
-              <stop offset="0" stopColor="#3b2308" stopOpacity=".42" />
-              <stop offset="1" stopColor="#3b2308" stopOpacity="0" />
-            </radialGradient>
-            <linearGradient id={`${id}pants`} x1="0" x2="1">
-              <stop offset="0" stopColor="#b4b6be" />
-              <stop offset="1" stopColor="#62646d" />
-            </linearGradient>
-          </defs>
+        <Visual
+          type={interactive ? "button" : undefined}
+          onClick={interactive ? tap : undefined}
+          onDoubleClick={interactive ? () => show("dance", 4000) : undefined}
+          onPointerEnter={interactive ? () => setHover(true) : undefined}
+          onPointerLeave={interactive ? () => setHover(false) : undefined}
+          aria-label="Doctor mascot. Press to change mood."
+          role={interactive ? undefined : "img"}
+          style={{ background: "none", border: 0, padding: 0, cursor: interactive ? "pointer" : "default", width: size, maxWidth: "100%", touchAction: "manipulation" }}
+        >
+          <div style={{ perspective: 900 }}>
+            <div ref={tiltRef}>
+              <svg ref={svgRef} viewBox="0 0 300 410" width="100%" style={{ filter: "drop-shadow(0 10px 10px rgba(60,30,10,.18))" }}>
+                <defs>
+                  <pattern id={`${id}d`} width="26" height="30" patternUnits="userSpaceOnUse" x="7" y="4">
+                    <rect width="26" height="30" fill="#f6b7a0" />
+                    <path d="M13 0L26 15L13 30L0 15Z" fill="#c63d45" />
+                    <path d="M13 5L22 15L13 25L4 15Z" fill="#fbe0c4" />
+                    <path d="M13 9L18 15L13 21L8 15Z" fill="#6e2138" />
+                    <path d="M13 13l2 2-2 2-2-2z" fill="#f29a45" />
+                    <path d="M0 0l5 0-5 6zM26 0l-5 0 5 6zM0 30l5 0-5-6zM26 30l-5 0 5-6z" fill="#4b5563" />
+                  </pattern>
+                  <radialGradient id={`${id}skin`} cx=".36" cy=".3" r=".8">
+                    <stop offset="0" stopColor="#fff0dc" />
+                    <stop offset=".55" stopColor="#ffd0a6" />
+                    <stop offset="1" stopColor="#e79c74" />
+                  </radialGradient>
+                  <radialGradient id={`${id}coat`} cx=".4" cy=".25" r=".85">
+                    <stop offset="0" stopColor="#ffffff" />
+                    <stop offset=".6" stopColor="#f0f3fa" />
+                    <stop offset="1" stopColor="#b9c2d8" />
+                  </radialGradient>
+                  <radialGradient id={`${id}hair`} cx=".38" cy=".2" r=".9">
+                    <stop offset="0" stopColor="#a86a47" />
+                    <stop offset=".55" stopColor="#74402a" />
+                    <stop offset="1" stopColor="#43200f" />
+                  </radialGradient>
+                  <radialGradient id={`${id}shoe`} cx=".36" cy=".3" r=".8">
+                    <stop offset="0" stopColor="#d98a5c" />
+                    <stop offset=".6" stopColor="#96502e" />
+                    <stop offset="1" stopColor="#55260f" />
+                  </radialGradient>
+                  <radialGradient id={`${id}shirt`} cx=".36" cy=".3" r=".8">
+                    <stop offset="0" stopColor="#ff6a6a" />
+                    <stop offset="1" stopColor="#a81f31" />
+                  </radialGradient>
+                  <radialGradient id={`${id}iris`} cx=".5" cy=".75" r=".8">
+                    <stop offset="0" stopColor="#b8683a" />
+                    <stop offset=".6" stopColor="#6b3420" />
+                    <stop offset="1" stopColor="#2b1008" />
+                  </radialGradient>
+                  <radialGradient id={`${id}metal`} cx=".36" cy=".3" r=".8">
+                    <stop offset="0" stopColor="#ffffff" />
+                    <stop offset=".45" stopColor="#bcc4d4" />
+                    <stop offset="1" stopColor="#646d82" />
+                  </radialGradient>
+                  <radialGradient id={`${id}shade`} cx=".34" cy=".25" r=".85">
+                    <stop offset="0" stopColor="#ffffff" stopOpacity=".55" />
+                    <stop offset=".45" stopColor="#ffffff" stopOpacity="0" />
+                    <stop offset="1" stopColor="#3a0d12" stopOpacity=".55" />
+                  </radialGradient>
+                  <radialGradient id={`${id}floor`} cx=".5" cy=".5" r=".5">
+                    <stop offset="0" stopColor="#3b2308" stopOpacity=".42" />
+                    <stop offset="1" stopColor="#3b2308" stopOpacity="0" />
+                  </radialGradient>
+                  <linearGradient id={`${id}pants`} x1="0" x2="1">
+                    <stop offset="0" stopColor="#b4b6be" />
+                    <stop offset="1" stopColor="#62646d" />
+                  </linearGradient>
+                </defs>
 
-          <g ref={shadowRef}>
-            <ellipse cx="150" cy="390" rx="104" ry="18" fill={url("floor")} />
-          </g>
-
-          <g key={jump} className={jump ? "mb-jump o" : ""}>
-            <g className={`${motion} o`}>
-              <g className="mb-breathe o">
-                {/* legs and shoes */}
-                <g stroke={COAT_LINE} strokeWidth="3" strokeLinejoin="round">
-                  <path d="M114 326h33l-3 52h-27zM153 326h33l-3 52h-27z" fill={url("pants")} />
-                </g>
-                <g fill={url("shoe")} stroke={LINE} strokeWidth="3">
-                  <path d="M118 374h27v14q-1 7-18 6t-24-3q-2-12 15-17z" />
-                  <path d="M155 374h27q17 5 15 17-7 2-24 3t-18-6z" />
+                <g ref={shadowRef}>
+                  <ellipse cx="150" cy="390" rx="104" ry="18" fill={url("floor")} />
                 </g>
 
-                {/* coat */}
-                <path d="M112 232 Q150 220 188 232 Q204 240 203 270 L206 345 Q150 358 94 345 L97 270 Q96 240 112 232Z" fill={url("coat")} stroke={COAT_LINE} strokeWidth="2.5" />
-                {/* shoe shine, coat folds and the shadow the head casts */}
-                <path d="M124 380q8-4 14 0M162 380q8-4 14 0" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="3" strokeLinecap="round" />
-                <path d="M105 292q10 22 4 48M196 290q-11 24-3 52" fill="none" stroke="#a9b3cc" strokeWidth="4" strokeLinecap="round" opacity=".6" />
-                <ellipse cx="150" cy="235" rx="46" ry="14" fill="#1d2748" opacity=".18" />
-                <path d="M130 228 L150 284 L170 228Z" fill={url("shirt")} stroke={LINE} strokeWidth="3" strokeLinejoin="round" />
-                <path d="M150 240v40" stroke={LINE} strokeWidth="2" />
-                <g fill="none" stroke={COAT_LINE} strokeWidth="3" strokeLinejoin="round">
-                  <path d="M130 228 L124 262 L134 266 L129 272 L150 300 L171 272 L166 266 L176 262 L170 228" />
-                  <path d="M150 300v50M108 308h28v26q-14 6-28 0zM164 308h28v26q-14 6-28 0z" />
+                <g key={jump} className={jump ? "mb-jump o" : ""}>
+                  <g className={`${motion} o`}>
+                    <g className="mb-breathe o">
+                      {/* legs and shoes */}
+                      <g stroke={COAT_LINE} strokeWidth="3" strokeLinejoin="round">
+                        <path d="M114 326h33l-3 52h-27zM153 326h33l-3 52h-27z" fill={url("pants")} />
+                      </g>
+                      <g fill={url("shoe")} stroke={LINE} strokeWidth="3">
+                        <path d="M118 374h27v14q-1 7-18 6t-24-3q-2-12 15-17z" />
+                        <path d="M155 374h27q17 5 15 17-7 2-24 3t-18-6z" />
+                      </g>
+
+                      {/* coat */}
+                      <path d="M112 232 Q150 220 188 232 Q204 240 203 270 L206 345 Q150 358 94 345 L97 270 Q96 240 112 232Z" fill={url("coat")} stroke={COAT_LINE} strokeWidth="2.5" />
+                      {/* shoe shine, coat folds and the shadow the head casts */}
+                      <path d="M124 380q8-4 14 0M162 380q8-4 14 0" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="3" strokeLinecap="round" />
+                      <path d="M105 292q10 22 4 48M196 290q-11 24-3 52" fill="none" stroke="#a9b3cc" strokeWidth="4" strokeLinecap="round" opacity=".6" />
+                      <ellipse cx="150" cy="235" rx="46" ry="14" fill="#1d2748" opacity=".18" />
+                      <path d="M130 228 L150 284 L170 228Z" fill={url("shirt")} stroke={LINE} strokeWidth="3" strokeLinejoin="round" />
+                      <path d="M150 240v40" stroke={LINE} strokeWidth="2" />
+                      <g fill="none" stroke={COAT_LINE} strokeWidth="3" strokeLinejoin="round">
+                        <path d="M130 228 L124 262 L134 266 L129 272 L150 300 L171 272 L166 266 L176 262 L170 228" />
+                        <path d="M150 300v50M108 308h28v26q-14 6-28 0zM164 308h28v26q-14 6-28 0z" />
+                      </g>
+                      {[312, 336].map((y) => <circle key={y} cx="157" cy={y} r="4" fill="#dfe2e8" stroke={COAT_LINE} strokeWidth="2" />)}
+
+                      {/* stethoscope */}
+                      <g fill="none" stroke="#4a4e58" strokeWidth="6" strokeLinecap="round">
+                        <path d="M124 228 C112 258 112 278 118 292 M176 228 C190 248 190 266 184 276" />
+                      </g>
+                      <circle cx="184" cy="282" r="10" fill={url("metal")} stroke={COAT_LINE} strokeWidth="2.5" />
+                      <path d="M109 304q-4-16 9-16t9 16" fill="none" stroke="#4a4e58" strokeWidth="4" />
+
+                      <g>
+                        <rect x="164" y="292" width="30" height="13" rx="3" fill="#fff" stroke={COAT_LINE} strokeWidth="1.5" />
+                        <circle cx="170" cy="298.5" r="3" fill="#d9363e" />
+                        <path d="M177 296h12M177 301h8" stroke="#8b93a7" strokeWidth="1.5" strokeLinecap="round" />
+                      </g>
+
+                      <Arms mood={mood} />
+
+                      {/* head */}
+                      <g ref={headRef}>
+                        <g ref={earsRef}>
+                          {[78, 222].map((x) => (
+                            <g key={x}>
+                              <circle cx={x} cy="168" r="19" fill={url("skin")} stroke={LINE} strokeWidth="3" />
+                              <circle cx={x} cy="169" r="9" fill="#f3a985" />
+                            </g>
+                          ))}
+                        </g>
+                        <path d="M84 112 Q150 82 216 112 L218 170 Q214 228 150 228 Q86 228 82 170Z" fill={url("skin")} stroke={LINE} strokeWidth="2.5" />
+                        {/* forehead shadow under the hair */}
+                        <path d="M88 136 Q116 142 130 128 Q142 142 166 146 L162 134 Q186 144 208 130 L210 124 L90 124Z" fill="#b8603d" opacity=".28" />
+                        <path d="M82 154 Q76 108 96 96 L208 96 Q226 112 218 154 Q208 142 206 118 Q184 134 160 122 L166 136 Q140 132 130 118 Q116 132 96 128 Q94 146 82 154Z" fill={url("hair")} stroke={LINE} strokeWidth="2.5" strokeLinejoin="round" />
+                        <path d="M98 122q8-14 30-16M136 120q8 8 22 11M188 128q12-6 17-16" fill="none" stroke="#c98a62" strokeWidth="3" strokeLinecap="round" opacity=".6" />
+
+                        {/* Dhaka topi, with a shading layer for volume */}
+                        <g ref={hatRef}>
+                          <path d="M80 112 L94 58 Q102 38 128 26 Q150 12 166 20 Q204 36 212 62 L222 112 Q150 94 80 112Z" fill={`url(#${id}d)`} stroke={LINE} strokeWidth="3" strokeLinejoin="round" />
+                          <path d="M80 112 L94 58 Q102 38 128 26 Q150 12 166 20 Q204 36 212 62 L222 112 Q150 94 80 112Z" fill={url("shade")} />
+                          <path d="M104 52q18-24 48-30" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".5" />
+                          <path d="M83 107Q150 89 219 107" fill="none" stroke="#5b1d2b" strokeWidth="6" opacity=".55" />
+                        </g>
+
+                        <g ref={faceRef}>
+                          {/* brows */}
+                          <g stroke={LINE} strokeWidth="6" strokeLinecap="round" fill="none">
+                            <path d={mood === "surprised" ? "M107 127q10-8 21-4M172 123q11-4 21 4" : mood === "dizzy" ? "M108 140l20-7M172 133l20 7" : "M108 137q10-6 20-3M172 134q10-3 20 3"} />
+                          </g>
+
+                          {/* eyes */}
+                          {mood === "dizzy" ? (
+                            [118, 182].map((x) => (
+                              <path key={x} className="mb-spin" d={`M${x} 162a3 3 0 013 3 6 6 0 01-9 2 9 9 0 012-14 12 12 0 0117 9`} fill="none" stroke={LINE} strokeWidth="3" strokeLinecap="round" />
+                            ))
+                          ) : closed ? (
+                            <path d="M106 160q12 11 24 0M170 160q12 11 24 0" fill="none" stroke={LINE} strokeWidth="4" strokeLinecap="round" />
+                          ) : (
+                            <g
+                              className="mb-blink o"
+                              ref={blinkRef}
+                              style={{ animationDuration: "5.3s" }}
+                            >
+                              {[118, 182].map((x, i) => (
+                                <g key={x}>
+                                  <ellipse cx={x} cy="161" rx="14" ry="16" fill="#fff" stroke={LINE} strokeWidth="2.500" />
+                                  <g ref={(el) => { pupils.current[i] = el; }}>
+                                    <circle cx={x} cy="162" r={mood === "surprised" ? 7.5 : 11} fill={url("iris")} />
+                                    <circle cx={x} cy="162" r="5" fill="#25100a" />
+                                    <circle cx={x + 3.500} cy="157" r="3.500" fill="#fff" />
+                                    <circle cx={x - 3} cy="167" r="1.800" fill="#fff" />
+                                  </g>
+                                </g>
+                              ))}
+                            </g>
+                          )}
+
+                          {/* glasses with a soft shadow and lens glare */}
+                          <g fill="none" stroke="#a4502c" strokeOpacity=".22" strokeWidth="4" transform="translate(1 5)">
+                            <rect x="97" y="142" width="43" height="38" rx="13" />
+                            <rect x="160" y="142" width="43" height="38" rx="13" />
+                          </g>
+                          <path d="M104 155l9-9M167 155l9-9" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".7" />
+                          <g fill="none" stroke="#7b3f28" strokeWidth="4">
+                            <rect x="97" y="142" width="43" height="38" rx="13" />
+                            <rect x="160" y="142" width="43" height="38" rx="13" />
+                            <path d="M140 155q10-6 20 0M97 156l-15 4M203 156l15 4" />
+                          </g>
+
+                          <g fill="#ff8f8f" opacity={happy || mood === "love" ? 0.75 : 0.35}>
+                            <ellipse cx="103" cy="190" rx="13" ry="8" />
+                            <ellipse cx="197" cy="190" rx="13" ry="8" />
+                          </g>
+                          <ellipse cx="150" cy="176" rx="6" ry="4.5" fill="#f2ab85" />
+                          <ellipse cx="148" cy="174.5" rx="2.5" ry="1.8" fill="#fff" opacity=".7" />
+                          <Mouth mood={mood} happy={happy} />
+                        </g>
+                      </g>
+                    </g>
+                  </g>
                 </g>
-                {[312, 336].map((y) => <circle key={y} cx="157" cy={y} r="4" fill="#dfe2e8" stroke={COAT_LINE} strokeWidth="2" />)}
 
-                {/* stethoscope */}
-                <g fill="none" stroke="#4a4e58" strokeWidth="6" strokeLinecap="round">
-                  <path d="M124 228 C112 258 112 278 118 292 M176 228 C190 248 190 266 184 276" />
-                </g>
-                <circle cx="184" cy="282" r="10" fill={url("metal")} stroke={COAT_LINE} strokeWidth="2.5" />
-                <path d="M109 304q-4-16 9-16t9 16" fill="none" stroke="#4a4e58" strokeWidth="4" />
-
-                <g>
-                  <rect x="164" y="292" width="30" height="13" rx="3" fill="#fff" stroke={COAT_LINE} strokeWidth="1.5" />
-                  <circle cx="170" cy="298.5" r="3" fill="#d9363e" />
-                  <path d="M177 296h12M177 301h8" stroke="#8b93a7" strokeWidth="1.5" strokeLinecap="round" />
-                </g>
-
-                <Arms mood={mood} />
-
-                {/* head */}
-                <g ref={headRef}>
-                  <g ref={earsRef}>
-                  {[78, 222].map((x) => (
-                    <g key={x}>
-                      <circle cx={x} cy="168" r="19" fill={url("skin")} stroke={LINE} strokeWidth="3" />
-                      <circle cx={x} cy="169" r="9" fill="#f3a985" />
+                {/* effects */}
+                {(mood === "love" || mood === "thumbs" || mood === "listen") &&
+                  [[52, 150, 0], [254, 130, 0.8], [236, 180, 1.6]].map(([x, y, delay]) => (
+                    <g key={x} transform={`translate(${x} ${y})`}>
+                      <g className="mb-float" style={{ animationDelay: `${delay}s` }}>
+                        <path d={HEART} fill="#ff729f" transform="scale(1.3)" />
+                      </g>
                     </g>
                   ))}
+                {mood === "listen" && <path className="mb-beat" d="M20 190h14l7-18 10 34 8-16h13" fill="none" stroke="#ff729f" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />}
+                {mood === "dance" && (
+                  <g fill="#0b6f99" fontSize="30">
+                    <text className="mb-float" x="44" y="170">♪</text>
+                    <text className="mb-float" x="248" y="150" style={{ animationDelay: "1s" }}>♫</text>
                   </g>
-                  <path d="M84 112 Q150 82 216 112 L218 170 Q214 228 150 228 Q86 228 82 170Z" fill={url("skin")} stroke={LINE} strokeWidth="2.5" />
-                  {/* forehead shadow under the hair */}
-                  <path d="M88 136 Q116 142 130 128 Q142 142 166 146 L162 134 Q186 144 208 130 L210 124 L90 124Z" fill="#b8603d" opacity=".28" />
-                  <path d="M82 154 Q76 108 96 96 L208 96 Q226 112 218 154 Q208 142 206 118 Q184 134 160 122 L166 136 Q140 132 130 118 Q116 132 96 128 Q94 146 82 154Z" fill={url("hair")} stroke={LINE} strokeWidth="2.5" strokeLinejoin="round" />
-                  <path d="M98 122q8-14 30-16M136 120q8 8 22 11M188 128q12-6 17-16" fill="none" stroke="#c98a62" strokeWidth="3" strokeLinecap="round" opacity=".6" />
+                )}
+                {mood === "sleep" &&
+                  [0, 1, 2].map((i) => (
+                    <text key={i} className="mb-float" x={224 + i * 16} y={110 - i * 18} fill="#0b6f99" fontSize={18 + i * 6} fontWeight="700" style={{ animationDelay: `${i * 0.6}s` }}>z</text>
+                  ))}
+              </svg>
+            </div>
+          </div>
+        </Visual>
 
-                  {/* Dhaka topi, with a shading layer for volume */}
-                  <g ref={hatRef}>
-                  <path d="M80 112 L94 58 Q102 38 128 26 Q150 12 166 20 Q204 36 212 62 L222 112 Q150 94 80 112Z" fill={`url(#${id}d)`} stroke={LINE} strokeWidth="3" strokeLinejoin="round" />
-                  <path d="M80 112 L94 58 Q102 38 128 26 Q150 12 166 20 Q204 36 212 62 L222 112 Q150 94 80 112Z" fill={url("shade")} />
-                  <path d="M104 52q18-24 48-30" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".5" />
-                  <path d="M83 107Q150 89 219 107" fill="none" stroke="#5b1d2b" strokeWidth="6" opacity=".55" />
-                  </g>
-
-                  <g ref={faceRef}>
-                  {/* brows */}
-                  <g stroke={LINE} strokeWidth="6" strokeLinecap="round" fill="none">
-                    <path d={mood === "surprised" ? "M107 127q10-8 21-4M172 123q11-4 21 4" : mood === "dizzy" ? "M108 140l20-7M172 133l20 7" : "M108 137q10-6 20-3M172 134q10-3 20 3"} />
-                  </g>
-
-                  {/* eyes */}
-                  {mood === "dizzy" ? (
-                    [118, 182].map((x) => (
-                      <path key={x} className="mb-spin" d={`M${x} 162a3 3 0 013 3 6 6 0 01-9 2 9 9 0 012-14 12 12 0 0117 9`} fill="none" stroke={LINE} strokeWidth="3" strokeLinecap="round" />
-                    ))
-                  ) : closed ? (
-                    <path d="M106 160q12 11 24 0M170 160q12 11 24 0" fill="none" stroke={LINE} strokeWidth="4" strokeLinecap="round" />
-                  ) : (
-                    <g
-                      className="mb-blink o"
-                      ref={blinkRef}
-                      style={{ animationDuration: "5.3s" }}
-                    >
-                      {[118, 182].map((x, i) => (
-                        <g key={x}>
-                          <ellipse cx={x} cy="161" rx="14" ry="16" fill="#fff" stroke={LINE} strokeWidth="2.500" />
-                          <g ref={(el) => { pupils.current[i] = el; }}>
-                            <circle cx={x} cy="162" r={mood === "surprised" ? 7.5 : 11} fill={url("iris")} />
-                            <circle cx={x} cy="162" r="5" fill="#25100a" />
-                            <circle cx={x + 3.500} cy="157" r="3.500" fill="#fff" />
-                            <circle cx={x - 3} cy="167" r="1.800" fill="#fff" />
-                          </g>
-                        </g>
-                      ))}
-                    </g>
-                  )}
-
-                  {/* glasses with a soft shadow and lens glare */}
-                  <g fill="none" stroke="#a4502c" strokeOpacity=".22" strokeWidth="4" transform="translate(1 5)">
-                    <rect x="97" y="142" width="43" height="38" rx="13" />
-                    <rect x="160" y="142" width="43" height="38" rx="13" />
-                  </g>
-                  <path d="M104 155l9-9M167 155l9-9" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".7" />
-                  <g fill="none" stroke="#7b3f28" strokeWidth="4">
-                    <rect x="97" y="142" width="43" height="38" rx="13" />
-                    <rect x="160" y="142" width="43" height="38" rx="13" />
-                    <path d="M140 155q10-6 20 0M97 156l-15 4M203 156l15 4" />
-                  </g>
-
-                  <g fill="#ff8f8f" opacity={happy || mood === "love" ? 0.75 : 0.35}>
-                    <ellipse cx="103" cy="190" rx="13" ry="8" />
-                    <ellipse cx="197" cy="190" rx="13" ry="8" />
-                  </g>
-                  <ellipse cx="150" cy="176" rx="6" ry="4.5" fill="#f2ab85" />
-                  <ellipse cx="148" cy="174.5" rx="2.5" ry="1.8" fill="#fff" opacity=".7" />
-                  <Mouth mood={mood} happy={happy} />
-                  </g>
-                </g>
-              </g>
-            </g>
-          </g>
-
-          {/* effects */}
-          {(mood === "love" || mood === "thumbs" || mood === "listen") &&
-            [[52, 150, 0], [254, 130, 0.8], [236, 180, 1.6]].map(([x, y, delay]) => (
-              <g key={x} transform={`translate(${x} ${y})`}>
-                <g className="mb-float" style={{ animationDelay: `${delay}s` }}>
-                  <path d={HEART} fill="#ff729f" transform="scale(1.3)" />
-                </g>
-              </g>
+        {controls && (
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, maxWidth: size + 60 }}>
+            {Object.entries(MOODS).map(([key, { label }]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={mood === key}
+                onClick={() => { dozed.current = false; show(key); }}
+                style={{ cursor: "pointer", borderRadius: 999, border: "1.5px solid #14213d", padding: "6px 14px", fontSize: 13, fontWeight: 700, background: mood === key ? "#14213d" : "#fff", color: mood === key ? "#fff" : "#14213d" }}
+              >
+                {label}
+              </button>
             ))}
-          {mood === "listen" && <path className="mb-beat" d="M20 190h14l7-18 10 34 8-16h13" fill="none" stroke="#ff729f" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />}
-          {mood === "dance" && (
-            <g fill="#0b6f99" fontSize="30">
-              <text className="mb-float" x="44" y="170">♪</text>
-              <text className="mb-float" x="248" y="150" style={{ animationDelay: "1s" }}>♫</text>
-            </g>
-          )}
-          {mood === "sleep" &&
-            [0, 1, 2].map((i) => (
-              <text key={i} className="mb-float" x={224 + i * 16} y={110 - i * 18} fill="#0b6f99" fontSize={18 + i * 6} fontWeight="700" style={{ animationDelay: `${i * 0.6}s` }}>z</text>
-            ))}
-        </svg>
-        </div>
-        </div>
-      </Visual>
-
-      {controls && (
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, maxWidth: size + 60 }}>
-          {Object.entries(MOODS).map(([key, { label }]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={mood === key}
-              onClick={() => { dozed.current = false; show(key); }}
-              style={{ cursor: "pointer", borderRadius: 999, border: "1.5px solid #14213d", padding: "6px 14px", fontSize: 13, fontWeight: 700, background: mood === key ? "#14213d" : "#fff", color: mood === key ? "#fff" : "#14213d" }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+          </div>
+        )}
+      </div>
     </Paint.Provider>
   );
 }

@@ -61,12 +61,12 @@ export default function PatientDemoPage() {
             const Action = href ? Link : "div";
             return (
               <Action {...(href ? { href } : { "aria-disabled": true })} className={`${card} group flex min-w-0 ${href ? "" : "cursor-not-allowed"} flex-col items-start p-3.5 transition-all hover:-translate-y-0.5 hover:border-[#5ba6bf] hover:bg-paper sm:p-4`} key={title}>
-                <span className="flex w-full items-center justify-between gap-1">
+                <span key="action-icon" className="flex w-full items-center justify-between gap-1">
                   <Tile icon={icon} tone={tone} />
                   <Icon className="text-muted" name="arrow" size={17} />
                 </span>
-                <span className="mt-3 text-[15px] font-extrabold sm:text-base">{title}</span>
-                <span className="mt-1.5 text-sm leading-relaxed text-muted">{desc}</span>
+                <span key="action-title" className="mt-3 text-[15px] font-extrabold sm:text-base">{title}</span>
+                <span key="action-description" className="mt-1.5 text-sm leading-relaxed text-muted">{desc}</span>
               </Action>
             );
           })}
