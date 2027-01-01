@@ -1,10 +1,16 @@
 import { createGeminiClient } from "../../../../lib/ai/gemini";
+import {
+  DR_SETU_KNOWLEDGE,
+  CLINICAL_GUIDANCE,
+  ROUTE_ACTIONS,
+  detectRouteAction,
+} from "../../../../lib/ai/dr-setu-knowledge";
 
 const GEMINI_MODEL = "gemini-2.5-flash";
 
 const INTENTS = {
   report: {
-    words: ["report", "lab", "blood", "test", "result", "prescription", "medicine", "upload", "explain"],
+    words: ["report", "lab", "blood", "test", "result", "prescription", "medicine", "upload", "explain", "receipt", "bill", "invoice"],
     response:
       "Upload a report or prescription from the patient workspace. MediBridge reads the file and gives a plain-language explanation with questions for your doctor. AI can make mistakes, so confirm every result with your doctor.",
   },
@@ -77,6 +83,40 @@ function localResponse(message, history = []) {
     .map((item) => item.content)
     .join(" ");
   const context = normalize(recent);
+  const emergencyRedFlags =
+    normalized.includes("chest pain") ||
+    normalized.includes("cannot breathe") ||
+    normalized.includes("can't breathe") ||
+    normalized.includes("unconscious") ||
+    normalized.includes("severe bleeding") ||
+    normalized.includes("stroke") ||
+    normalized.includes("anaphylaxis");
+  if (emergencyRedFlags) {
+    return {
+      answer: "This may be an emergency. Call 102 now in Nepal. If safe, have someone stay with you and move to a nearby emergency department.",
+      action: ROUTE_ACTIONS.emergency,
+    };
+  }
+  if (
+    normalized.includes("headache") ||
+    normalized.includes("fever") ||
+    normalized.includes("cough") ||
+    normalized.includes("rash") ||
+    normalized.includes("vomit") ||
+    normalized.includes("diarrhea") ||
+    normalized.includes("dizzy")
+  ) {
+    return {
+      answer: "Tell me the age group, how long it has lasted, severity, and any red flags such as breathing difficulty, confusion, fainting, severe weakness, dehydration, or severe pain. A doctor should review persistent or worsening symptoms.",
+      action: ROUTE_ACTIONS.doctor,
+    };
+  }
+  if (normalized.includes("receipt") || normalized.includes("bill") || normalized.includes("invoice")) {
+    return {
+      answer: "MediBridge has no separate receipt or bill upload page. If your receipt is a medical report or prescription, open Reports & prescriptions and upload a fictional PDF/JPG/PNG. For a general shopping bill or payment receipt, MediBridge cannot upload it.",
+      action: ROUTE_ACTIONS.report,
+    };
+  }
   let best = { intent: "unknown", score: 0 };
 
   Object.entries(INTENTS).forEach(([intent, config]) => {
@@ -95,9 +135,16 @@ function localResponse(message, history = []) {
   }
 
   if (best.score === 0) {
-    return "I can help with reports, doctor search, booking, recovery, emergency demo or the patient/doctor workspace. Which one would you like to explore?";
+    return {
+      answer: "I can guide you through reports/prescriptions, doctor search, booking, appointments, recovery, emergency demo, patient/doctor/admin portals or the public demo. Which one would you like to explore?",
+      action: null,
+    };
   }
-  return INTENTS[best.intent].response;
+  const actionKey = detectRouteAction(message);
+  return {
+    answer: INTENTS[best.intent].response,
+    action: actionKey ? ROUTE_ACTIONS[actionKey] : null,
+  };
 }
 
 export async function POST(request) {
@@ -111,7 +158,7 @@ export async function POST(request) {
       client = createGeminiClient("GEMINI_API_KEY_1");
     } catch {
       return Response.json({
-        answer: localResponse(userMessage, messages),
+        ...localResponse(userMessage, messages),
         mode: "offline",
         notice: "Live AI is not configured. Dr.Setu is using the local care guide.",
       });
@@ -127,15 +174,18 @@ export async function POST(request) {
         })),
         config: {
           temperature: 0.25,
-          maxOutputTokens: 260,
+          maxOutputTokens: 180,
           systemInstruction:
-            "You are Dr.Setu, the friendly MediBridge care guide. Answer in simple English for Nepal. Use only MediBridge's scope: report/prescription explanation, doctor specialty suggestion, fixed-slot booking, doctor dashboard, emergency demo, and recovery check-in. Never diagnose or change treatment. For real emergencies say call 102 now. Tell users AI can make mistakes and to confirm with a doctor. Keep answers under 120 words.",
+            `You are Dr.Setu, the friendly MediBridge care guide for Nepal. Use this exact website knowledge:
+${DR_SETU_KNOWLEDGE}
+${CLINICAL_GUIDANCE}
+Use the clinical reasoning level for medical questions. Use the website knowledge for navigation. Answer in simple starter-friendly English. Never diagnose, prescribe or change treatment. For a real emergency say call 102 now. Tell users AI can make mistakes and to confirm with a doctor. If asked about a receipt/bill, say there is no separate receipt page; only medical reports/prescriptions are supported. If a requested page is protected, explain that sign-in may be required.`,
         },
       });
     } catch (error) {
       console.error("Google AI Studio request failed.", error);
       return Response.json({
-        answer: localResponse(userMessage, messages),
+        ...localResponse(userMessage, messages),
         mode: "offline",
         notice: "Live AI is temporarily unavailable. Dr.Setu switched to the local care guide.",
       });
@@ -144,12 +194,17 @@ export async function POST(request) {
     const answer = response?.text?.trim();
     if (!answer) {
       return Response.json({
-        answer: localResponse(userMessage, messages),
+        ...localResponse(userMessage, messages),
         mode: "offline",
         notice: "Live AI returned no answer. Dr.Setu switched to the local care guide.",
       });
     }
-    return Response.json({ answer, mode: "live" });
+    const actionKey = detectRouteAction(userMessage);
+    return Response.json({
+      answer,
+      mode: "live",
+      action: actionKey ? ROUTE_ACTIONS[actionKey] : null,
+    });
   } catch (error) {
     console.error("Dr.Setu chat failed.", error);
     return Response.json({ error: "Dr.Setu could not answer right now. Please try again." }, { status: 500 });

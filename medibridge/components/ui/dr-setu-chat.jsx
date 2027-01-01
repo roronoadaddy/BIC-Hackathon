@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Icon from "./icon";
 import Mascot from "./mascot";
+import { createClient } from "../../lib/supabase/client";
 
 const QUICK_PROMPTS = [
   "How do I understand a report?",
@@ -11,6 +13,7 @@ const QUICK_PROMPTS = [
 ];
 
 export default function DrSetuChat() {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -23,10 +26,25 @@ export default function DrSetuChat() {
     },
   ]);
   const endRef = useRef(null);
+  const [authenticated, setAuthenticated] = useState(() =>
+    typeof window !== "undefined" &&
+    /^\/(patient|doctor|emergency|admin)(\/|$)/.test(window.location.pathname),
+  );
+  const [currentRole] = useState(() => {
+    if (typeof window === "undefined") return null;
+    const match = window.location.pathname.match(/^\/(patient|doctor|emergency|admin)(\/|$)/);
+    return match?.[1] ?? null;
+  });
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages, loading]);
+
+  useEffect(() => {
+    createClient().auth.getSession().then(({ data }) => {
+      if (data.session) setAuthenticated(true);
+    });
+  }, []);
 
   const send = useCallback(async (text) => {
     const content = text?.trim();
@@ -45,7 +63,14 @@ export default function DrSetuChat() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Dr.Setu could not answer.");
-      setMessages((current) => [...current, { role: "assistant", content: data.answer }]);
+      setMessages((current) => [
+        ...current,
+        {
+          role: "assistant",
+          content: data.answer,
+          action: data.action ?? null,
+        },
+      ]);
       setMode(data.mode === "offline" ? "offline" : "live");
       setNotice(data.notice ?? "");
     } catch (error) {
@@ -62,6 +87,26 @@ export default function DrSetuChat() {
       setLoading(false);
     }
   }, [loading, messages]);
+
+  const navigate = useCallback((action) => {
+    if (!action?.href) return;
+    const targetRole = action.href.match(/^\/(patient|doctor|emergency|admin)(\/|$)/)?.[1];
+    if (targetRole && currentRole && currentRole !== targetRole) {
+      setMessages((current) => [
+        ...current,
+        {
+          role: "assistant",
+          content: `That page is for the ${targetRole} portal. Sign out and log in with the correct account to open it.`,
+        },
+      ]);
+      return;
+    }
+    if (action.authRequired && !authenticated) {
+      router.push(`/login?next=${encodeURIComponent(action.href)}`);
+      return;
+    }
+    router.push(action.href);
+  }, [authenticated, currentRole, router]);
 
   const submit = (event) => {
     event.preventDefault();
@@ -100,9 +145,18 @@ export default function DrSetuChat() {
           <div aria-live="polite" className="flex-1 space-y-3 overflow-y-auto bg-paper p-4">
             {messages.map((message, index) => (
               <div className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`} key={`${message.role}-${index}`}>
-                <p className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${message.role === "user" ? "rounded-br-md bg-ink text-white" : "rounded-bl-md border border-line bg-white text-ink"}`}>
-                  {message.content}
-                </p>
+                <div className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${message.role === "user" ? "rounded-br-md bg-ink text-white" : "rounded-bl-md border border-line bg-white text-ink"}`}>
+                  <p>{message.content}</p>
+                  {message.action && (
+                    <button
+                      className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-sky px-3 font-extrabold text-ink hover:bg-[#8bdefc]"
+                      onClick={() => navigate(message.action)}
+                      type="button"
+                    >
+                      {message.action.label} →
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
             {loading && (
