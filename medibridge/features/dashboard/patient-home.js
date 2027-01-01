@@ -8,7 +8,6 @@ import { AppointmentCard } from "../../components/shared/appointment-card";
 import { usePortal } from "../../components/providers/portal-store";
 import { QUICK_ACTIONS } from "../../constants/workspace";
 import Mascot from "@/components/ui/mascot";
-import DrSetuChat from "@/components/ui/dr-setu-chat";
 
 export default function PatientHome() {
   const { me, appointments, checks } = usePortal();
@@ -106,7 +105,6 @@ export default function PatientHome() {
           <Chart checks={checks} />
         </section>
       </div>
-      <DrSetuChat />
     </>
   );
 }
