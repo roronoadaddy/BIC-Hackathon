@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Icon from "./icon";
-import { Button } from "./primitives";
+import Icon, { BrandMark } from "./icon";
+import { Brand, Button } from "./primitives";
 import DrSetuChat from "./dr-setu-chat";
 import Mascot from "./mascot";
 import styles from "./landing-page.module.css";
@@ -70,22 +70,6 @@ const steps = [
   ["Recover", "Check in after a visit and let a flagged response reach the doctor."],
 ];
 
-function Logo() {
-  return (
-    <Link aria-label="MediBridge home" className="flex items-center gap-2.5" href="/">
-      <span className="grid size-10 place-items-center rounded-xl bg-sky text-ink">
-        <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24">
-          <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.8" />
-          <path d="M6.5 12h3l1.5-2 2 4 1.5-2h3" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45" />
-        </svg>
-      </span>
-      <span className="text-[21px] font-extrabold tracking-[-.06em] text-ink">
-        MediBridge<span className="text-deep">.</span>
-      </span>
-    </Link>
-  );
-}
-
 function DashboardPreview() {
   return (
     <div className={`${styles.preview} relative mx-auto w-full max-w-[620px]`}>
@@ -93,9 +77,7 @@ function DashboardPreview() {
       <div className="relative overflow-hidden rounded-[26px] border border-[#badce7] bg-white shadow-[0_28px_80px_rgba(20,35,59,.14)]">
         <div className="flex h-11 items-center justify-between border-b border-line px-4">
           <div className="flex items-center gap-2">
-            <span className="grid size-7 place-items-center rounded-lg bg-sky text-ink">
-              <Icon name="pulse" size={15} />
-            </span>
+            <BrandMark size={28} />
             <span className="text-[10px] font-extrabold text-ink">MediBridge care dashboard</span>
           </div>
           <div className="flex gap-1.5">
@@ -273,7 +255,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur">
         <span ref={progressBar} aria-hidden="true" className="absolute inset-x-0 bottom-[-1px] h-[2px] origin-left bg-sky" style={{ transform: "scaleX(0)" }} />
         <div className="mx-auto flex h-[76px] w-full max-w-[1180px] items-center justify-between px-5 sm:px-8">
-          <Logo />
+          <Brand className="text-ink" />
           <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
             {navigation.map((item) => (
               <a className="text-sm font-bold text-muted hover:text-ink" href={item.href} key={item.href}>{item.label}</a>
@@ -528,7 +510,7 @@ export default function LandingPage() {
         <div className="mx-auto w-full max-w-[1180px] px-5 py-12 sm:px-8">
           <div className="grid gap-10 md:grid-cols-[1fr_auto]">
             <div data-reveal>
-              <Logo />
+              <Brand className="text-ink" />
               <p className="mt-4 max-w-[40ch] leading-relaxed text-muted">One platform for the moments between report, doctor, visit and recovery.</p>
             </div>
             <nav data-reveal aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-3 sm:grid-cols-3">

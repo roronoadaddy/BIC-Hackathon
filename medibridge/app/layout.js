@@ -2,6 +2,9 @@ import "./globals.css";
 import ThemeProvider from "../components/personalization/theme-provider";
 
 export const metadata = {
+  icons: {
+    icon: { url: "/logo.svg", type: "image/svg+xml", sizes: "any" },
+  },
   title: {
     default: "MediBridge — One Platform. Every Step of Healthcare.",
     template: "%s | MediBridge",
