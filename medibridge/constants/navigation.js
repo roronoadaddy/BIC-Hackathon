@@ -73,14 +73,18 @@ export const navigation = {
       { label: "Users", href: "/admin/users", icon: "users" },
       { label: "Doctors", href: "/admin/doctors", icon: "doctors" },
     ],
-    preferences: [],
+    preferences: [
+      { label: "Profile & settings", href: "/admin/profile", icon: "settings" },
+      { label: "Personalization", href: "/admin/personalization", icon: "spark" },
+      { label: "Help & support", href: "/admin/help", icon: "help" },
+    ],
     mobile: [
       { label: "Dashboard", href: "/admin/dashboard", icon: "home" },
       { label: "Insights", href: "/admin/analytics", icon: "chart" },
       { label: "Users", href: "/admin/users", icon: "users" },
       { label: "Doctors", href: "/admin/doctors", icon: "doctors" },
     ],
-    account: { href: "/admin/dashboard" },
+    account: { href: "/admin/profile" },
   },
 };
 
