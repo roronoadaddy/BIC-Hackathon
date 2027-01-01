@@ -8,7 +8,7 @@ import { usePortal } from "../../components/providers/portal-store";
 import { fieldValue, formSubmit } from "../../lib/forms";
 
 export default function RecoveryView() {
-  const { checks, addCheckIn, dayLabel, setError } = usePortal();
+  const { checks, addCheckIn, deleteCheckIn, dayLabel, setError } = usePortal();
   const [pain, setPain] = useState(3);
   const flagged = checks.some((check) => check.pain >= 7 || check.temperature >= 38);
 
@@ -88,10 +88,20 @@ export default function RecoveryView() {
               .slice(-3)
               .reverse()
               .map((check, index) => (
-                <li className="border-t border-line pt-3" key={index}>
-                  <strong>
-                    {dayLabel(check.day)} · {check.pain}/10 pain · {check.temperature} °C
-                  </strong>
+                <li className="border-t border-line pt-3" key={check.id ?? index}>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <strong>
+                      {dayLabel(check.day)} · {check.pain}/10 pain · {check.temperature} °C
+                    </strong>
+                    <Button
+                      aria-label={`Delete check-in from ${dayLabel(check.day)}`}
+                      className="min-h-9 px-3 py-1"
+                      kind="outline"
+                      onClick={() => deleteCheckIn(check.id)}
+                    >
+                      Delete
+                    </Button>
+                  </div>
                   {check.notes && (
                     <p className="mt-1 break-words text-muted">{check.notes}</p>
                   )}

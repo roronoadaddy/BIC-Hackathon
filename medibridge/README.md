@@ -39,16 +39,17 @@ JavaScript as well.
 ## Integration status
 
 Email/password and Google login/signup, plus password recovery, use Supabase
-Auth. The patient and doctor workspaces read and write Supabase tables
-(`profiles`, `doctors`, `doctor_availability`, `appointments`, `check_ins`)
-under row-level security — see `supabase/README.md` for the migrations, the
-fictional seed data (`seed.sql`) and the security checks (`checks.sql`).
+Auth. Patient, doctor, admin and emergency-staff workspaces use Supabase tables
+under row-level security. Patient emergency requests persist in the shared
+emergency-staff queue; this demo does not dispatch ambulances. Admins can manage
+doctor approval and view profiles. See `supabase/README.md` for migration order,
+test-account setup, fictional seed data (`seed.sql`) and security checks
+(`checks.sql`).
 
 The AI explanation endpoints are not wired to a live service yet, so
 `/patient/reports` and `/patient/prescriptions` still show sample text, and the
-ambulance request is a walk-through that dispatches nothing. Those API handlers
-return HTTP 501 until implemented. Do not use the emergency pages as a
-substitute for local emergency services.
+AI API handlers return HTTP 501 until implemented. Do not use the emergency
+pages as a substitute for local emergency services.
 
-Every new signup is a patient. A doctor account is created by promoting an
-account in SQL; see `seed.sql`.
+Every new signup is a patient. Doctor accounts are promoted by seeding or SQL;
+admin and emergency-staff accounts must be promoted in SQL.

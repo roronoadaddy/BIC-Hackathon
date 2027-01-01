@@ -5,12 +5,14 @@ import { getSupabaseCredentials } from "./lib/supabase/env";
 const PORTALS = {
   "/patient": "patient",
   "/doctor": "doctor",
+  "/emergency": "emergency",
   "/admin": "admin",
 };
 
 const HOME = {
   patient: "/patient/dashboard",
   doctor: "/doctor/dashboard",
+  emergency: "/emergency/dashboard",
   admin: "/admin/dashboard",
 };
 
@@ -49,7 +51,6 @@ export async function proxy(request) {
       return NextResponse.redirect(new URL("/login", request.url));
     }
 
-    // Emergency is a labelled demo route: any signed-in account may look at it.
     if (!portal) return response;
 
     const { data: profile, error } = await supabase

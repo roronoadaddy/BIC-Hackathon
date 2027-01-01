@@ -32,6 +32,13 @@ same migration twice in the SQL Editor.
    plus `doctors`, `doctor_availability`, `appointments` and `check_ins`, their
    policies and grants, the booking rules, and the same-trigger replacement that
    makes every new signup a patient.
+3. `20270103000000_emergency_requests.sql` — the `emergency` role and persistent
+   emergency requests. Patients can create and read their own requests; emergency
+   staff share one queue and can advance each request one stage. This is a demo
+   workflow and does not contact dispatch services.
+4. `20270103001000_doctor_approval.sql` — `doctors.approved`, defaulting to
+   `true`, plus policies that hide unapproved doctor records and profiles from
+   patients and an admin-only approval function.
 
 If an earlier run of the workspace migration stopped with
 `relation "public.appointments" does not exist` while creating `is_my_patient`,
@@ -73,9 +80,30 @@ SQL file can create a password account cleanly:
    week of check-ins for the patient, one confirmed appointment with doctor 1
    and one pending request with doctor 2.
 
-`checks.sql` is the security test suite. Paste it into the SQL Editor and read
-the notices: each rule the policies enforce prints PASS, and it rolls everything
-back at the end. It impersonates users the same way PostgREST does, so it
-exercises the real policies.
+After registering dedicated test accounts, promote the administrator and
+emergency-staff profiles in the SQL Editor:
+
+```sql
+update public.profiles
+set role = 'admin'
+where id = (
+  select id from auth.users where lower(email) = lower('admin@example.com')
+);
+
+update public.profiles
+set role = 'emergency'
+where id = (
+  select id from auth.users where lower(email) = lower('emergency@example.com')
+);
+```
+
+Replace each example email with the account you registered. Every new signup is
+still a patient; only a trusted SQL Editor operator can promote an account.
+
+`checks.sql` currently tests the profile, appointment and check-in policies. It
+does not yet cover emergency-request or doctor-approval policies. Paste it into
+the SQL Editor and read the notices: each included rule prints PASS, and it
+rolls its test changes back at the end. It impersonates users the same way
+PostgREST does, so it exercises the actual policies.
 
 Never put real patient data or credentials in seed files.
