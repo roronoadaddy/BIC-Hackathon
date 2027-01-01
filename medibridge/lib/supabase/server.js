@@ -11,7 +11,12 @@ export function createClient(request) {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: {
       headers: /^Bearer \S+$/i.test(authorization) ? { Authorization: authorization } : {},
-      fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }),
+      fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(20000), cache: "no-store" }),
     },
   });
+}
+
+export async function hasPatientRole(client, id) {
+  const { data, error } = await client.from("profiles").select("role").eq("id", id).single();
+  return !error && data?.role === "patient";
 }

@@ -108,6 +108,16 @@ export async function handleVisit(request, action) {
     const context = contextFor(patient);
     if (context.urgency === "emergency") return emergency();
 
+    if (action === "recommend") {
+      const review = patient.latest?.review;
+      const route = review?.routing;
+      if (review?.status !== "review" || !levels.includes(context.urgency) ||
+          !["model", "uncertain"].includes(route?.status) || !specialties.has(route.label)) {
+        return failure(404, "No completed specialty recommendation for your latest check-in.");
+      }
+      return json({ specialty: route.label, urgency: context.urgency });
+    }
+
     // A recovery referral is bound to this patient's latest saved check-in.
     // A direct directory booking is bound to one chosen doctor.
     const { target } = body;

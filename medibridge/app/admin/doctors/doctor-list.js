@@ -374,7 +374,7 @@ export default function DoctorList() {
 
                   <div className="border-t border-line pt-3">
                     <Button
-                      disabled={updatingId === doctor.id || (!profileComplete && !doctor.approved)}
+                      disabled={Boolean(updatingId) || (!profileComplete && !doctor.approved)}
                       kind={doctor.approved ? "outline" : "primary"}
                       onClick={() => toggleApproval(doctor)}
                     >

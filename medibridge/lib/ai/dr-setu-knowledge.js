@@ -2,25 +2,20 @@ export const DR_SETU_KNOWLEDGE = `
 MediBridge is a Nepal-focused health navigation website.
 
 PUBLIC PAGES
-- / — landing page, features, demo entry points and Dr.Setu.
+- / — landing page, features and Dr.Setu.
 - /doctors — public approved doctor directory.
-- /demo/patient — public patient demo dashboard.
-- /demo/patient/reports — public fictional report/prescription samples.
-- /demo/patient/profile, /demo/patient/personalization, /demo/patient/help — public demo settings/help.
-- /demo/doctor — public doctor demo workspace.
-- /demo/doctor/profile, /demo/doctor/personalization, /demo/doctor/help — public demo doctor settings/help.
 - /login, /register, /forgot-password — account access.
 
 PATIENT PORTAL (sign-in required)
 - /patient/dashboard — patient home, quick actions, next appointment and recovery snapshot.
-- /patient/reports — upload report/prescription PDFs, JPG or PNG up to 10 MB total, choose language, optional fictional patient details, consent, and explain with Gemini. Fictional samples work without sign-in. Uploads/explanations are not saved to the account.
+- /patient/reports — upload report/prescription PDFs, JPG or PNG up to 10 MB total, choose language, optional patient details, consent, and explain with Gemini. Uploads/explanations are not saved to the account.
 - /patient/prescriptions — alias for reports/prescriptions.
 - /patient/find-doctors — search doctors by symptom, specialty, name or location.
 - /patient/find-doctors/[id] — doctor profile and availability.
-- /patient/find-doctors/[id]/book — fixed booking slots: 9:00 AM, 10:30 AM, 2:00 PM, 3:30 PM Nepal time.
+- /patient/find-doctors/[id]/book — open slots for the selected doctor in Nepal time.
 - /patient/appointments — pending/confirmed/declined/cancelled appointments.
 - /patient/recovery — recovery check-in, pain 0–10, fever, notes and AI safety review. It is not clinical monitoring.
-- /patient/emergency — demo ambulance request and tracker. It does not dispatch a vehicle or monitor real emergencies.
+- /patient/emergency — transport requests and staff updates. It does not dispatch a vehicle or monitor real emergencies.
 - /patient/history — care timeline and past activity.
 - /patient/profile — account/profile settings.
 - /patient/personalization — language/theme/preferences.
@@ -30,16 +25,17 @@ DOCTOR PORTAL (doctor account required)
 - /doctor/dashboard — doctor overview.
 - /doctor/appointments — manage appointment requests and confirmations.
 - /doctor/patients — patient list and follow-up flags.
-- /doctor/patients/[id] — patient details.
+- /doctor/patients/record — patient details.
 - /doctor/follow-ups — follow-up queue.
 - /doctor/schedule — availability.
 - /doctor/profile — doctor profile/photo.
 - /doctor/personalization, /doctor/help — preferences/help.
 
 EMERGENCY WORKSPACE (authorized emergency account)
-- /emergency/dashboard, /emergency/requests, /emergency/tracking — demo request queue and tracking.
+- /emergency/dashboard, /emergency/requests, /emergency/tracking — staff assignment and trip status.
 
 ADMIN PORTAL (admin account required)
+- /admin/ambulances — fleet and transport bookings.
 - /admin/dashboard — overview.
 - /admin/analytics — insights.
 - /admin/users — role/user management.
@@ -50,8 +46,8 @@ REAL-WORLD SAFETY
 - Dr.Setu never diagnoses, prescribes, changes treatment or replaces a clinician.
 - For a real emergency, say call 102 now in Nepal.
 - AI explanations can make mistakes; confirm with a doctor.
-- Use fictional data in uploads and demos.
-- MediBridge emergency and recovery flows are demos/placeholders, not real dispatch or clinical monitoring.
+- Remove personal identifiers before uploading.
+- Transport requests never guarantee dispatch. Recovery is not clinical monitoring. Call 102 for emergencies.
 - A receipt page does not exist. For a bill/receipt, use the reports/prescriptions page only if it is a medical report/prescription; otherwise tell the user MediBridge does not upload general receipts or bills.
 `;
 
@@ -102,11 +98,10 @@ export const ROUTE_ACTIONS = {
   booking: { href: "/patient/find-doctors", label: "Find a doctor and book", authRequired: true },
   appointment: { href: "/patient/appointments", label: "Open appointments", authRequired: true },
   recovery: { href: "/patient/recovery", label: "Open recovery check-in", authRequired: true },
-  emergency: { href: "/patient/emergency", label: "Open emergency demo", authRequired: true },
+  emergency: { href: "/patient/emergency", label: "Open emergency assistance", authRequired: true },
   history: { href: "/patient/history", label: "Open health history", authRequired: true },
   profile: { href: "/patient/profile", label: "Open profile settings", authRequired: true },
   help: { href: "/patient/help", label: "Open help & support", authRequired: true },
-  demo: { href: "/demo/patient", label: "Open patient demo", authRequired: false },
   publicDoctors: { href: "/doctors", label: "Browse public doctors", authRequired: false },
   doctorWorkspace: { href: "/doctor/dashboard", label: "Open doctor dashboard", authRequired: true },
   emergencyWorkspace: { href: "/emergency/dashboard", label: "Open emergency workspace", authRequired: true },
@@ -132,7 +127,6 @@ export function detectRouteAction(message) {
   if (has("emergency workspace", "emergency requests", "emergency tracking")) return "emergencyWorkspace";
   if (has("admin", "analytics", "manage users", "approve doctors")) return "admin";
   if (has("public doctors", "browse doctors", "approved doctors")) return "publicDoctors";
-  if (has("demo", "try medi", "try the website", "sample")) return "demo";
   if (has("find doctor", "doctor search", "specialist", "symptom", "skin rash", "fever", "palpitations", "headache", "cough", "rash", "vomit", "diarrhea", "dizzy")) return "doctor";
   if (has("dashboard", "home page", "patient home")) return "dashboard";
   if (has("log in", "login", "sign in")) return "login";

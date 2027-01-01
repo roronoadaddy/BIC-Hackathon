@@ -54,7 +54,7 @@ export default function CareTimeline() {
       )}
       <p className="mt-4 flex items-center gap-2 text-muted">
         <Icon name="shield" size={17} />
-        Sample data only · Fictional patient record
+        Your recorded appointments and check-ins
       </p>
     </>
   );

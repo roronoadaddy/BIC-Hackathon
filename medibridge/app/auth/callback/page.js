@@ -17,19 +17,33 @@ export default function AuthCallback() {
     const params = url.hash ? new URLSearchParams(url.hash.slice(1)) : url.searchParams;
     window.history.replaceState(window.history.state, "", url.pathname);
 
-    if (window.opener && !params.has("token_hash")) {
+    if (window.opener && !params.has("token_hash") && !params.has("access_token") && !url.searchParams.has("next")) {
       window.opener.postMessage({ kind: "google-callback", code: params.get("code") }, url.origin);
       return;
     }
 
     async function verify() {
-      const type = params.get("type");
+      const auth = createClient().auth;
       const token = params.get("token_hash");
-      const pages = { signup: "/patient/dashboard", recovery: "/reset-password", invite: "/set-password" };
-      if (!token || !Object.hasOwn(pages, type)) throw new Error();
-      const { data, error } = await createClient().auth.verifyOtp({ token_hash: token, type });
-      if (error || !data.session) throw new Error();
-      router.replace(pages[type]);
+      const code = params.get("code");
+      const type = params.get("type");
+      const pages = { email: "/patient/dashboard", signup: "/patient/dashboard", recovery: "/reset-password", invite: "/set-password" };
+      let destination = Object.hasOwn(pages, type) ? pages[type] : null;
+      let result;
+      if (token && destination) {
+        result = await auth.verifyOtp({ token_hash: token, type });
+      } else if (code) {
+        result = await auth.exchangeCodeForSession(code);
+        const next = url.searchParams.get("next");
+        destination = url.pathname === "/auth/confirm" ? "/set-password"
+          : next === "/reset-password" ? next : "/patient/dashboard";
+      } else if (destination && params.get("access_token") && params.get("refresh_token")) {
+        result = await auth.setSession({
+          access_token: params.get("access_token"), refresh_token: params.get("refresh_token"),
+        });
+      } else throw new Error();
+      if (result.error || !result.data.session) throw new Error();
+      router.replace(destination);
     }
     verify().catch(() => setFailed(true));
   }, [router]);

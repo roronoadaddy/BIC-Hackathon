@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import SignOutButton, { SessionButton } from "../../components/shared/sign-out-button";
+import SignOutButton from "../../components/shared/sign-out-button";
 import { Button, Heading, card, field } from "../../components/ui/primitives";
 
 const sessionStyle = "inline-flex min-h-12 items-center gap-2 rounded-xl border border-line px-4 font-bold hover:bg-rose-soft";
@@ -15,17 +15,13 @@ export default function Settings() {
   );
 }
 
-export function DemoSettings() {
-  return <SettingsPage demo><SessionButton className={sessionStyle} /></SettingsPage>;
-}
-
-function SettingsPage({ children, demo }) {
+function SettingsPage({ children }) {
   return (
     <>
       <Heading title="Settings" />
       <div className="grid max-w-3xl gap-5">
         <section className={panel}>
-          <h2 className="text-lg font-extrabold">{demo ? "Demo session" : "Session"}</h2>
+          <h2 className="text-lg font-extrabold">Session</h2>
           <div className="flex flex-wrap gap-3">{children}</div>
         </section>
         <BrowserData />

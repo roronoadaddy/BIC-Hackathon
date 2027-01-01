@@ -36,7 +36,7 @@ const services = [
     number: "03",
     icon: "calendar",
     title: "Book with clarity",
-    body: "Choose a fixed demo slot, send a request and follow its status until the doctor responds.",
+    body: "Choose an available slot, send a request and follow its status until the doctor responds.",
     tag: "Appointment",
   },
   {
@@ -50,15 +50,15 @@ const services = [
     number: "05",
     icon: "users",
     title: "Give doctors context",
-    body: "Review appointments, open shared report explanations and save consultation notes.",
+    body: "Review appointment requests, patient answers and shared check-in details.",
     tag: "Doctor workspace",
   },
   {
     number: "06",
     icon: "ambulance",
-    title: "Emergency demo",
-    body: "Walk through a request and status flow. No ambulance is dispatched and no vehicle is sent.",
-    tag: "Demo only",
+    title: "Emergency assistance",
+    body: "Call 102 for an emergency. Transport requests need staff confirmation.",
+    tag: "Call 102",
   },
 ];
 
@@ -66,7 +66,7 @@ const steps = [
   ["Upload", "Add a report or prescription as a PDF, JPG or PNG."],
   ["Understand", "Read a simple explanation and prepare questions for your doctor."],
   ["Find", "Describe symptoms and see a specialty suggestion, then compare doctors."],
-  ["Book", "Choose a fixed slot and follow the appointment status."],
+  ["Book", "Choose an open appointment time and follow the appointment status."],
   ["Recover", "Check in after a visit and let a flagged response reach the doctor."],
 ];
 
@@ -88,88 +88,26 @@ function Logo() {
 
 function DashboardPreview() {
   return (
-    <div className={`${styles.preview} relative mx-auto w-full max-w-[620px]`}>
-      <div aria-hidden="true" className="absolute -inset-12 rounded-full bg-mist/80 blur-3xl" />
-      <div className="relative overflow-hidden rounded-[26px] border border-[#badce7] bg-white shadow-[0_28px_80px_rgba(20,35,59,.14)]">
-        <div className="flex h-11 items-center justify-between border-b border-line px-4">
-          <div className="flex items-center gap-2">
-            <span className="grid size-7 place-items-center rounded-lg bg-sky text-ink">
-              <Icon name="pulse" size={15} />
-            </span>
-            <span className="text-[10px] font-extrabold text-ink">MediBridge care dashboard</span>
-          </div>
-          <div className="flex gap-1.5">
-            <span className="size-2 rounded-full bg-[#d3c4d1]" />
-            <span className="size-2 rounded-full bg-[#d3c4d1]" />
-          </div>
-        </div>
-        <div className="grid gap-3 p-4 sm:grid-cols-[1.15fr_.85fr] sm:p-5">
-          <div className="rounded-2xl bg-mist p-4 sm:p-5">
-            <span className="text-[8px] font-extrabold tracking-[.14em] text-deep uppercase">Your care dashboard</span>
-            <p className="mt-3 text-[24px] leading-tight font-extrabold tracking-[-.045em] text-ink sm:text-[30px]">
-              Namaste, Anisha.
-            </p>
-            <p className="mt-2 max-w-[34ch] text-[10px] leading-relaxed text-muted">
-              Understand your report, find a doctor and keep recovery in one place.
-            </p>
-            <span className="mt-4 inline-flex rounded-xl bg-sky px-3 py-2 text-[9px] font-extrabold text-ink">
-              Book an appointment →
-            </span>
-          </div>
-          <div className="relative min-h-[168px] overflow-hidden rounded-2xl border border-[#badce7] bg-[#f8fdff]">
-            <div className="absolute inset-x-4 top-4 rounded-xl border border-line bg-white p-3 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-[8px] font-extrabold text-ink">Care plan</span>
-                <span className="rounded-full bg-[#d6faf2] px-2 py-1 text-[6px] font-extrabold text-[#20576c]">ON TRACK</span>
-              </div>
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                {["file", "doctors", "pulse"].map((icon, index) => (
-                  <span className={`grid h-9 place-items-center rounded-lg ${index === 1 ? "bg-sky" : "bg-mist"} text-ink`} key={icon}>
-                    <Icon name={icon} size={14} />
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="absolute right-3 bottom-3 left-3 rounded-xl bg-ink p-3 text-white">
-              <p className="text-[7px] font-extrabold">Next appointment</p>
-              <p className="mt-1 text-[6px] text-white/70">Friday · 10:00 AM · General Medicine</p>
-            </div>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-2 border-t border-line bg-paper p-3 sm:grid-cols-4">
-          {[
-            ["spark", "Reports"],
-            ["doctors", "Doctors"],
-            ["pulse", "Recovery"],
-            ["ambulance", "Emergency"],
-          ].map(([icon, label]) => (
-            <div className="rounded-xl border border-line bg-white p-2.5" key={label}>
-              <span className="grid size-7 place-items-center rounded-lg bg-mist text-deep">
-                <Icon name={icon} size={13} />
-              </span>
-              <p className="mt-2 text-[7px] font-extrabold text-ink">{label}</p>
-            </div>
-          ))}
-        </div>
+    <div className={styles.preview + " relative mx-auto grid w-full max-w-[620px] gap-4 rounded-[26px] border border-line bg-white p-4 shadow-xl sm:p-6"}>
+      <div className="rounded-2xl bg-mist p-5">
+        <p className="text-sm font-bold text-deep">Patient tools</p>
+        <h2 className="mt-2 text-2xl font-extrabold">Plan your next visit</h2>
+        <p className="mt-2 max-w-[42ch] text-muted">Browse doctors by specialty. Sign in to review open times and request an appointment.</p>
+        <Button className="mt-4" href="/doctors">Browse doctors <Icon name="arrow" size={17} /></Button>
       </div>
-      <div className="absolute -right-2 -bottom-9 hidden w-[172px] rotate-[-2deg] rounded-[26px] border-[6px] border-ink bg-white p-2 shadow-[0_22px_55px_rgba(20,35,59,.18)] sm:block">
-        <div className="mx-auto mb-2 h-3 w-14 rounded-full bg-ink" />
-        <div className="rounded-[17px] bg-paper p-3">
-          <p className="text-[8px] font-extrabold text-ink">Your care</p>
-          <p className="mt-2 text-[12px] font-extrabold text-ink">Next step</p>
-          <div className="mt-2 rounded-xl bg-sky p-3">
-            <p className="text-[7px] font-extrabold text-ink">Choose a doctor</p>
-            <p className="mt-1 text-[6px] text-muted">Your follow-up is ready to book.</p>
-          </div>
-          <div className="mt-2 grid grid-cols-3 gap-1">
-            {["file", "doctors", "pulse"].map((icon) => (
-              <span className="grid h-7 place-items-center rounded-lg bg-white text-deep" key={icon}>
-                <Icon name={icon} size={12} />
-              </span>
-            ))}
-          </div>
-        </div>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {[
+          ["spark", "Reports", "/patient/reports"],
+          ["calendar", "Appointments", "/patient/appointments"],
+          ["pulse", "Recovery", "/patient/recovery"],
+          ["ambulance", "Emergency", "/patient/emergency"],
+        ].map(([icon, label, path]) => (
+          <Link key={path} className="flex min-h-14 items-center gap-2 rounded-xl border border-line p-3 font-bold hover:bg-paper" href={path}>
+            <Icon name={icon} size={18} />{label}
+          </Link>
+        ))}
       </div>
+      <a className="font-bold text-danger underline" href="tel:102">Call 102 for emergencies</a>
     </div>
   );
 }
@@ -247,13 +185,13 @@ export default function LandingPage() {
         .eq("id", session.user.id)
         .maybeSingle();
       if (!active) return;
-      if (error) console.error("Could not load the signed-in dashboard role.", error);
-      setDashboardHref(profile?.role === "doctor" ? "/doctor/dashboard" : "/patient/dashboard");
+      if (error) console.error("Could not load the signed-in dashboard role.");
+      setDashboardHref(["admin", "doctor", "emergency"].includes(profile?.role) ? "/" + profile.role + "/dashboard" : "/patient/dashboard");
       setAuthState("signed-in");
     };
     supabase.auth.getSession().then(({ data, error }) => {
       if (error) {
-        console.error("Could not read the current session.", error);
+        console.error("Could not read the current session.");
         if (active) setAuthState("signed-out");
         return;
       }
@@ -327,11 +265,11 @@ export default function LandingPage() {
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button className="rounded-xl px-6" href="/register">Get started <Icon name="arrow" size={17} /></Button>
-                <Button className="rounded-xl" href="/demo/patient" kind="outline">Try the patient demo</Button>
+                <Button className="rounded-xl" href="/doctors" kind="outline">Find a doctor</Button>
               </div>
               <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-                <span className="flex items-center gap-2"><Icon name="shield" size={17} />Fictional data only</span>
-                <span className="flex items-center gap-2"><Icon name="check" size={17} />No real patient data</span>
+                <span className="flex items-center gap-2"><Icon name="shield" size={17} />Account access by role</span>
+                <span className="flex items-center gap-2"><Icon name="check" size={17} />Review before sharing</span>
               </div>
             </div>
             <div className="hero-enter-delay relative">
@@ -379,7 +317,7 @@ export default function LandingPage() {
                 </h2>
               </div>
               <p data-reveal className="max-w-[44ch] leading-relaxed text-muted">
-                The demo follows the MVP journey: explain, find, book, doctor review, emergency and recovery.
+                Understand your documents, find a doctor and follow your recovery.
               </p>
             </div>
             <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -432,22 +370,22 @@ export default function LandingPage() {
                 <h3 className="mt-6 text-[26px] font-extrabold">For patients</h3>
                 <p className="mt-3 max-w-[45ch] leading-relaxed text-white/70">Keep your own care in one place and know what happens next.</p>
                 <ul className="mt-6 grid gap-3">
-                  {["Reports and prescriptions", "Every appointment status", "Your recovery log", "Demo ambulance request"].map((item) => (
+                  {["Reports and prescriptions", "Every appointment status", "Your recovery log", "Transport requests"].map((item) => (
                     <li className="flex gap-3" key={item}><Icon className="shrink-0 text-mint" name="check" size={18} />{item}</li>
                   ))}
                 </ul>
-                <Button className="mt-8 rounded-xl" href="/demo/patient">Open patient demo <Icon name="arrow" size={17} /></Button>
+                <Button className="mt-8 rounded-xl" href="/patient/dashboard">Patient dashboard <Icon name="arrow" size={17} /></Button>
               </article>
               <article data-reveal="right" className="rounded-3xl border border-line bg-white p-7 sm:p-10">
                 <span className="grid size-12 place-items-center rounded-xl bg-mist text-deep"><Icon name="doctors" /></span>
                 <h3 className="mt-6 text-[26px] font-extrabold text-ink">For doctors</h3>
                 <p className="mt-3 max-w-[45ch] leading-relaxed text-muted">See requests and check-ins that need a decision, without hunting for them.</p>
                 <ul className="mt-6 grid gap-3 text-ink">
-                  {["Requests to accept or decline", "Shared reports and consultation notes", "Check-ins flagged for follow-up", "A sample patient record"].map((item) => (
+                  {["Requests to accept or decline", "Appointment intake details", "Check-ins flagged for follow-up", "Confirmed patient visits"].map((item) => (
                     <li className="flex gap-3" key={item}><Icon className="shrink-0 text-deep" name="check" size={18} />{item}</li>
                   ))}
                 </ul>
-                <Button className="mt-8 rounded-xl" href="/demo/doctor" kind="outline">Open doctor demo <Icon name="arrow" size={17} /></Button>
+                <Button className="mt-8 rounded-xl" href="/doctor/dashboard" kind="outline">Doctor dashboard <Icon name="arrow" size={17} /></Button>
               </article>
             </div>
           </div>
@@ -464,7 +402,7 @@ export default function LandingPage() {
             <div data-reveal="right">
               <p className="text-xs font-extrabold tracking-[.14em] text-deep uppercase">Interact with Dr.Setu</p>
               <h2 className="mt-4 max-w-[18ch] text-[34px] leading-tight font-extrabold tracking-[-.045em] text-ink sm:text-[46px]">
-                Test our mascot. Ask a real care question.
+                Ask Dr.Setu about your next step.
               </h2>
               <p className="mt-5 max-w-[52ch] leading-relaxed text-muted">
                 Dr.Setu follows your pointer, blinks, reacts to taps and answers through the MediBridge care guide. Try a quick prompt or ask your own question.
@@ -476,8 +414,8 @@ export default function LandingPage() {
                 <button className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-white px-5 text-sm font-extrabold text-ink hover:bg-paper" onClick={() => openDrSetu("How do I find a doctor?")} type="button">
                   Find a doctor
                 </button>
-                <button className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-white px-5 text-sm font-extrabold text-ink hover:bg-paper" onClick={() => openDrSetu("What can I try in the demo?")} type="button">
-                  Explore the demo
+                <button className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-white px-5 text-sm font-extrabold text-ink hover:bg-paper" onClick={() => openDrSetu("How do I book an appointment?")} type="button">
+                  How to book
                 </button>
               </div>
               <button className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-deep hover:underline" onClick={() => openDrSetu()} type="button">
@@ -499,9 +437,9 @@ export default function LandingPage() {
                 </div>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <p className="leading-relaxed text-muted"><strong className="text-ink">AI explanations may contain mistakes.</strong> Confirm every result with your doctor.</p>
-                  <p className="leading-relaxed text-muted"><strong className="text-ink">Emergency transport is a demo.</strong> No vehicle is sent. In a real emergency call 102.</p>
-                  <p className="leading-relaxed text-muted"><strong className="text-ink">Fictional data only.</strong> Do not enter real health information in the demo.</p>
-                  <p className="leading-relaxed text-muted"><strong className="text-ink">Not monitored in real time.</strong> Recovery flags are demo placeholders, not clinical rules.</p>
+                  <p className="leading-relaxed text-muted"><strong className="text-ink">Call 102 for emergencies.</strong> A transport request does not guarantee pickup.</p>
+                  <p className="leading-relaxed text-muted"><strong className="text-ink">Protect your privacy.</strong> Remove identifying details before sending documents to AI.</p>
+                  <p className="leading-relaxed text-muted"><strong className="text-ink">Not monitored in real time.</strong> Recovery flags do not replace clinical assessment.</p>
                 </div>
               </div>
             </div>
@@ -511,13 +449,13 @@ export default function LandingPage() {
         <section className="bg-ink">
           <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-8 px-5 py-16 sm:px-8 lg:flex-row lg:items-end lg:justify-between lg:py-20">
             <div data-reveal>
-              <p className="text-xs font-extrabold tracking-[.14em] text-sky uppercase">Start with the demo</p>
+              <p className="text-xs font-extrabold tracking-[.14em] text-sky uppercase">Access your workspace</p>
               <h2 className="mt-4 max-w-[18ch] text-[34px] leading-tight font-extrabold tracking-[-.045em] text-white sm:text-[46px]">
                 Take the next step with confidence.
               </h2>
             </div>
             <div data-reveal className="flex flex-wrap gap-3">
-              <Button className="rounded-xl" href="/demo/patient">Open patient demo <Icon name="arrow" size={17} /></Button>
+              <Button className="rounded-xl" href="/patient/dashboard">Patient dashboard <Icon name="arrow" size={17} /></Button>
               <Button className="rounded-xl border-white/30! bg-transparent! text-white! hover:bg-white/10!" href="/register" kind="outline">Create an account</Button>
             </div>
           </div>
@@ -541,7 +479,7 @@ export default function LandingPage() {
             </nav>
           </div>
           <div data-reveal className="mt-10 flex flex-wrap justify-between gap-4 border-t border-line pt-6 text-sm text-muted">
-            <span>Demo workspace · Fictional Nepali data</span>
+            <span>MediBridge · Nepal</span>
             <span>MediBridge does not diagnose. In a real emergency call 102.</span>
           </div>
         </div>

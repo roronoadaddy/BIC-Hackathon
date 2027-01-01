@@ -7,7 +7,7 @@ import { usePortal } from "../../components/providers/portal-store";
 import { initialsOf } from "../../lib/utils";
 
 export default function PatientList() {
-  const { patients } = usePortal();
+  const { patients, setSelectedPatient } = usePortal();
 
   return (
     <>
@@ -21,7 +21,7 @@ export default function PatientList() {
           {patients.map((patient) => (
             <Link
               className={`${card} flex min-h-16 items-center gap-3 p-4 text-left font-extrabold hover:bg-paper`}
-              href={`/doctor/patients/${patient.id}`}
+              href="/doctor/patients/record" onClick={() => setSelectedPatient(patient.id)}
               key={patient.id}
             >
               <Avatar initials={initialsOf(patient.full_name)} />

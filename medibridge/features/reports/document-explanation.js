@@ -116,12 +116,11 @@ function Prescription({ id, data, t }) {
   );
 }
 
-export default function DocumentExplanation({ kind, explanation: data, source, fileName }) {
+export default function DocumentExplanation({ kind, explanation: data, fileName }) {
   const id = useId();
   const heading = useRef(null);
   const [largerText, setLargerText] = useState(false);
   const t = documentLabels(data.language);
-  const isSample = source === "sample";
   const links = [
     "summary", ...(data.results ? ["results", "next"] : []),
     ...(data.medicines ? ["medicines", "schedule", "safety"] : []), "questions",
@@ -141,14 +140,14 @@ export default function DocumentExplanation({ kind, explanation: data, source, f
       <header className={styles.header}>
         <div className={styles.titleRow}>
           <h2 className={styles.title} id={id + "-title"} ref={heading} tabIndex={-1}>{t[kind]}</h2>
-          <Badge tone="blue">{isSample ? t.sample : t.ai}</Badge>
+          <Badge tone="blue">{t.ai}</Badge>
         </div>
         {data.urgentWarning && <div role="alert" className={styles.warning}>
           <strong>{t.urgent}</strong><p>{data.urgentWarning}</p>
         </div>}
         {unclear && <div className={styles.notice} role="status"><strong lang="en">{UNREADABLE}</strong><p>{t.confirm}</p></div>}
-        <p className={styles.source}>{isSample ? t.demo : t.check}</p>
-        {!isSample && fileName && <p className={styles.fileName}><Icon name="file" size={16} /><span>{fileName}</span></p>}
+        <p className={styles.source}>{t.check}</p>
+        {fileName && <p className={styles.fileName}><Icon name="file" size={16} /><span>{fileName}</span></p>}
         {data.readable && <div className={styles.readingTools}>
           <nav aria-label={t[kind]} className={styles.sectionLinks}>
             {links.map((key) => <a href={"#" + id + "-" + key} key={key}>{t[key]}</a>)}

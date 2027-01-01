@@ -52,7 +52,7 @@ export const QUICK_ACTIONS = [
   },
   {
     title: "Emergency help",
-    desc: "Explore the demo ambulance request and tracker.",
+    desc: "Call 102 or check transport requests.",
     icon: "ambulance",
     href: "/patient/emergency",
     tone: "bg-[#ffe2ec]",

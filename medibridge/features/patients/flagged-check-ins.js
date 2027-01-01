@@ -1,8 +1,10 @@
 "use client";
 
+import { usePortal } from "../../components/providers/portal-store";
 import { Badge, Button, Empty, card } from "../../components/ui/primitives";
 
 export default function FlaggedCheckIns({ patients = [] }) {
+  const { setSelectedPatient } = usePortal();
   return (
     <div className="mt-2 grid gap-3">
       {patients.length ? (
@@ -15,7 +17,7 @@ export default function FlaggedCheckIns({ patients = [] }) {
               at least 38 °C.
             </p>
             <div>
-              <Button href={`/doctor/patients/${patient.id}`} kind="outline">
+              <Button href="/doctor/patients/record" onClick={() => setSelectedPatient(patient.id)} kind="outline">
                 Review patient
               </Button>
             </div>

@@ -7,8 +7,8 @@ import VisitDetails from "../../components/shared/visit-details";
 import { usePortal } from "../../components/providers/portal-store";
 import { urgencyLabels, visitTime } from "../../lib/visit";
 
-export default function PatientDetail({ patientId }) {
-  const { patients, checks, appointments, dayLabel } = usePortal();
+export default function PatientDetail() {
+  const { selectedPatient: patientId, patients, checks, appointments, dayLabel } = usePortal();
   const patient = patients.find((item) => item.id === patientId);
   // Newest visit first: the store sorts appointments oldest first.
   const visits = patient
@@ -22,8 +22,9 @@ export default function PatientDetail({ patientId }) {
         ← Back to patients
       </Link>
       <Heading title={patient?.full_name ?? "Patient record"}>
-        {patient && `Fictional patient record${patient.city ? ` · ${patient.city}` : ""}`}
+        {patient && `Patient record${patient.city ? ` · ${patient.city}` : ""}`}
       </Heading>
+      {!patient && <Empty>Select a patient from your list to view their record.</Empty>}
       <section className={`${card} mb-4 p-5`}>
         <h2 className="mb-3 text-lg font-extrabold">Visits</h2>
         {visits.length ? (

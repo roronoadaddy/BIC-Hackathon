@@ -1,5 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans.woff2") format("woff2");
+}
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -83,6 +89,18 @@
     font-size: var(--content-font-size, 16px);
   }
 
+  main :where(article, section, fieldset, label, input, textarea, select, button, a) {
+    min-width: 0;
+  }
+
+  main :where(p, h1, h2, h3, h4, dt, dd, label, button, a, li) {
+    overflow-wrap: anywhere;
+  }
+
+  main :where(input, textarea, select) {
+    max-width: 100%;
+  }
+
   button:not(:disabled) {
     cursor: pointer;
   }
@@ -115,7 +133,7 @@
   }
 }
 
-/* Keep existing workspace and demo utilities on the same semantic palette.
+/* Keep existing workspace utilities on the same semantic palette.
    White surfaces and legacy pastel fills must change with their text colors. */
 @layer utilities {
   .bg-white {

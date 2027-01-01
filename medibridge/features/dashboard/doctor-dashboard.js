@@ -28,7 +28,7 @@ export default function DoctorDashboard() {
   return (
     <>
       <Heading title={<>Namaste, {me?.full_name ?? "Doctor"} <DoctorBadge approved={myDoctor?.approved} /></>}>
-        Review appointment requests and see which fictional patients may need follow-up.
+        Review appointment requests and see which patients may need follow-up.
       </Heading>
       <div className="mb-5 grid gap-3 sm:grid-cols-3">
         {stats.map((stat) => (

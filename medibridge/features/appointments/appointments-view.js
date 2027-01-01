@@ -38,7 +38,7 @@ export default function AppointmentsView({ viewer }) {
         ))}
       </div>
       {shown.length ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-4 xl:grid-cols-2 min-[1800px]:grid-cols-3">
           {shown.map((appointment) => (
             <AppointmentCard
               appointment={appointment}

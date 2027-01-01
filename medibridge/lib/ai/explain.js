@@ -69,10 +69,10 @@ export async function explainDocument({ kind, documents, language, context, sign
       },
     });
   } catch (error) {
-    if (error.status === 429) throw httpError(429, "Gemini's quota is temporarily exhausted. Wait before trying again, or use a fictional sample.");
-    if ([400, 401, 403, 404].includes(error.status)) throw httpError(503, "The AI service is unavailable for this request. Contact the project team or use a fictional sample.");
+    if (error.status === 429) throw httpError(429, "Gemini's quota is temporarily exhausted. Wait before trying again.");
+    if ([400, 401, 403, 404].includes(error.status)) throw httpError(503, "The AI service is unavailable for this request. Contact the project team.");
     if (error.name === "AbortError" || error.name === "TimeoutError" || error.status === 504) throw httpError(504, "The explanation timed out or was cancelled. Try again with a smaller document.");
-    if ([500, 503].includes(error.status)) throw httpError(503, "Gemini is temporarily busy. Try again shortly or use a fictional sample.");
+    if ([500, 503].includes(error.status)) throw httpError(503, "Gemini is temporarily busy. Try again shortly.");
     throw httpError(502, "The explanation could not be generated. Please try again.");
   }
 

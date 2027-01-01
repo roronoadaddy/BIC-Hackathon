@@ -206,10 +206,9 @@ export async function POST(request) {
     if (existingProfileError) {
       console.error("Doctor onboarding could not read the existing profile role.", {
         code: existingProfileError.code,
-        message: existingProfileError.message,
       });
       return jsonError(
-        `Could not verify the existing account's role: ${existingProfileError.message}`,
+        `Could not verify the existing account's role.`,
         500,
       );
     }
@@ -238,10 +237,9 @@ export async function POST(request) {
     if (existingDoctorError) {
       console.error("Doctor onboarding could not read the existing doctor profile.", {
         code: existingDoctorError.code,
-        message: existingDoctorError.message,
       });
       return jsonError(
-        `Could not verify the existing doctor profile: ${existingDoctorError.message}`,
+        `Could not verify the existing doctor profile.`,
         500,
       );
     }

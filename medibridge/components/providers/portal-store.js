@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { createClient } from "../../lib/supabase/client";
@@ -61,7 +62,7 @@ function isoDate([year, month, day]) {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-export default function PortalProvider({ children }) {
+export default function PortalProvider({ children, workspace }) {
   const [today, setToday] = useState(null);
   // loading -> ready | signed-out | error. Every screen renders inside this, so
   // the three states are handled once, here.
@@ -69,6 +70,7 @@ export default function PortalProvider({ children }) {
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [selectedPatient, setSelectedPatient] = useState(null);
   const [meId, setMeId] = useState(null);
   const [rows, setRows] = useState({
     profiles: [],
@@ -76,12 +78,12 @@ export default function PortalProvider({ children }) {
     availability: [],
     appointments: [],
     checks: [],
-    emergencyRequests: [],
     photo: "",
   });
   const [online, setOnline] = useState(true);
 
-  const load = useCallback(async (includePhoto = false) => {
+  const account = useRef(null);
+  const read = useCallback(async (includePhoto = false) => {
     const supabase = createClient();
     const { data: session } = await supabase.auth.getSession();
 
@@ -90,41 +92,41 @@ export default function PortalProvider({ children }) {
       return;
     }
 
+    const id = session.session.user.id;
+    account.current = id;
+    const emergency = workspace === "emergency";
+    const skip = { data: [] };
     const [
       profiles,
       doctors,
       availability,
       appointments,
       checks,
-      emergencyRequests,
       doctorPatients,
       settings,
     ] = await Promise.all([
-      supabase.from("profiles").select("id, full_name, role, city, created_at"),
-      supabase
+      emergency ? supabase.from("profiles").select("id, full_name, role, city, created_at").eq("id", session.session.user.id)
+        : supabase.from("profiles").select("id, full_name, role, city, created_at"),
+      emergency ? skip : supabase
         .from("doctors")
         .select("id, specialty, place, years, keywords, accepting, approved, qualifications, bio, avatar_path"),
-      supabase.from("doctor_availability").select("doctor_id, weekday"),
-      supabase.from("appointments").select("id, patient_id, doctor_id, starts_at, status, appointment_intakes(patient_name, urgency, main_problem)"),
-      supabase.from("check_ins").select("id, patient_id, recorded_on, pain, temperature, notes")
+      emergency ? skip : supabase.from("doctor_availability").select("doctor_id, weekday"),
+      emergency ? skip : supabase.from("appointments").select("id, patient_id, doctor_id, starts_at, status, appointment_intakes(patient_name, urgency, main_problem)"),
+      emergency ? skip : supabase.from("check_ins").select("id, patient_id, recorded_on, pain, temperature, notes")
         .order("created_at"),
-      supabase
-        .from("emergency_requests")
-        .select("id, location, stage, created_at, updated_at")
-        .order("created_at", { ascending: false }),
-      supabase.rpc("doctor_patient_names"),
+      workspace === "doctor" ? supabase.rpc("doctor_patient_names") : { data: [] },
       includePhoto
         ? supabase.from("account_settings").select("photo").eq("user_id", session.session.user.id).maybeSingle()
         : { data: null },
     ]);
 
+    if (account.current !== id) return;
     const failure = [
       profiles,
       doctors,
       availability,
       appointments,
       checks,
-      emergencyRequests,
       doctorPatients,
       settings,
     ].find((result) => result.error);
@@ -158,11 +160,18 @@ export default function PortalProvider({ children }) {
       availability: availability.data ?? [],
       appointments: appointments.data ?? [],
       checks: checks.data ?? [],
-      emergencyRequests: emergencyRequests.data ?? [],
     }));
     setLoadError("");
     setStatus("ready");
-  }, []);
+  }, [workspace]);
+
+  const load = useCallback(async (photo = false) => {
+    try { await read(photo); }
+    catch {
+      setLoadError("Connection interrupted. Please try again.");
+      setStatus("error");
+    }
+  }, [read]);
 
   // The first read happens after paint, so the workspace always shows its
   // loading state instead of HTML that differs between server and client.
@@ -170,8 +179,11 @@ export default function PortalProvider({ children }) {
     (async () => {
       await load(true);
     })();
-    const { data: { subscription } } = createClient().auth.onAuthStateChange((event) => {
+    const { data: { subscription } } = createClient().auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && account.current && session?.user.id !== account.current) window.location.reload();
       if (event === "SIGNED_OUT") {
+        account.current = null;
+        setSelectedPatient(null);
         setMeId(null);
         setStatus("signed-out");
       }
@@ -258,10 +270,6 @@ export default function PortalProvider({ children }) {
     const checks = rows.checks
       .map((row) => ({ ...row, day: dayOffset(today, row.recorded_on) }))
       .sort((a, b) => a.recorded_on.localeCompare(b.recorded_on));
-
-    const emergencyRequests = [...rows.emergencyRequests].sort((a, b) =>
-      b.created_at.localeCompare(a.created_at),
-    );
 
     const patients = rows.profiles.filter(
       (profile) => profile.id !== meId && profile.role === "patient",
@@ -393,83 +401,6 @@ export default function PortalProvider({ children }) {
       return true;
     }
 
-    async function createEmergencyRequest(location) {
-      if (me?.role !== "patient") {
-        setError("Only patients can create an emergency request.");
-        return false;
-      }
-      if (!requireOnline()) return false;
-
-      const cleanLocation = typeof location === "string" ? location.trim() : "";
-      if (!cleanLocation) {
-        setError("Enter a pickup location.");
-        return false;
-      }
-
-      const supabase = createClient();
-      let created = false;
-      const ok = await attempt(async () => {
-        const result = await supabase
-          .from("emergency_requests")
-          .insert({ patient_id: meId, location: cleanLocation })
-          .select("id")
-          .single();
-        created = Boolean(result.data?.id);
-
-        return result;
-      });
-
-      if (!ok) return false;
-      if (!created) {
-        setError("The emergency request was not saved. Please try again.");
-        return false;
-      }
-
-      setError("");
-      setNotice("Emergency request saved.");
-      await load();
-
-      return true;
-    }
-
-    async function advanceEmergencyRequest(id, currentStage) {
-      if (me?.role !== "emergency") {
-        setError("Only emergency staff can advance requests.");
-        return false;
-      }
-      if (!Number.isInteger(currentStage) || currentStage < 0 || currentStage >= 3) {
-        setError("This request cannot advance to another stage.");
-        return false;
-      }
-      if (!requireOnline()) return false;
-
-      const supabase = createClient();
-      let changed = 0;
-      const ok = await attempt(async () => {
-        const result = await supabase
-          .from("emergency_requests")
-          .update({ stage: currentStage + 1 })
-          .eq("id", id)
-          .eq("stage", currentStage)
-          .select("id");
-        changed = result.data?.length ?? 0;
-
-        return result;
-      });
-
-      if (!ok) return false;
-      if (!changed) {
-        setError("That request changed or is no longer available. Reload the queue and try again.");
-        return false;
-      }
-
-      setError("");
-      setNotice("Emergency request advanced.");
-      await load();
-
-      return true;
-    }
-
     async function approveDoctor(id, approved) {
       if (me?.role !== "admin") {
         setError("Only admins can change doctor approval.");
@@ -553,7 +484,7 @@ export default function PortalProvider({ children }) {
         supabase
           .from("profiles")
           .update(city === undefined ? { full_name } : { full_name, city })
-          .eq("id", meId),
+          .eq("id", meId).select("id").single(),
       );
 
       if (!ok) return false;
@@ -648,7 +579,7 @@ export default function PortalProvider({ children }) {
               .from("doctor_availability")
               .delete()
               .eq("doctor_id", meId)
-              .eq("weekday", weekday),
+              .eq("weekday", weekday).select("doctor_id").single(),
       );
 
       if (!ok) return false;
@@ -667,6 +598,7 @@ export default function PortalProvider({ children }) {
     }
 
     return {
+      selectedPatient, setSelectedPatient,
       status,
       loadError,
       reload: refresh,
@@ -681,7 +613,6 @@ export default function PortalProvider({ children }) {
       profiles: rows.profiles,
       myDoctor,
       doctors,
-      emergencyRequests,
       doctorById: (id) => doctorsById.get(id) ?? null,
       appointments,
       checks,
@@ -696,8 +627,6 @@ export default function PortalProvider({ children }) {
       updateAppointment,
       addCheckIn,
       deleteCheckIn,
-      createEmergencyRequest,
-      advanceEmergencyRequest,
       approveDoctor,
       setUserRole,
       saveProfile,
@@ -707,6 +636,7 @@ export default function PortalProvider({ children }) {
       signOut,
     };
   }, [
+    selectedPatient,
     rows,
     meId,
     today,

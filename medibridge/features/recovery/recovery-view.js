@@ -203,7 +203,7 @@ function CheckInForm({ startNew }) {
             <p className="text-sm leading-relaxed text-muted">
               Google Gemini reviews this check-in, your answers and up to five earlier check-ins.
               Only MediBridge’s trained model suggests a doctor, using an English description of your current physical symptoms.
-              Use fictional details for this demo. AI can make mistakes.
+              Avoid names and identifying details. AI can make mistakes.
             </p>
           </fieldset>
         )}
@@ -244,7 +244,7 @@ export default function RecoveryView() {
   const [entry, setEntry] = useState(0);
   return (
     <>
-      <Heading title="Recovery check-in">Track symptoms between visits. This demo does not send medical alerts.</Heading>
+      <Heading title="Recovery check-in">Track symptoms between visits. This page does not send medical alerts.</Heading>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <CheckInForm key={entry} startNew={() => setEntry(entry + 1)} />
         <section className={card + " min-w-0 p-5"}>

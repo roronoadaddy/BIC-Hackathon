@@ -30,7 +30,7 @@ export function Button({
 
   if (href) {
     return (
-      <Link className={base} href={href} {...rest}>
+      <Link className={base} href={href} onClick={onClick} {...rest}>
         {children}
       </Link>
     );

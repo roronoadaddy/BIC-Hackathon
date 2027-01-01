@@ -6,7 +6,7 @@ import Icon from "../ui/icon";
 import { DARK_PRESETS, DEFAULT_PREFERENCES, LIGHT_PRESETS } from "./theme";
 import { useTheme } from "./theme-provider";
 
-export default function PersonalizationPanel({ demo = false }) {
+export default function PersonalizationPanel() {
   const { preferences, theme, updatePreferences } = useTheme();
   const [feedback, setFeedback] = useState("");
   const { mode, uiSize, contentSize, reduceMotion } = preferences;
@@ -16,7 +16,7 @@ export default function PersonalizationPanel({ demo = false }) {
   async function update(next) {
     setFeedback("Applying…");
     try {
-      const saved = await updatePreferences(next, demo);
+      const saved = await updatePreferences(next);
       setFeedback(saved ? "Saved to your account." : "Preview only. Changes last until reload.");
     } catch {
       setFeedback("Unable to save. Check your connection and try again.");
@@ -156,10 +156,10 @@ export default function PersonalizationPanel({ demo = false }) {
             <p className="mt-2 leading-relaxed" style={{ fontSize: contentSize }}>This is how longer MediBridge content will look.</p>
             <span className="mt-4 inline-flex rounded-lg px-3 py-2 text-sm font-extrabold" style={{ background: accent, color: theme.tokens["on-accent"] }}>Accent</span>
           </div>
-          <p className="mt-3 text-sm text-muted">{demo ? "Demo changes are temporary." : "Changes save automatically to your account."}</p>
+          <p className="mt-3 text-sm text-muted">Changes save automatically to your account.</p>
           {feedback && <p className="mt-3 text-sm font-bold" role="status">{feedback}</p>}
           <div className="mt-4 grid gap-2">
-            <Button className="w-full" onClick={save} type="button">{demo ? "Apply demo theme" : "Save preferences"}</Button>
+            <Button className="w-full" onClick={save} type="button">Save preferences</Button>
             <Button className="w-full" kind="outline" onClick={reset} type="button">Reset</Button>
           </div>
         </section>

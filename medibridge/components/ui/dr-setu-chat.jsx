@@ -9,7 +9,7 @@ import { createClient } from "../../lib/supabase/client";
 const QUICK_PROMPTS = [
   "How do I understand a report?",
   "How do I find a doctor?",
-  "What can I try in the demo?",
+  "How do I book an appointment?",
 ];
 
 export default function DrSetuChat() {
@@ -59,7 +59,8 @@ export default function DrSetuChat() {
       const response = await fetch("/api/dr-setu/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages }),
+        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({ messages: nextMessages.slice(-12) }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Dr.Setu could not answer.");
@@ -125,7 +126,7 @@ export default function DrSetuChat() {
   return (
     <div className="fixed right-4 bottom-4 z-[70] sm:right-6 sm:bottom-6">
       {open && (
-        <div className="mb-3 flex h-[520px] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-[0_24px_70px_rgba(20,35,59,.22)]">
+        <div className="mb-3 flex h-[min(600px,calc(100dvh-4rem))] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-[0_24px_70px_rgba(20,35,59,.22)]">
           <div className="flex items-center gap-3 border-b border-line bg-mist px-4 py-3">
             <div className="guide-mascot grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-white">
               <Mascot controls={false} interactive={false} size={58} />
@@ -142,7 +143,7 @@ export default function DrSetuChat() {
             </button>
           </div>
 
-          <div aria-live="polite" className="flex-1 space-y-3 overflow-y-auto bg-paper p-4">
+          <div aria-live="polite" className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-paper p-4">
             {messages.map((message, index) => (
               <div className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`} key={`${message.role}-${index}`}>
                 <div className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${message.role === "user" ? "rounded-br-md bg-ink text-white" : "rounded-bl-md border border-line bg-white text-ink"}`}>
@@ -178,9 +179,10 @@ export default function DrSetuChat() {
             </div>
           )}
 
+          <p className="bg-white px-3 py-1 text-xs text-muted">Messages may go to Google Gemini. Omit private information. AI can make mistakes. Call 102 in an emergency.</p>
           <form className="flex gap-2 border-t border-line bg-white p-3" onSubmit={submit}>
             <input
-              aria-label="Message Dr.Setu"
+              aria-label="Message Dr.Setu" maxLength={1200}
               className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 text-sm text-ink outline-none focus:border-deep"
               onChange={(event) => setInput(event.target.value)}
               placeholder="Ask Dr.Setu..."

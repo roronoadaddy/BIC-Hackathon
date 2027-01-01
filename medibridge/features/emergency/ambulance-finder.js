@@ -1,5 +1,6 @@
 "use client";
 
+import Transport from "./transport";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../../components/ui/icon";
@@ -16,7 +17,6 @@ const AmbulanceMap = dynamic(() => import("../../components/map/ambulance-map"),
   ),
 });
 
-const FIELDS = "id, name, area, phone, base_latitude, base_longitude, available";
 
 const NOTE_UNSUPPORTED =
   "This device does not share a location, so the list is in name order. Tap the map to set a point.";
@@ -63,14 +63,15 @@ export default function AmbulanceFinder() {
   const [selected, setSelected] = useState(null);
   const [tileFailed, setTileFailed] = useState(false);
   const [reduced, setReduced] = useState(false);
+  const [requestId, setRequestId] = useState(null);
+  const requests = useRef(null);
   const cards = useRef(new Map());
 
   const load = useCallback(async () => {
     setStatus("loading");
     const supabase = createClient();
     const { data, error } = await supabase
-      .from("ambulances")
-      .select(FIELDS)
+      .rpc("ambulance_directory")
       .order("name");
 
     if (error) {
@@ -79,7 +80,7 @@ export default function AmbulanceFinder() {
       return;
     }
 
-    setAmbulances(data ?? []);
+    setAmbulances((data ?? []).map(row => ({ ...row, available: row.available && !row.booked })));
     setStatus("ready");
   }, []);
 
@@ -182,18 +183,13 @@ export default function AmbulanceFinder() {
 
   return (
     <>
-      {/* First in the document, never animated, never hidden.
-          shortcut: this panel is the first thing on the page, but the workspace
-          shell (components/layouts/app-shell.js) renders children only once its
-          own store is ready, so it still waits for that first load. Move the
-          panel above that gate if the call must be paintable before the shell. */}
       <section className="mb-4 grid gap-2 rounded-2xl border border-rose bg-[#ffe2ec] p-4 sm:p-5">
         <Button className="min-h-14 w-full text-[15px]" href="tel:102" kind="danger">
           <Icon name="ambulance" size={19} /> Call 102 Ambulance
         </Button>
         <p className="text-sm font-semibold">
           Call 102 first if someone is unconscious, struggling to breathe, or bleeding
-          heavily. The services below are ones you call yourself.
+          heavily. Do not wait for a request to be answered.
         </p>
       </section>
 
@@ -208,16 +204,14 @@ export default function AmbulanceFinder() {
             kind="outline"
             onClick={() => {
               setSelected(null);
-              if (origin) setOrigin({ ...origin });
-              else askLocation();
+              askLocation();
             }}
           >
             {locating ? "Finding you…" : "Recentre on me"}
           </Button>
         </div>
         <p className="text-sm text-muted">
-          We ask for your location only to sort this list by distance. It is not stored,
-          not logged, and not sent anywhere else.{" "}
+          Your location sorts nearby services. Map tiles are supplied by OpenStreetMap. Your pickup point is saved with your request only after you confirm.{" "}
           {approx && `Your fix is accurate to about ${Math.round(origin.accuracy / 1000)} km.`}
         </p>
         {locationNote && (
@@ -242,6 +236,10 @@ export default function AmbulanceFinder() {
         </label>
       </section>
 
+      <div ref={requests} tabIndex={-1}>
+        <Transport view="patient" vehicle={ambulances.find(row => row.id === requestId && row.available)}
+          point={origin} onChange={() => { setRequestId(null); void load(); }} />
+      </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="order-2 grid content-start gap-3 lg:order-1">
           {status === "loading" && (
@@ -293,6 +291,11 @@ export default function AmbulanceFinder() {
                 <Button className="min-h-12" href={`tel:${item.phone}`}>
                   Call {item.phone}
                 </Button>
+                {item.available && <Button kind="outline" disabled={!onlineNow || status !== "ready"} onClick={() => {
+                  setRequestId(item.id);
+                  requests.current?.focus();
+                  requests.current?.scrollIntoView({ block: "start" });
+                }}>Request transport</Button>}
                 {item.placed && (
                   <Button kind="outline" onClick={() => showOnMap(item.id)}>
                     Show on map

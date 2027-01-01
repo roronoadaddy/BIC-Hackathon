@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import DoctorBadge from "../ui/doctor-badge";
 import VisitDetails from "./visit-details";
 import { urgencyLabels } from "../../lib/visit";
@@ -15,19 +16,26 @@ export function statusTone(status) {
 
 export function AppointmentCard({ appointment, viewer, compact = false }) {
   const intake = appointment.appointment_intakes;
-  const { updateAppointment, dayLabel } = usePortal();
+  const { updateAppointment, dayLabel, setSelectedPatient, patients } = usePortal();
+  const [busy, setBusy] = useState(false);
+  async function decide(next) {
+    if (busy) return;
+    setBusy(true);
+    try { await updateAppointment(appointment.id, next); }
+    finally { setBusy(false); }
+  }
   const isDoctor = viewer === "doctor";
 
   return (
     <article className={compact ? "" : `${card} p-5`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <Avatar
             initials={isDoctor ? appointment.patientInitials : appointment.doctorInitials}
             src={isDoctor ? undefined : appointment.doctorAvatar}
             tone={isDoctor ? undefined : appointment.doctorTone}
           />
-          <div>
+          <div className="min-w-0">
             <p className="font-extrabold">
               {isDoctor ? appointment.patientName : <>{appointment.doctorName} <DoctorBadge approved={appointment.doctorApproved} /></>}
             </p>
@@ -62,25 +70,26 @@ export function AppointmentCard({ appointment, viewer, compact = false }) {
           )}
         </div>
       )}
+      {busy && <p role="status">Saving decision…</p>}
       {!compact && (
         <div className="mt-4 flex flex-wrap gap-2">
           {isDoctor && appointment.status === "Pending" && (
             <>
-              <Button onClick={() => updateAppointment(appointment.id, "Confirmed")}>
+              <Button disabled={busy} onClick={() => decide("Confirmed")}>
                 Accept
               </Button>
-              <Button kind="outline" onClick={() => updateAppointment(appointment.id, "Declined")}>
+              <Button kind="outline" disabled={busy} onClick={() => decide("Declined")}>
                 Decline
               </Button>
             </>
           )}
-          {isDoctor && (
-            <Button href={`/doctor/patients/${appointment.patient_id}`} kind="outline">
+          {isDoctor && patients.some(patient => patient.id === appointment.patient_id) && (
+            <Button href="/doctor/patients/record" onClick={() => setSelectedPatient(appointment.patient_id)} kind="outline">
               Patient record
             </Button>
           )}
           {!isDoctor && ["Confirmed", "Pending"].includes(appointment.status) && (
-            <Button kind="outline" onClick={() => updateAppointment(appointment.id, "Cancelled")}>
+            <Button kind="outline" disabled={busy} onClick={() => decide("Cancelled")}>
               Cancel appointment
             </Button>
           )}

@@ -129,7 +129,7 @@ export default function UserList() {
 
   async function saveRole(profile) {
     const nextRole = draftRoles[profile.id] ?? profile.role;
-    if (nextRole === profile.role) return;
+    if (savingId || nextRole === profile.role) return;
 
     setSavingId(profile.id);
     const saved = await setUserRole(profile.id, nextRole);
@@ -185,7 +185,7 @@ export default function UserList() {
                         </label>
                         <select
                           className={`${field} min-h-10 max-w-44 py-1`}
-                          disabled={isSaving}
+                          disabled={Boolean(savingId)}
                           id={`role-${profile.id}`}
                           onChange={(event) =>
                             setDraftRoles((current) => ({
@@ -203,7 +203,7 @@ export default function UserList() {
                           ))}
                         </select>
                         <Button
-                          disabled={isSaving || selectedRole === profile.role}
+                          disabled={Boolean(savingId) || selectedRole === profile.role}
                           kind="outline"
                           onClick={() => saveRole(profile)}
                         >

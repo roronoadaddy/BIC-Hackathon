@@ -30,14 +30,13 @@ function ageFromBirth(birth, today) {
     Number(today.slice(5) < birth.slice(5)));
 }
 
-export default function ProfileDetails({ userId, demo = false }) {
-  const [values, setValues] = useState(demo ? { language: "Nepali", blood: "O+", height: "165" } : null);
+export default function ProfileDetails({ userId }) {
+  const [values, setValues] = useState(null);
   const [saving, setSaving] = useState(false);
   const [included, setIncluded] = useState([]);
   const [message, setMessage] = useState("");
   const today = useSyncExternalStore(subscribeDate, localDate, () => "");
   useEffect(() => {
-    if (demo) return;
     let active = true;
     readSettings(userId, "details").then(row => {
       if (active) setValues(row?.details ?? {});
@@ -45,7 +44,7 @@ export default function ProfileDetails({ userId, demo = false }) {
       if (active) setMessage("Unable to load private details. Reopen your profile to retry.");
     });
     return () => { active = false; };
-  }, [demo, userId]);
+  }, [userId]);
   if (!values) return <p role="status">{message || "Loading private details…"}</p>;
 
   const details = values.birth ? { ...values, age: ageFromBirth(values.birth, today) } : values;
@@ -57,7 +56,7 @@ export default function ProfileDetails({ userId, demo = false }) {
     if (saving) return;
     setSaving(true);
     try {
-      if (!demo) await saveSettings(userId, { details: clear ? {} : values });
+      await saveSettings(userId, { details: clear ? {} : values });
       if (clear) {
         setValues({});
         setIncluded([]);
@@ -80,12 +79,10 @@ export default function ProfileDetails({ userId, demo = false }) {
   }
 
   return (
-    <form className={card + " my-4 grid gap-5 p-5"} onSubmit={event => { event.preventDefault(); if (!demo) persist(false); }}>
+    <form className={card + " my-4 grid gap-5 p-5"} onSubmit={event => { event.preventDefault(); persist(false); }}>
       <div>
         <h2 className="text-lg font-extrabold">Personal details <span className="text-sm font-medium text-muted">(optional)</span></h2>
-        <p className="mt-1 text-sm text-muted">{demo
-          ? "Fictional example. Changes last only while this page is open."
-          : "Only you can access these details through your account."}</p>
+        <p className="mt-1 text-sm text-muted">Only you can access these details through your account.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {fields.map(([id, label, type, unit]) => {
@@ -135,10 +132,10 @@ export default function ProfileDetails({ userId, demo = false }) {
           ))}
         </div>
         <p className="my-3 rounded-xl bg-white p-3 whitespace-pre-line break-words">{preview || "Select a filled field to preview it here."}</p>
-        {!demo && <Button kind="outline" disabled={!preview} onClick={copy}>Copy selected details</Button>}
+        <Button kind="outline" disabled={!preview} onClick={copy}>Copy selected details</Button>
       </details>
       <div className="flex flex-wrap items-center gap-3">
-        {!demo && <Button disabled={saving} type="submit">Save to account</Button>}
+        <Button disabled={saving} type="submit">Save to account</Button>
         <Button kind="outline" disabled={saving} onClick={() => persist(true)}>Clear details</Button>
         <span role="status" className="text-sm text-muted">{message}</span>
       </div>

@@ -1,4 +1,4 @@
-import { createClient } from "../supabase/server";
+import { createClient, hasPatientRole } from "../supabase/server";
 import { explainDocument, httpError } from "./explain";
 import {
   CONTEXT_FIELDS, DOCUMENT_LANGUAGES, contextLimit, documentFilesError,
@@ -55,14 +55,15 @@ export async function handleDocumentExplanation(request, kind) {
       const supabase = createClient(request);
       const result = await supabase.auth.getUser();
       user = result.data?.user;
-      if (result.error || !user) return json({ error: "Sign in to analyze an uploaded document. Fictional samples remain available." }, 401);
+      if (result.error || !user) return json({ error: "Sign in to analyze an uploaded document." }, 401);
+      if (!await hasPatientRole(supabase, user.id)) return json({ error: "Patient access required." }, 403);
     } catch {
       return json({ error: "We could not verify your session. Try again shortly." }, 503);
     }
 
     const form = await readForm(request);
     if (form.get("consent") !== "true") {
-      return json({ error: "Confirm that this fictional document may be sent to Google Gemini." }, 400);
+      return json({ error: "Confirm that this document may be sent to Google Gemini." }, 400);
     }
     const language = form.get("language") ?? "en";
     if (typeof language !== "string" || !Object.hasOwn(DOCUMENT_LANGUAGES, language)) {

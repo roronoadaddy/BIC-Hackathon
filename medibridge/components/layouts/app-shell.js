@@ -125,7 +125,7 @@ export default function AppShell({ section, children }) {
         </div>
         <div className="relative border-t border-line px-4 py-4">
           <button
-            aria-label={`${section.role} account settings`}
+            aria-label={`${accountName} · ${section.role} account settings`}
             aria-expanded={accountMenu}
             className="flex min-h-12 w-full items-center gap-2.5 rounded-xl px-1 text-left hover:bg-paper"
             onClick={() => {
@@ -158,11 +158,11 @@ export default function AppShell({ section, children }) {
       </aside>
 
       <div className="md:ml-[224px] xl:ml-[248px]">
-        <header className="relative z-10 flex h-[73px] items-center justify-between gap-2 border-b border-line bg-white px-4 sm:px-6 xl:px-8">
+        <header className="relative z-10 flex min-h-[73px] items-center justify-between gap-2 border-b border-line bg-white px-4 sm:px-6 xl:px-8">
           <div className="md:hidden">
             <Brand />
           </div>
-          <div className="hidden items-center gap-2 font-bold md:flex">
+          <div className="hidden min-w-0 flex-wrap items-center gap-2 font-bold md:flex">
             <Link className={menu.portal} href="/">{section.portal}</Link>
             <Icon name="chevron" size={14} />
             <span>{title}</span>
@@ -188,7 +188,7 @@ export default function AppShell({ section, children }) {
               )}
             </button>
             <button
-              aria-label={`${section.role} account settings`}
+              aria-label={`${initialsOf(accountName)} · ${section.role} account settings`}
               aria-expanded={accountMenu}
               className="flex min-h-11 items-center gap-1 rounded-full md:hidden"
               onClick={() => {
@@ -238,7 +238,7 @@ export default function AppShell({ section, children }) {
         </header>
 
         <main
-          className="mx-auto max-w-[1440px] px-4 pt-5 pb-28 outline-none sm:px-6 md:pb-6 xl:px-8 xl:pt-7"
+          className="mx-auto w-full max-w-[1680px] px-4 pt-5 pb-28 outline-none sm:px-6 md:pb-6 xl:px-8 xl:pt-7"
           ref={main}
           tabIndex={-1}
         >
@@ -262,6 +262,7 @@ export default function AppShell({ section, children }) {
             </div>
           )}
 
+          {!ready && pathname === "/patient/emergency" && <Button href="tel:102" kind="danger">Call 102</Button>}
           {status === "loading" && (
             <WorkspaceState message="Loading your workspace…" />
           )}
@@ -294,7 +295,7 @@ export default function AppShell({ section, children }) {
 
           <footer className="mt-7 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-line pt-3 text-muted">
             <span className="inline-flex items-center gap-2">
-              <Icon name="shield" size={17} /> Demo workspace · Fictional Nepali data
+              <Icon name="shield" size={17} /> MediBridge · Keep your account private
             </span>
             <Link className={link} href="/">
               Explore MediBridge <Icon name="arrow" size={15} />

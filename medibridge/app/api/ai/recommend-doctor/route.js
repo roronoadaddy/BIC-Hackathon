@@ -1,6 +1,5 @@
-export async function POST() {
-  return Response.json(
-    { error: "Doctor recommendations are not configured yet." },
-    { status: 501 },
-  );
+import { handleVisit } from "../../../../lib/booking-server";
+
+export async function POST(request) {
+  return handleVisit(request, "recommend");
 }

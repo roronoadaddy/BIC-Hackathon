@@ -8,7 +8,6 @@ import { Button, card, field } from "../../components/ui/primitives";
 import {
   DOCUMENT_ACCEPT, DOCUMENT_LANGUAGES, CONTEXT_FIELDS, contextLimit, documentFilesError,
 } from "../../lib/ai/document-upload";
-import { demoExplanations } from "./demo-explanations";
 import DocumentExplanation from "./document-explanation";
 import styles from "./document-workspace.module.css";
 
@@ -57,10 +56,6 @@ export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
     }
   }
 
-  function useSample() {
-    clear();
-    setResult({ source: "sample", explanation: demoExplanations(kind, language) });
-  }
 
   async function submit(event) {
     event.preventDefault();
@@ -69,8 +64,8 @@ export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
     setSignInRequired(false);
     const invalid = documentFilesError(files, kind);
     if (invalid) { setError(invalid); return; }
-    if (!consent) { setError("Confirm that this fictional document may be sent to Google Gemini."); return; }
-    if (navigator.onLine === false) { setError("You are offline. Reconnect to analyze a file, or use a fictional sample."); return; }
+    if (!consent) { setError("Confirm that this document may be sent to Google Gemini."); return; }
+    if (navigator.onLine === false) { setError("You are offline. Reconnect to analyze a file."); return; }
     if (beforeUpload && !beforeUpload()) return;
 
     const controller = new AbortController();
@@ -96,7 +91,7 @@ export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
       setResult({ source: "gemini", explanation: payload.explanation });
     } catch (failure) {
       if (request.current === controller && failure.name !== "AbortError") {
-        setError(failure instanceof TypeError || failure instanceof SyntaxError ? "The AI service could not be reached. Please try again." : failure.message);
+        setError(failure.name === "TimeoutError" || failure instanceof TypeError || failure instanceof SyntaxError ? "The AI service could not be reached. Please try again." : failure.message);
       }
     } finally {
       if (request.current === controller) { request.current = null; setLoading(false); }
@@ -105,15 +100,15 @@ export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
 
   return (
     <div className="grid gap-5">
-      {result && <DocumentExplanation kind={kind} explanation={result.explanation} source={result.source} fileName={files.map((file) => file.name).join(" · ")} />}
+      {result && <DocumentExplanation kind={kind} explanation={result.explanation} fileName={files.map((file) => file.name).join(" · ")} />}
       <details className={`${styles.uploadCard} group`} open={!result}>
         <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-5 font-extrabold sm:px-6 [&::-webkit-details-marker]:hidden">
-          <span className="flex items-center gap-3"><Icon name="upload" size={20} />{result ? "Analyze another document" : "Upload & sample options"}</span>
+          <span className="flex items-center gap-3"><Icon name="upload" size={20} />{result ? "Analyze another document" : "Upload documents"}</span>
           <Icon className="transition-transform group-open:rotate-180" name="down" size={18} />
         </summary>
       <form ref={form} className="grid min-w-0 gap-4 border-t border-line p-5 sm:p-6" onSubmit={submit}>
         <h2 className="text-lg font-extrabold">{both ? "Upload a report and prescription" : "Upload a " + kind}</h2>
-        <p className="text-muted">Use fictional PDF, JPG or PNG files up to 10 MB in total. You can explore a sample without signing in.</p>
+        <p className="text-muted">Use PDF, JPG or PNG files up to 10 MB in total. Remove names and identifying details before uploading.</p>
         <label className={styles.fileZone}>
           <span className={styles.uploadIcon}><Icon name="upload" size={24} /></span>
           <span className="font-bold">{both ? "Choose your files" : "Choose a " + kind + " file"}</span>
@@ -139,7 +134,7 @@ export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
         </label>
         <details className="rounded-xl border border-line p-4">
           <summary className="cursor-pointer font-bold">Patient details (optional)</summary>
-          <p className="mt-2 text-sm text-muted">Use fictional details only. Leave anything unknown blank. A sample ignores these details.</p>
+          <p className="mt-2 text-sm text-muted">Leave anything unknown blank. Do not include identifiers.</p>
           <fieldset disabled={loading} className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2">
             {Object.entries(CONTEXT_FIELDS).map(([key, title]) => (
               <label key={key} className="grid min-w-0 gap-1 text-sm font-semibold">
@@ -151,7 +146,7 @@ export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
         </details>
         <label className={styles.consent}>
           <input checked={consent} className="mt-1 shrink-0 accent-deep" disabled={loading} onChange={(event) => setConsent(event.target.checked)} type="checkbox" />
-          I agree to send the selected fictional files and optional details to Google Gemini for an AI explanation. I have removed personal and private medical information.
+          I agree to send the selected files and optional details to Google Gemini for an AI explanation. I have removed personal and private medical information.
         </label>
         <p className="text-sm text-muted">MediBridge does not save these uploads or explanations to your account. Report and prescription drafts stay separate while you switch between them.</p>
         {error && <div className="rounded-xl border border-line bg-alert p-3" role="alert">
@@ -160,7 +155,6 @@ export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
         </div>}
         <div className="flex flex-wrap gap-2">
           <Button disabled={loading} type="submit"><Icon name="spark" size={18} />{loading ? "Analyzing…" : `Explain ${label}`}</Button>
-          <Button disabled={loading} kind="outline" onClick={useSample}>Use fictional sample</Button>
           <Button disabled={loading} kind="outline" onClick={() => clear()}>Clear {label}</Button>
         </div>
       </form>
@@ -182,7 +176,7 @@ export default function DocumentWorkspace({ initialKind = "report", beforeUpload
       <header className={styles.intro}>
         <p className={styles.eyebrow}>Document explainer</p>
         <h1>Reports & prescriptions</h1>
-        <p>Upload a document or explore a fictional example. Switch types any time.</p>
+        <p>Upload a document to request an explanation. Switch types any time.</p>
       </header>
       <fieldset className={styles.selector}>
         <legend>What would you like to understand?</legend>

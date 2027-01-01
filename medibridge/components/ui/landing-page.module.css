@@ -59,8 +59,14 @@
   }
 
   :global(:where(html:not([data-reduce-motion="true"]))) .preview {
-    /* Match the parent float cycle, with a stronger blur during entry. */
-    animation: driftBlur 5.5s ease-in-out infinite, entryBlur .65s .15s ease-out backwards;
+    /* Only the one-shot entry blur. The old infinite `driftBlur` pulsed a
+       0.55px blur, which is invisible but cannot be composited — it kept the
+       page painting every frame (measured: ~790 layerize/paint frames per 12s).
+       The float cycle itself comes from the parent [data-float], so nothing
+       visible was lost.
+       shortcut: no ambient blur drift; re-add it as a transform-only animation
+       if the effect is ever wanted back. */
+    animation: entryBlur .65s .15s ease-out backwards;
   }
 }
 

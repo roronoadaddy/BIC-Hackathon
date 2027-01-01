@@ -1,4 +1,4 @@
-import { createClient } from "../../../../lib/supabase/server";
+import { createClient, hasPatientRole } from "../../../../lib/supabase/server";
 import { recoveryReview } from "../../../../lib/ai/recovery";
 import { levels, minimumUrgency } from "../../../../lib/ai/recovery-safety";
 import { localReview } from "../../../../lib/ai/recovery-guidance";
@@ -56,6 +56,7 @@ export async function POST(request) {
     const { data: auth, error } = await supabase.auth.getUser();
     if (error || !auth?.user) return json({ error: "Please sign in again." }, 401);
     const userId = auth.user.id;
+    if (!await hasPatientRole(supabase, userId)) return json({ error: "Patient access required." }, 403);
     const body = await request.json().catch(() => null);
     if (typeof body?.checkInId !== "string" ||
         !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(body.checkInId)) {

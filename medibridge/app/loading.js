@@ -10,7 +10,7 @@ export default function Loading() {
         <BrandMark />
       </div>
       <p className="font-extrabold">Loading your workspace…</p>
-      <p className="text-muted">MediBridge demo</p>
+      <p className="text-muted">MediBridge</p>
     </main>
   );
 }

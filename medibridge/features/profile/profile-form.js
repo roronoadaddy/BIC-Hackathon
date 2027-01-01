@@ -26,13 +26,20 @@ export default function ProfileForm({ viewer }) {
   } = usePortal();
   const isDoctor = viewer === "doctor";
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [saving, setSaving] = useState(false);
+  async function save(change) {
+    if (saving || uploadingPhoto) return;
+    setSaving(true);
+    try { await change(); }
+    finally { setSaving(false); }
+  }
   const [photoNotice, setPhotoNotice] = useState("");
   const storedProfilePhoto = isDoctor ? myDoctor?.avatarUrl : me?.photo;
 
   async function chooseProfilePhoto(event) {
     const input = event.currentTarget;
     const file = input.files?.[0];
-    if (!file) return;
+    if (!file || uploadingPhoto) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       setError("Choose an image file.");
       input.value = "";
@@ -79,12 +86,18 @@ export default function ProfileForm({ viewer }) {
     setUploadingPhoto(true);
     setPhotoNotice("");
     try {
-      const photo = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+      // Keep the private thumbnail small and strip image metadata before storage.
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      try {
+        const scale = Math.min(1, 192 / Math.max(bitmap.width, bitmap.height));
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      } finally {
+        bitmap.close();
+      }
+      const photo = canvas.toDataURL("image/webp", 0.85);
       await saveSettings(me.id, { photo });
       await reload();
       setError("");
@@ -131,7 +144,7 @@ export default function ProfileForm({ viewer }) {
             <input
               accept="image/png,image/jpeg,image/webp"
               className="sr-only"
-              disabled={uploadingPhoto}
+              disabled={saving || uploadingPhoto}
               onChange={chooseProfilePhoto}
               type="file"
             />
@@ -163,21 +176,21 @@ export default function ProfileForm({ viewer }) {
                 return;
               }
 
-              saveDoctorProfile({
+              save(() => saveDoctorProfile({
                 full_name: name,
                 city: fieldValue(data, "city"),
                 specialty: fieldValue(data, "specialty"),
                 place: fieldValue(data, "place"),
                 years,
                 keywords: fieldValue(data, "keywords"),
-              });
+              }));
               return;
             }
 
-            saveProfile({
+            save(() => saveProfile({
               full_name: name,
-              city: fieldValue(data, "city") || "City not set",
-            });
+              city: fieldValue(data, "city") || null,
+            }));
           })}
         >
           <Input label="Display name" name="name" value={me?.full_name ?? ""} />
@@ -225,7 +238,8 @@ export default function ProfileForm({ viewer }) {
               <label className="flex min-h-12 items-center gap-3 font-bold">
                 <input
                   checked={accepting}
-                  onChange={(event) => setAccepting(event.target.checked)}
+                  disabled={saving || uploadingPhoto}
+                  onChange={(event) => save(() => setAccepting(event.target.checked))}
                   type="checkbox"
                 />
                 Accepting new appointments
@@ -237,7 +251,8 @@ export default function ProfileForm({ viewer }) {
                     <label className="flex min-h-11 items-center gap-2" key={day}>
                       <input
                         checked={schedule.includes(weekday)}
-                        onChange={(event) => toggleWeekday(weekday, event.target.checked)}
+                        disabled={saving || uploadingPhoto}
+                        onChange={(event) => save(() => toggleWeekday(weekday, event.target.checked))}
                         type="checkbox"
                       />
                       {day}
@@ -247,7 +262,7 @@ export default function ProfileForm({ viewer }) {
               </fieldset>
             </>
           )}
-          <Button type="submit">Save profile</Button>
+          <Button type="submit" disabled={saving || uploadingPhoto}>{saving ? "Saving…" : "Save profile"}</Button>
         </form>
       </div>
     </>

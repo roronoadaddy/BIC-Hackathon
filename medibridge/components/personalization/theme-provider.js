@@ -82,12 +82,12 @@ export default function ThemeProvider({ children }) {
     };
   }, []);
 
-  function updatePreferences(next, demo) {
+  function updatePreferences(next) {
     const value = normalizePreferences(next);
     const id = owner.current;
     const current = ++revision.current;
     setPreferences(value);
-    if (demo || !id) return Promise.resolve(false);
+    if (!id) return Promise.resolve(false);
     // Coalesce pending slider changes and serialize writes.
     const write = writes.current.then(async () => {
       if (revision.current !== current || owner.current !== id) return false;

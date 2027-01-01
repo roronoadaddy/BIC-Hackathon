@@ -6,8 +6,8 @@ import { createClient } from "../../../lib/supabase/client";
 import { visitTime } from "../../../lib/visit";
 
 const FIELDS =
-  "id, status, created_at, closed_at, patient_phone, pickup_latitude, pickup_longitude, " +
-  "ambulances (name, phone), profiles (full_name)";
+  "id, status, stage, created_at, closed_at, patient_phone, pickup_latitude, pickup_longitude, " +
+  "ambulances (name, phone), profiles!patient_id (full_name)";
 
 const FILTERS = ["Active", "Completed", "Cancelled", "All"];
 const TONES = { Booked: "blue", Completed: "mint", Cancelled: "neutral" };
@@ -87,13 +87,14 @@ export default function AmbulanceBookings() {
   }, [filter, rows]);
 
   async function close(booking, nextStatus) {
+    if (busyId) return;
     setBusyId(booking.id);
     setFeedback(null);
 
     const { data, error } = await createClient()
       .from("ambulance_bookings")
       .update({ status: nextStatus })
-      .eq("id", booking.id)
+      .eq("id", booking.id).eq("status", "Booked").eq("stage", booking.stage)
       .select("id");
 
     if (error) {
@@ -190,7 +191,7 @@ export default function AmbulanceBookings() {
                 </p>
               </div>
               <Badge tone={TONES[booking.status] ?? "neutral"}>
-                {LABELS[booking.status] ?? booking.status}
+                {booking.status === "Booked" ? booking.stage : LABELS[booking.status] ?? booking.status}
               </Badge>
             </div>
 
@@ -235,11 +236,11 @@ export default function AmbulanceBookings() {
 
             {booking.status === "Booked" ? (
               <div className="flex flex-wrap gap-2 border-t border-line pt-3">
-                <Button disabled={busyId === booking.id} onClick={() => close(booking, "Completed")}>
+                <Button disabled={Boolean(busyId)} onClick={() => close(booking, "Completed")}>
                   {busyId === booking.id ? "Saving…" : "Complete"}
                 </Button>
                 <Button
-                  disabled={busyId === booking.id}
+                  disabled={Boolean(busyId)}
                   kind="outline"
                   onClick={() => close(booking, "Cancelled")}
                 >
@@ -248,8 +249,7 @@ export default function AmbulanceBookings() {
               </div>
             ) : (
               <p className="border-t border-line pt-3 text-sm text-muted">
-                Closed by you or the patient. The vehicle is free again unless it is switched
-                off.
+                This request is closed. Check the fleet for current availability.
               </p>
             )}
           </article>

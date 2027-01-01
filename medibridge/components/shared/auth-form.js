@@ -92,7 +92,7 @@ export default function AuthForm({ mode, initialError = "" }) {
       if (error) throw error;
 
       const requested = new URLSearchParams(window.location.search).get("next");
-      const next = requested && requested.startsWith("/") && !requested.startsWith("//")
+      const next = requested && /^\/(patient|doctor|emergency|admin)\/[a-z0-9/-]+$/i.test(requested)
         ? requested
         : "/patient/dashboard";
       router.replace(next);

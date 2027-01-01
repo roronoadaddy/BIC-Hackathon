@@ -393,8 +393,7 @@ export default function AnalyticsView() {
     setExporting("pdf");
     try {
       await downloadPdf(report, range);
-    } catch (error) {
-      console.error("Could not export the admin insights PDF.", error);
+    } catch {
       setExportError("The PDF could not be created. Please try again.");
     } finally {
       setExporting("");
@@ -406,8 +405,7 @@ export default function AnalyticsView() {
     try {
       const csv = `\uFEFF${createCsv(report, range)}`;
       downloadBlob(csv, "text/csv;charset=utf-8", `medibridge-insights-${range.days}d.csv`);
-    } catch (error) {
-      console.error("Could not export the admin insights CSV.", error);
+    } catch {
       setExportError("The CSV could not be created. Please try again.");
     }
   }

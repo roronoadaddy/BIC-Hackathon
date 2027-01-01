@@ -53,6 +53,7 @@ export default function AmbulanceFleet() {
   const [query, setQuery] = useState("");
   const [tileFailed, setTileFailed] = useState(false);
 
+  const busy = Boolean(saving || togglingId || removingId);
   const load = useCallback(async () => {
     setStatus("loading");
     const { data, error } = await createClient().from("ambulances").select(FIELDS).order("name");
@@ -111,7 +112,7 @@ export default function AmbulanceFleet() {
 
   async function save(event) {
     event.preventDefault();
-    if (saving) return;
+    if (busy) return;
 
     const data = new FormData(event.currentTarget);
     const name = String(data.get("name") ?? "").trim();
@@ -120,7 +121,7 @@ export default function AmbulanceFleet() {
 
     if (!name) return setFeedback({ type: "error", message: "Enter the service name." });
     if (!area) return setFeedback({ type: "error", message: "Enter the area this vehicle covers." });
-    if (!PHONE.test(phone)) {
+    if (!PHONE.test(phone) || phone.replace(/\D/g, "").length < 5) {
       return setFeedback({
         type: "error",
         message: "Enter a phone number of 5 to 20 digits, spaces, or () + -.",
@@ -149,12 +150,14 @@ export default function AmbulanceFleet() {
     }
 
     await load();
-    setFeedback({ type: "success", message: editingId ? "Ambulance updated." : "Ambulance added." });
+    if (!editingId) event.target.reset();
     startNew();
+    setFeedback({ type: "success", message: editingId ? "Ambulance updated." : "Ambulance added." });
     setSaving(false);
   }
 
   async function toggleAvailable(row) {
+    if (busy) return;
     setTogglingId(row.id);
     setFeedback(null);
 
@@ -184,6 +187,7 @@ export default function AmbulanceFleet() {
   }
 
   async function remove(row) {
+    if (busy) return;
     setRemovingId(row.id);
     setFeedback(null);
 
@@ -217,7 +221,7 @@ export default function AmbulanceFleet() {
             </p>
           </div>
           {editing && (
-            <Button kind="outline" onClick={startNew}>
+            <Button disabled={busy} kind="outline" onClick={startNew}>
               Cancel editing
             </Button>
           )}
@@ -335,7 +339,7 @@ export default function AmbulanceFleet() {
           )}
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button disabled={saving} type="submit">
+            <Button disabled={busy} type="submit">
               {saving ? "Saving…" : editing ? "Save changes" : "Add ambulance"}
             </Button>
             <span className="text-xs text-muted">
@@ -440,11 +444,11 @@ export default function AmbulanceFleet() {
               </dl>
 
               <div className="flex flex-wrap gap-2 border-t border-line pt-3">
-                <Button kind="outline" onClick={() => edit(row)}>
+                <Button disabled={busy} kind="outline" onClick={() => edit(row)}>
                   Edit
                 </Button>
                 <Button
-                  disabled={togglingId === row.id}
+                  disabled={busy}
                   kind="outline"
                   onClick={() => toggleAvailable(row)}
                 >
@@ -456,7 +460,7 @@ export default function AmbulanceFleet() {
                 </Button>
                 {confirmId === row.id ? (
                   <>
-                    <Button disabled={removingId === row.id} onClick={() => remove(row)}>
+                    <Button disabled={busy} onClick={() => remove(row)}>
                       {removingId === row.id ? "Removing…" : "Yes, remove it"}
                     </Button>
                     <Button kind="outline" onClick={() => setConfirmId(null)}>
@@ -464,7 +468,7 @@ export default function AmbulanceFleet() {
                     </Button>
                   </>
                 ) : (
-                  <Button kind="outline" onClick={() => setConfirmId(row.id)}>
+                  <Button disabled={busy} kind="outline" onClick={() => setConfirmId(row.id)}>
                     Remove
                   </Button>
                 )}

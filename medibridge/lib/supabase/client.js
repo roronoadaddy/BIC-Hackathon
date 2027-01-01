@@ -13,10 +13,11 @@ export function createClient() {
   if (!client) {
     const { url, key } = getSupabaseCredentials();
     client = createBrowserClient(url, key, {
+      auth: { detectSessionInUrl: false },
       global: {
         // Our own cookies stay off requests to Supabase; the library sends the
         // session in an Authorization header instead.
-        fetch: (input, init) => fetch(input, { ...init, cache: "no-store", credentials: "omit" }),
+        fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.any([AbortSignal.timeout(20000), ...(init?.signal ? [init.signal] : [])]), cache: "no-store", credentials: "omit" }),
       },
     });
   }
@@ -32,5 +33,5 @@ export async function authenticatedFetch(path, options = {}) {
   const { data: { session } } = await createClient().auth.getSession();
   const headers = new Headers(options.headers);
   if (session) headers.set("Authorization", "Bearer " + session.access_token);
-  return fetch(url, { ...options, headers, credentials: "same-origin", cache: "no-store", redirect: "error" });
+  return fetch(url, { ...options, signal: AbortSignal.any([AbortSignal.timeout(90000), ...(options.signal ? [options.signal] : [])]), headers, credentials: "same-origin", cache: "no-store", redirect: "error" });
 }

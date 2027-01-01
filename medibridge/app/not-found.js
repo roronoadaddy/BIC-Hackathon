@@ -15,8 +15,7 @@ export default function NotFound() {
         This page is not available.
       </h1>
       <p className={card + " max-w-md p-5 text-muted"}>
-        The link may be out of date. Go back to the MediBridge home page to find the demo
-        workspaces.
+        The link may be out of date. Go back to the MediBridge home page.
       </p>
       <div className="flex justify-center">
         <Button href="/">Return to MediBridge</Button>

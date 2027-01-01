@@ -20,10 +20,6 @@ async function checkInvitation() {
       .maybeSingle();
 
     if (profileError) {
-      console.error("Could not verify the doctor profile for password setup.", {
-        code: profileError.code,
-        message: profileError.message,
-      });
       initialError = "We could not verify your doctor account. Try again or contact the admin.";
     } else if (profile?.role !== "doctor") {
       initialError = "Open the invitation in a private browser window to set up your doctor account.";
