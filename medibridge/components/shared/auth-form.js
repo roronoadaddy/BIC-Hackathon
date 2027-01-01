@@ -6,6 +6,12 @@ import { useRouter } from "next/navigation";
 import { createClient } from "../../lib/supabase/client";
 import { Button, card, field } from "../ui/primitives";
 
+function getAuthCallbackUrl(destination) {
+  const callbackUrl = new URL("/auth/callback", window.location.origin);
+  callbackUrl.searchParams.set("next", destination);
+  return callbackUrl.toString();
+}
+
 export default function AuthForm({ mode, initialError = "" }) {
   const router = useRouter();
   const isSignup = mode === "signup";
@@ -14,6 +20,36 @@ export default function AuthForm({ mode, initialError = "" }) {
     initialError ? { type: "error", message: initialError } : null,
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleGoogleSignIn() {
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    setFeedback(null);
+
+    try {
+      const supabase = createClient();
+      const destination =
+        isSignup && role === "Doctor"
+          ? "/doctor/dashboard"
+          : "/patient/dashboard";
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: getAuthCallbackUrl(destination) },
+      });
+
+      if (error) throw error;
+    } catch (error) {
+      setFeedback({
+        type: "error",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Google sign-in could not be started. Please try again.",
+      });
+      setIsSubmitting(false);
+    }
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -43,7 +79,7 @@ export default function AuthForm({ mode, initialError = "" }) {
           password,
           options: {
             data: { full_name: fullName, role },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}`,
+            emailRedirectTo: getAuthCallbackUrl(destination),
           },
         });
 
@@ -120,6 +156,26 @@ export default function AuthForm({ mode, initialError = "" }) {
             </div>
           </fieldset>
         )}
+        <Button
+          className="w-full"
+          disabled={isSubmitting}
+          kind="outline"
+          onClick={handleGoogleSignIn}
+          type="button"
+        >
+          <span aria-hidden="true" className="text-lg font-extrabold text-[#4285f4]">
+            G
+          </span>
+          {isSubmitting ? "Connecting..." : "Continue with Google"}
+        </Button>
+        <div
+          aria-label="or continue with email"
+          className="my-1 flex items-center gap-3 text-xs font-bold text-muted"
+        >
+          <span aria-hidden="true" className="h-px flex-1 bg-line" />
+          <span>or continue with email</span>
+          <span aria-hidden="true" className="h-px flex-1 bg-line" />
+        </div>
         {isSignup && (
           <label className="grid gap-2 font-bold">
             Full name

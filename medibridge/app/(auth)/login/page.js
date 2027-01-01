@@ -6,7 +6,7 @@ async function LoginAuthForm({ searchParams }) {
   const { error } = await searchParams;
   const initialError =
     error === "auth_callback"
-      ? "We could not confirm your email link. Please try signing up again."
+      ? "We could not complete sign-in. Please try again."
       : "";
 
   return <AuthForm initialError={initialError} mode="login" />;

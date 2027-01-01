@@ -13,6 +13,11 @@
    With email confirmations enabled, users must follow the confirmation link
    before logging in. Password reset emails use the same email provider.
    Configure SMTP for reliable delivery outside development.
+4. Enable Google under **Authentication → Providers**. Keep the Google OAuth
+   client ID and secret in Supabase; the app only needs its existing Supabase
+   URL and publishable key. In Google Cloud, the authorized redirect URI must
+   be the Supabase callback URL displayed in the Google provider settings. The
+   app's `/auth/callback` URL belongs in Supabase's Redirect URLs from step 2.
 
 ## Database changes
 
