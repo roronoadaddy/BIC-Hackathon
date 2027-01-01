@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# MediBridge
 
-## Getting Started
+MediBridge is a JavaScript-only Next.js App Router starter for patient, doctor,
+emergency, and admin workspaces. Application code lives at the repository root;
+there is no `src/` directory.
 
-First, run the development server:
+## Getting started
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Install dependencies with `npm install`.
+2. Copy `.env.example` to `.env.local` and add your Supabase and Gemini
+   credentials. `.env.local` is ignored by Git.
+3. Start the development server with `npm run dev`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app runs at [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `npm run dev` — start the development server
+- `npm run lint` — lint the project
+- `npm run build` — create a production build
+- `npm run start` — serve the production build
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+- `app/` — public, authentication, and role-based routes; API route handlers
+- `components/` — shared page and role-layout components
+- `features/` — feature-specific modules as they are implemented
+- `lib/` — Supabase, Gemini, and general helpers
+- `constants/`, `hooks/`, `types/` — shared application code
+- `public/` — static images, icons, and the brand logo
+- `supabase/` — local Supabase configuration, migrations, and seed data
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Route groups such as `(public)` and `(auth)` organize files without changing
+their URL paths. Pages and route handlers use `.js`; configuration remains
+JavaScript as well.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Integration status
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The pages establish the route and layout structure. Authentication, appointment
+storage, and AI endpoints are not wired to live services yet; API handlers return
+HTTP 501 until implemented. Do not use the emergency pages as a substitute for
+local emergency services.

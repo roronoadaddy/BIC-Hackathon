@@ -1,26 +1,283 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #f6f9f8;
+  --foreground: #17332e;
+  --muted: #5c706b;
+  --primary: #147d68;
+  --border: #dce8e4;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: Arial, Helvetica, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 26px 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--foreground);
+  font-size: 1.2rem;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.brand img {
+  width: 34px;
+  height: 34px;
+}
+
+.header-links,
+.button-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.header-links {
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 650;
+}
+
+.button-primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: white;
+}
+
+.landing {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 86px 0 100px;
+}
+
+.hero {
+  max-width: 720px;
+}
+
+.eyebrow {
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  margin: 18px 0;
+  font-size: clamp(2.8rem, 7vw, 5.2rem);
+  letter-spacing: -0.065em;
+  line-height: 1.02;
+}
+
+.hero p,
+.page-description {
+  color: var(--muted);
+  font-size: 1.08rem;
+  line-height: 1.7;
+}
+
+.hero .button-row {
+  margin-top: 30px;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 76px;
+}
+
+.feature-card,
+.page-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: white;
+  padding: 24px;
+}
+
+.feature-card h2 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+}
+
+.feature-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.role-shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.role-sidebar {
+  padding: 28px 20px;
+  border-right: 1px solid var(--border);
+  background: white;
+}
+
+.role-sidebar nav {
+  display: grid;
+  gap: 6px;
+  margin-top: 42px;
+}
+
+.role-sidebar nav a {
+  padding: 11px 12px;
+  border-radius: 9px;
+  color: var(--muted);
+}
+
+.role-sidebar nav a:hover,
+.header-links a:hover {
+  color: var(--primary);
+}
+
+.role-content {
+  padding: 42px clamp(24px, 6vw, 76px);
+}
+
+.role-content > .brand {
+  margin-bottom: 48px;
+}
+
+.page-card {
+  max-width: 780px;
+}
+
+.page-card h1 {
+  margin: 10px 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  letter-spacing: -0.05em;
+}
+
+.page-card .eyebrow {
+  margin: 0;
+}
+
+.auth-shell {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+}
+
+.auth-card {
+  width: min(100%, 480px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: white;
+  padding: 32px;
+}
+
+.auth-card h1 {
+  margin-bottom: 8px;
+}
+
+.auth-card p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.loading-shell,
+.not-found-shell {
+  display: grid;
+  min-height: 100vh;
+  place-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .site-header {
+    width: min(100% - 32px, 1120px);
+  }
+
+  .header-links {
+    gap: 10px;
+    font-size: 0.85rem;
+  }
+
+  .header-links .button {
+    min-height: 38px;
+    padding: 0 12px;
+  }
+
+  .landing {
+    width: min(100% - 32px, 1120px);
+    padding-top: 58px;
+  }
+
+  .feature-grid {
+    grid-template-columns: 1fr;
+    margin-top: 52px;
+  }
+
+  .role-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .role-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .role-sidebar nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 20px;
+  }
+
+  .role-content {
+    padding: 28px 20px;
+  }
+
+  .role-content > .brand {
+    margin-bottom: 28px;
+  }
 }
