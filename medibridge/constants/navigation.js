@@ -69,12 +69,14 @@ export const navigation = {
     role: "Admin",
     items: [
       { label: "Dashboard", href: "/admin/dashboard", icon: "home" },
+      { label: "Insights", href: "/admin/analytics", icon: "chart" },
       { label: "Users", href: "/admin/users", icon: "users" },
       { label: "Doctors", href: "/admin/doctors", icon: "doctors" },
     ],
     preferences: [],
     mobile: [
       { label: "Dashboard", href: "/admin/dashboard", icon: "home" },
+      { label: "Insights", href: "/admin/analytics", icon: "chart" },
       { label: "Users", href: "/admin/users", icon: "users" },
       { label: "Doctors", href: "/admin/doctors", icon: "doctors" },
     ],
