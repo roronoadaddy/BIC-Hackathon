@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Icon from "../../components/ui/icon";
 import { Empty, Heading, card, link } from "../../components/ui/primitives";
 import Chart from "../../components/charts/pain-trend";
 import { usePortal } from "../../components/providers/portal-store";
@@ -22,20 +21,11 @@ export default function PatientDetail({ patientId }) {
       <div className="grid gap-4 lg:grid-cols-2">
         <section className={`${card} p-5`}>
           <h2 className="mb-3 text-lg font-extrabold">Reports</h2>
-          {patient ? (
-            <details>
-              <summary className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl bg-mist px-3 font-bold">
-                <Icon name="file" /> Sample blood count{" "}
-                <Icon className="ml-auto" name="down" />
-              </summary>
-              <p className="mt-3 text-muted">
-                Fictional hemoglobin result: 10.8 g/dL, flagged low by the sample lab. No
-                real record is stored.
-              </p>
-            </details>
-          ) : (
-            <Empty>No reports on file.</Empty>
-          )}
+          <Empty>
+            {patient
+              ? "Reports and prescriptions are not stored in the patient record yet."
+              : "No reports on file."}
+          </Empty>
         </section>
         <section className={`${card} p-5`}>
           <h2 className="mb-3 text-lg font-extrabold">Recovery trend</h2>

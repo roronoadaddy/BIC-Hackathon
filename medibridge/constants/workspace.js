@@ -26,6 +26,7 @@ export const STATUSES = ["Pending", "Confirmed", "Declined", "Cancelled"];
 // Avatar tints for the doctor directory. Kept out of the database: they are
 // presentation, picked in directory order.
 export const AVATAR_TONES = ["bg-[#d9f4ee]", "bg-[#e6efff]", "bg-[#efe9f5]"];
+export const DOCTOR_AVATAR_BUCKET = "doctor-avatars";
 
 export const QUICK_ACTIONS = [
   {

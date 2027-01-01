@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Icon from "../../components/ui/icon";
-import { Avatar, Button, Heading, card, link } from "../../components/ui/primitives";
+import { Avatar, Badge, Button, Heading, card, link } from "../../components/ui/primitives";
 import { usePortal } from "../../components/providers/portal-store";
 import { WEEKDAYS } from "../../constants/workspace";
 import { bookableDays } from "./booking-days";
@@ -11,6 +11,9 @@ export default function DoctorProfile({ doctorId }) {
   const { doctorById, today } = usePortal();
   const doctor = doctorById(doctorId);
   const days = doctor ? bookableDays(doctor, today) : [];
+  const searchTerms = doctor?.keywords
+    ?.split(/[,\s]+/)
+    .filter(Boolean) ?? [];
 
   if (!doctor) {
     return (
@@ -32,18 +35,35 @@ export default function DoctorProfile({ doctorId }) {
       </Link>
       <Heading title={doctor.name}>{doctor.specialty}</Heading>
       <div className={`${card} grid max-w-2xl gap-4 p-6`}>
-        <Avatar initials={doctor.initials} tone={doctor.tone} />
-        <p>
-          <strong>{doctor.years} years’ experience</strong> · {doctor.place}
-        </p>
-        <p>
-          Consultations are available in Nepali and English. This fictional profile is for
-          prototype use.
-        </p>
+        <Avatar
+          initials={doctor.initials}
+          size={56}
+          src={doctor.avatarUrl}
+          tone={doctor.tone}
+        />
+        <p><strong>{doctor.years} years of experience</strong></p>
+        <p>{doctor.place}{doctor.city ? ` · ${doctor.city}` : ""}</p>
+        <p><strong>Qualifications:</strong> {doctor.qualifications}</p>
+        {doctor.bio && <p className="leading-relaxed text-muted">{doctor.bio}</p>}
+        <Badge tone={doctor.accepting ? "mint" : "neutral"}>
+          {doctor.accepting ? "Accepting new appointments" : "Not accepting new appointments"}
+        </Badge>
         <p className="text-muted">
           Typical schedule:{" "}
           {doctor.weekdays.map((day) => WEEKDAYS[day]).join(", ") || "No days listed"}
         </p>
+        {searchTerms.length > 0 && (
+          <div>
+            <p className="mb-2 text-sm font-bold">Areas of care</p>
+            <ul className="flex flex-wrap gap-2">
+              {searchTerms.map((term) => (
+                <li className="rounded-full bg-mist px-3 py-1 text-sm font-semibold" key={term}>
+                  {term}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {!days.length && <p className="font-bold">This doctor has no available booking days.</p>}
         <div>
           <Button

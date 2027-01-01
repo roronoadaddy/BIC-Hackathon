@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import Icon, { BrandMark } from "./icon";
 
@@ -74,13 +75,27 @@ export function Tile({ icon, tone = "bg-mist", size = 20 }) {
   );
 }
 
-export function Avatar({ initials, tone = "bg-mist" }) {
+function avatarLoader({ src }) {
+  return src;
+}
+
+export function Avatar({ initials, tone = "bg-mist", src, size = 44 }) {
   return (
     <span
       aria-hidden="true"
-      className={`grid size-11 shrink-0 place-items-center rounded-full font-extrabold ${tone}`}
+      className={`grid ${size >= 56 ? "size-14" : "size-11"} shrink-0 place-items-center overflow-hidden rounded-full font-extrabold ${tone}`}
     >
-      {initials}
+      {src ? (
+        <Image
+          alt=""
+          className="size-full object-cover"
+          height={size}
+          loader={avatarLoader}
+          src={src}
+          unoptimized
+          width={size}
+        />
+      ) : initials}
     </span>
   );
 }
@@ -122,7 +137,17 @@ export function Empty({ children }) {
   );
 }
 
-export function Input({ label, name, type = "text", placeholder, value, required = true, minLength }) {
+export function Input({
+  label,
+  name,
+  type = "text",
+  placeholder,
+  value,
+  required = true,
+  minLength,
+  min,
+  step,
+}) {
   return (
     <label className="grid gap-2 font-bold">
       {label}
@@ -130,9 +155,11 @@ export function Input({ label, name, type = "text", placeholder, value, required
         className={field}
         defaultValue={value}
         minLength={minLength}
+        min={min}
         name={name}
         placeholder={placeholder}
         required={required}
+        step={step}
         type={type}
       />
     </label>

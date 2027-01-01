@@ -12,7 +12,13 @@ export default function DoctorSearch() {
   const [query, setQuery] = useState("");
 
   const found = doctors.filter((doctor) =>
-    [doctor.name, doctor.specialty, doctor.keywords, doctor.place].some((text) =>
+    [
+      doctor.name,
+      doctor.specialty,
+      doctor.keywords,
+      doctor.place,
+      doctor.qualifications,
+    ].some((text) =>
       String(text ?? "").toLowerCase().includes(query.trim().toLowerCase()),
     ),
   );
@@ -53,7 +59,11 @@ export default function DoctorSearch() {
         <div className="grid gap-4 lg:grid-cols-3">
           {found.map((doctor) => (
             <article className={`${card} grid gap-3 p-5`} key={doctor.id}>
-              <Avatar initials={doctor.initials} tone={doctor.tone} />
+              <Avatar
+                initials={doctor.initials}
+                src={doctor.avatarUrl}
+                tone={doctor.tone}
+              />
               <div>
                 <h2 className="text-lg font-extrabold">{doctor.name}</h2>
                 <p className="text-muted">{doctor.specialty}</p>
@@ -62,6 +72,10 @@ export default function DoctorSearch() {
                 <Icon name="pin" size={17} />
                 {doctor.place}
               </p>
+              {doctor.city && doctor.city !== doctor.place && (
+                <p className="text-sm text-muted">Based in {doctor.city}</p>
+              )}
+              <p className="text-sm text-muted">{doctor.years} years of experience</p>
               <Badge tone={doctor.accepting ? "mint" : "neutral"}>
                 {doctor.accepting ? "Taking appointments" : "Unavailable"}
               </Badge>

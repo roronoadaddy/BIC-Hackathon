@@ -22,6 +22,7 @@ export function AppointmentCard({ appointment, viewer, compact = false, onReview
         <div className="flex items-center gap-3">
           <Avatar
             initials={isDoctor ? appointment.patientInitials : appointment.doctorInitials}
+            src={isDoctor ? undefined : appointment.doctorAvatar}
             tone={isDoctor ? undefined : appointment.doctorTone}
           />
           <div>

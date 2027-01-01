@@ -12,10 +12,10 @@ export default function PatientList() {
   return (
     <>
       <Heading title="Patients">
-        Open a patient to review their reports and recovery trend.
+        Patients appear here after you have a confirmed appointment with them.
       </Heading>
       {patients.length === 0 ? (
-        <Empty>No patients yet. Someone appears here once they book with you.</Empty>
+        <Empty>No patients with confirmed appointments yet.</Empty>
       ) : (
         <div className="grid gap-3 lg:grid-cols-2">
           {patients.map((patient) => (

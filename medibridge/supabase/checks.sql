@@ -1,10 +1,13 @@
 -- MediBridge security checks: the rules you cannot see by clicking around.
 --
 -- HOW TO RUN
---   1. Register the accounts first (1 patient, 2 doctors) and run seed.sql.
---   2. Put the same three emails in the block below.
---   3. Paste this whole file into the Supabase SQL Editor and run it.
---   4. Read the messages: every line should say PASS. A FAIL line names the rule
+--   1. Register a test patient and bootstrap an admin.
+--   2. In Admin → Doctors, create doctor1@example.com and doctor2@example.com,
+--      using Mon/Wed/Fri for doctor 1 and Tue/Thu/Sat for doctor 2.
+--   3. Accept both invitations and approve both profiles. Use the app to create
+--      a confirmed appointment with doctor 1 and a pending one with doctor 2.
+--   4. Set the patient email below, run seed.sql, then run this file.
+--   5. Read the messages: every line should say PASS. A FAIL line names the rule
 --      that is broken.
 --
 -- The file runs in one transaction and ends with `rollback`, so it changes
@@ -32,6 +35,14 @@ select set_config(
   (select id::text from auth.users where lower(email) = lower('doctor2@example.com')),
   true
 );
+select set_config(
+  'medibridge.admin',
+  coalesce(
+    (select id::text from auth.users where lower(email) = lower('admin@example.com')),
+    ''
+  ),
+  true
+);
 
 do $$
 begin
@@ -43,7 +54,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
--- 1. Anonymous visitors read nothing
+-- 1. Public visitors see approved doctor details, not patient records
 -- ---------------------------------------------------------------------------
 
 reset role;
@@ -51,21 +62,44 @@ set local role anon;
 
 do $$
 declare
-  n int;
+  patient_profiles int;
+  doctor_profiles int;
+  doctor_rows int;
+  public_directory int;
 begin
+  select count(id) into patient_profiles
+  from public.profiles
+  where id = current_setting('medibridge.patient')::uuid;
+
+  select count(id) into doctor_profiles from public.profiles;
+  select count(id) into doctor_rows from public.doctors;
+  select count(*) into public_directory from public.public_doctor_directory();
+
+  if patient_profiles = 0
+     and doctor_profiles >= 2
+     and doctor_profiles = doctor_rows
+     and doctor_rows = public_directory then
+    raise notice 'PASS  public reads see approved doctor profiles, not patient profiles';
+  else
+    raise warning 'FAIL  public profile isolation: patient=%, profiles=%, doctor rows=%, safe directory=%',
+      patient_profiles, doctor_profiles, doctor_rows, public_directory;
+  end if;
+
   begin
-    select count(*) into n from public.profiles;
+    perform role from public.profiles limit 1;
+    raise warning 'FAIL  public visitors can read account roles';
   exception
     when insufficient_privilege then
-      raise notice 'PASS  anonymous reads are refused outright';
-      return;
+      raise notice 'PASS  public visitors cannot read account roles';
   end;
 
-  if n = 0 then
-    raise notice 'PASS  anonymous reads see no profiles';
-  else
-    raise warning 'FAIL  anonymous reads saw % profiles', n;
-  end if;
+  begin
+    perform id from public.check_ins limit 1;
+    raise warning 'FAIL  public visitors can read patient check-ins';
+  exception
+    when insufficient_privilege then
+      raise notice 'PASS  public visitors cannot read patient check-ins';
+  end;
 end $$;
 
 -- ---------------------------------------------------------------------------
@@ -131,6 +165,18 @@ exception
     raise warning 'FAIL  role update gave an unexpected error: %', sqlerrm;
 end $$;
 
+do $$
+begin
+  perform public.set_user_role(
+    current_setting('medibridge.patient')::uuid,
+    'doctor'
+  );
+  raise warning 'FAIL  patient called the admin role-change function';
+exception
+  when sqlstate 'P0001' then
+    raise notice 'PASS  patient cannot use the admin role-change function';
+end $$;
+
 -- Cannot change who an appointment belongs to, or when it is.
 do $$
 declare
@@ -184,7 +230,8 @@ set local role authenticated;
 
 do $$
 declare
-  patient_name text;
+  profile_name text;
+  care_team_name text;
   check_ins int;
   foreign_rows int;
 begin
@@ -192,14 +239,18 @@ begin
    where patient_id = current_setting('medibridge.patient')::uuid;
   select count(*) into foreign_rows from public.appointments
    where doctor_id = current_setting('medibridge.doctor2')::uuid;
-  select full_name into patient_name from public.profiles
+  select full_name into profile_name from public.profiles
+   where id = current_setting('medibridge.patient')::uuid;
+  select full_name into care_team_name from public.doctor_patient_names()
    where id = current_setting('medibridge.patient')::uuid;
 
-  if check_ins > 0 and foreign_rows = 0 then
-    raise notice 'PASS  doctor 1 reads % check-ins of % and no other doctor''s appointments',
-      check_ins, coalesce(patient_name, '(unnamed patient)');
+  if check_ins > 0 and foreign_rows = 0
+     and profile_name is null and care_team_name is not null then
+    raise notice 'PASS  doctor 1 reads confirmed-care check-ins for % without reading the profile row',
+      care_team_name;
   else
-    raise warning 'FAIL  doctor 1: check-ins=%, foreign appointments=%', check_ins, foreign_rows;
+    raise warning 'FAIL  doctor 1: check-ins=%, foreign appointments=%, direct name=%, care-team name=%',
+      check_ins, foreign_rows, profile_name, care_team_name;
   end if;
 end $$;
 
@@ -226,18 +277,22 @@ set local role authenticated;
 
 do $$
 declare
-  patient_name text;
+  profile_name text;
+  care_team_name text;
   check_ins int;
 begin
   select count(*) into check_ins from public.check_ins
    where patient_id = current_setting('medibridge.patient')::uuid;
-  select full_name into patient_name from public.profiles
+  select full_name into profile_name from public.profiles
+   where id = current_setting('medibridge.patient')::uuid;
+  select full_name into care_team_name from public.doctor_patient_names()
    where id = current_setting('medibridge.patient')::uuid;
 
-  if check_ins = 0 and patient_name is not null then
-    raise notice 'PASS  doctor 2 sees the requester''s name (%) but none of their check-ins', patient_name;
+  if check_ins = 0 and profile_name is null and care_team_name is null then
+    raise notice 'PASS  doctor 2 cannot see patient identity or check-ins before confirmation';
   else
-    raise warning 'FAIL  doctor 2: check-ins=%, name=%', check_ins, coalesce(patient_name, 'null');
+    raise warning 'FAIL  doctor 2: check-ins=%, direct name=%, care-team name=%',
+      check_ins, profile_name, care_team_name;
   end if;
 end $$;
 
@@ -261,7 +316,7 @@ begin
    order by starts_at limit 1;
 
   if target is null then
-    raise warning 'FAIL  no pending request to test with: run seed.sql again';
+    raise warning 'FAIL  no pending request to test with: create one in the app first';
     return;
   end if;
 
@@ -280,6 +335,7 @@ declare
   target uuid;
   changed int;
   check_ins int;
+  care_team_name text;
 begin
   select id into target from public.appointments
    where doctor_id = current_setting('medibridge.doctor2')::uuid and status = 'Pending'
@@ -290,11 +346,15 @@ begin
 
   select count(*) into check_ins from public.check_ins
    where patient_id = current_setting('medibridge.patient')::uuid;
+  select full_name into care_team_name from public.doctor_patient_names()
+   where id = current_setting('medibridge.patient')::uuid;
 
-  if changed = 1 and check_ins > 0 then
-    raise notice 'PASS  doctor 2 confirmed the request and now reads % check-ins', check_ins;
+  if changed = 1 and check_ins > 0 and care_team_name is not null then
+    raise notice 'PASS  doctor 2 confirmed the request and receives limited identity plus % check-ins',
+      check_ins;
   else
-    raise warning 'FAIL  doctor 2 could not confirm a pending request: rows=%, check-ins after confirming=%', changed, check_ins;
+    raise warning 'FAIL  doctor 2 confirmation: rows=%, check-ins=%, care-team name=%',
+      changed, check_ins, care_team_name;
   end if;
 end $$;
 
@@ -305,7 +365,7 @@ declare
   patient uuid := current_setting('medibridge.patient')::uuid;
   free_slot timestamptz;
 begin
-  update public.doctors set accepting = false where id = doctor;
+  perform public.set_doctor_accepting(false);
 
   select ((d::timestamp + time '14:00') at time zone 'Asia/Kathmandu') into free_slot
     from generate_series(
@@ -325,7 +385,7 @@ begin
     when others then raise warning 'FAIL  closed-doctor booking gave %: %', sqlstate, sqlerrm;
   end;
 
-  update public.doctors set accepting = true where id = doctor;
+  perform public.set_doctor_accepting(true);
 end $$;
 
 -- ---------------------------------------------------------------------------
@@ -445,6 +505,68 @@ begin
     raise notice 'PASS  a valid request in a free slot was accepted as Pending';
   else
     raise warning 'FAIL  a valid request was not created';
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- 6. Optional admin checks (register admin@example.com to run these)
+-- ---------------------------------------------------------------------------
+
+reset role;
+select set_config(
+  'request.jwt.claims',
+  json_build_object('sub', nullif(current_setting('medibridge.admin'), ''), 'role', 'authenticated')::text,
+  true
+);
+set local role authenticated;
+
+do $$
+declare
+  admin_id uuid := nullif(current_setting('medibridge.admin'), '')::uuid;
+  target_patient_id uuid := current_setting('medibridge.patient')::uuid;
+  patient_profiles int;
+  patient_appointments int;
+  patient_checks int;
+  changed boolean;
+  assigned_role text;
+begin
+  if admin_id is null then
+    raise notice 'SKIP  admin checks: register admin@example.com to exercise admin policies';
+    return;
+  end if;
+
+  if not public.is_admin() then
+    raise notice 'SKIP  admin checks: promote admin@example.com first';
+    return;
+  end if;
+
+  select count(*) into patient_profiles
+  from public.profiles
+  where id = target_patient_id and role = 'patient';
+  select count(*) into patient_appointments
+  from public.appointments a
+  where a.patient_id = target_patient_id;
+  select count(*) into patient_checks
+  from public.check_ins c
+  where c.patient_id = target_patient_id;
+
+  if patient_profiles = 1 and patient_appointments >= 2 and patient_checks > 0 then
+    raise notice 'PASS  admin can view patient profile, appointments and check-ins';
+  else
+    raise warning 'FAIL  admin patient access: profiles=%, appointments=%, check-ins=%',
+      patient_profiles, patient_appointments, patient_checks;
+  end if;
+
+  changed := public.set_user_role(target_patient_id, 'emergency');
+  select p.role into assigned_role
+  from public.profiles p
+  where p.id = target_patient_id;
+  perform public.set_user_role(target_patient_id, 'patient');
+
+  if changed and assigned_role = 'emergency' then
+    raise notice 'PASS  admin role changes use the protected role function';
+  else
+    raise warning 'FAIL  admin role assignment: changed=%, role=%', changed, assigned_role;
   end if;
 end $$;
 

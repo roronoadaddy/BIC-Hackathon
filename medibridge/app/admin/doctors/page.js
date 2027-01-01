@@ -8,7 +8,9 @@ export const metadata = {
 export default function AdminDoctorsPage() {
   return (
     <>
-      <Heading title="Doctors">Provider accounts and verification.</Heading>
+      <Heading title="Doctors">
+        Invite doctors, complete their professional profiles and manage public listings.
+      </Heading>
       <DoctorList />
     </>
   );

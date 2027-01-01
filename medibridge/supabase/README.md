@@ -4,15 +4,19 @@
 
 1. Create or select the Supabase project and set `NEXT_PUBLIC_SUPABASE_URL` and
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`. The server and browser
-   clients also accept `NEXT_PUBLIC_SUPABASE_ANON_KEY` for older projects.
+   clients also accept `NEXT_PUBLIC_SUPABASE_ANON_KEY` for older projects. Set
+   `SUPABASE_SERVICE_ROLE_KEY` from the project's API settings for server-side
+   doctor invitations; never expose or prefix this key with `NEXT_PUBLIC_`.
 2. In **Authentication → URL Configuration**, set the local Site URL to
-   `http://localhost:3000` and add `http://localhost:3000/auth/callback` to the
-   Redirect URLs. Password recovery also returns through this callback. Add the
-   equivalent callback URL for each deployed origin.
+   `http://localhost:3000` and add these to Redirect URLs:
+   `http://localhost:3000/auth/callback` and
+   `http://localhost:3000/auth/callback?next=/reset-password`. Password recovery
+   and doctor invitations return through this callback. Add equivalent URLs for
+   each deployed origin.
 3. Keep email/password sign-in enabled under **Authentication → Providers**.
    With email confirmations enabled, users must follow the confirmation link
-   before logging in. Password reset emails use the same email provider.
-   Configure SMTP for reliable delivery outside development.
+   before logging in. Password reset emails and doctor invitations use the same
+   email provider. Configure SMTP for reliable delivery outside development.
 4. Enable Google under **Authentication → Providers**. Keep the Google OAuth
    client ID and secret in Supabase; the app only needs its existing Supabase
    URL and publishable key. In Google Cloud, the authorized redirect URI must
@@ -39,6 +43,14 @@ same migration twice in the SQL Editor.
 4. `20270103001000_doctor_approval.sql` — `doctors.approved`, defaulting to
    `true`, plus policies that hide unapproved doctor records and profiles from
    patients and an admin-only approval function.
+5. `20270104000000_admin_patient_privacy_public_doctors.sql` — admin-managed
+    user roles, admin access to patient appointments and check-ins, private
+    patient profile rows, confirmed-care doctor access, and a public directory
+    containing approved professional doctor information (never auth emails).
+6. `20270105000000_admin_doctor_invites_and_avatars.sql` — admin-only doctor
+   onboarding functions, qualifications and biography fields, plus the public
+   `doctor-avatars` Storage bucket. The app's server route uses the service-role
+   key to invite doctors and upload photos; clients cannot upload to the bucket.
 
 If an earlier run of the workspace migration stopped with
 `relation "public.appointments" does not exist` while creating `is_my_patient`,
@@ -60,50 +72,68 @@ from (values
 If any of `doctors`, `doctor_availability`, `appointments` or `check_ins` already
 exists, stop rather than rerunning the whole migration and reconcile the
 database state first. Do not rerun `20270101000000_create_profiles.sql`.
+For a read-only inventory of the expected tables, columns, RLS, policies,
+indexes, and triggers, run [`diagnose_workspace_schema.sql`](./diagnose_workspace_schema.sql)
+in the SQL Editor. To determine whether later emergency, privacy, and doctor
+onboarding migrations are already present, run
+[`check_remaining_migrations.sql`](./check_remaining_migrations.sql).
+Inspect both results before deciding how to continue.
 
-Row-level security is the security boundary. The policies are the rules: a
-patient sees only their own rows, a doctor sees only patients they have an
-appointment with (and a patient's check-ins only once that appointment is
-Confirmed), nobody can change their own role, and a booking must be a future
-time in one of the four slots on a day the doctor actually works.
+Row-level security and narrowly scoped database functions are the security
+boundary. A patient's profile is visible to that patient and admins. A doctor
+cannot read patient profile rows; after a confirmed appointment, a doctor gets
+only the patient's name through a restricted function and can read recovery
+check-ins. Admins can review patient profiles, appointments and check-ins.
+Approved doctor professional details and availability are public; account
+emails are never included. Admin role changes run through an admin-checked
+function, and the last admin cannot be demoted. A booking must be a future time
+in one of the four slots on a day an approved doctor actually works.
+Doctor account emails stay in Supabase Auth and are not returned by the public
+directory. Profile photos are public professional information; only the
+admin-authorized server route can upload them.
 
 ## Test accounts and fixtures
 
-`seed.sql` holds the fictional fixture data. It does not create auth users — no
-SQL file can create a password account cleanly:
+`seed.sql` contains only fictional patient check-ins. It does not create auth
+users or doctor profiles:
 
-1. Register one patient and two doctors in the app (or in Supabase →
-   Authentication). Every signup is a patient.
-2. Put those three email addresses in the `emails` block at the top of
-   `seed.sql` and run the file.
-3. It promotes the two doctors (role, directory entry, availability), adds a
-   week of check-ins for the patient, one confirmed appointment with doctor 1
-   and one pending request with doctor 2.
+1. Register a test patient and an admin account. Every public signup starts as
+   a patient.
 
-After registering dedicated test accounts, promote the administrator and
-emergency-staff profiles in the SQL Editor:
+Bootstrap the first admin once, after registering that account. Replace the
+example address and confirm that the statement returns exactly one row:
 
 ```sql
-update public.profiles
+update public.profiles p
 set role = 'admin'
-where id = (
-  select id from auth.users where lower(email) = lower('admin@example.com')
-);
-
-update public.profiles
-set role = 'emergency'
-where id = (
-  select id from auth.users where lower(email) = lower('emergency@example.com')
-);
+from auth.users u
+where p.id = u.id
+  and lower(u.email) = lower('admin@example.com')
+returning p.id, p.full_name, p.role;
 ```
 
-Replace each example email with the account you registered. Every new signup is
-still a patient; only a trusted SQL Editor operator can promote an account.
+2. In **Admin → Doctors**, add two test doctors using real email addresses you
+   control. The first doctor should be available Monday, Wednesday and Friday;
+   the second Tuesday, Thursday and Saturday. Approve both profiles and leave
+   appointment requests enabled. Invitations link to password setup.
+3. As the patient, request an appointment with each doctor on a matching day.
+   As doctor 1, confirm the request; leave doctor 2's request pending.
+4. Update the patient email in `seed.sql` and run it to add fictional recovery
+   check-ins.
+5. Set the patient, doctor 1 and doctor 2 emails at the top of `checks.sql` and
+   run it. Optionally register and promote `admin@example.com` to exercise admin
+   history and role-change checks.
 
-`checks.sql` currently tests the profile, appointment and check-in policies. It
-does not yet cover emergency-request or doctor-approval policies. Paste it into
-the SQL Editor and read the notices: each included rule prints PASS, and it
-rolls its test changes back at the end. It impersonates users the same way
-PostgREST does, so it exercises the actual policies.
+Admins manage patient, emergency and admin roles in **Admin → Users**. Doctor
+accounts must be created from **Admin → Doctors**, where the admin provides
+the professional details, schedule and optional photo. Admins can publish
+approved profiles there and update an existing doctor account without another
+invitation. Patient accounts cannot be converted into doctor accounts, which
+preserves patient access boundaries.
+
+`checks.sql` tests public doctor visibility, patient profile isolation, and
+appointment/check-in policies. The script rolls its test changes back. It
+impersonates users the same way PostgREST does, so it exercises the actual
+policies.
 
 Never put real patient data or credentials in seed files.

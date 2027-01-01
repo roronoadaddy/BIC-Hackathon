@@ -16,7 +16,11 @@ import {
   nepalMinutes,
   todayParts,
 } from "../../lib/utils";
-import { AVATAR_TONES, SLOTS } from "../../constants/workspace";
+import {
+  AVATAR_TONES,
+  DOCTOR_AVATAR_BUCKET,
+  SLOTS,
+} from "../../constants/workspace";
 
 const PortalContext = createContext(null);
 
@@ -91,11 +95,12 @@ export default function PortalProvider({ today, children }) {
       appointments,
       checks,
       emergencyRequests,
+      doctorPatients,
     ] = await Promise.all([
       supabase.from("profiles").select("id, full_name, role, city, created_at"),
       supabase
         .from("doctors")
-        .select("id, specialty, place, years, keywords, accepting, approved"),
+        .select("id, specialty, place, years, keywords, accepting, approved, qualifications, bio, avatar_path"),
       supabase.from("doctor_availability").select("doctor_id, weekday"),
       supabase.from("appointments").select("id, patient_id, doctor_id, starts_at, status"),
       supabase.from("check_ins").select("id, patient_id, recorded_on, pain, temperature, notes"),
@@ -103,6 +108,7 @@ export default function PortalProvider({ today, children }) {
         .from("emergency_requests")
         .select("id, location, stage, created_at, updated_at")
         .order("created_at", { ascending: false }),
+      supabase.rpc("doctor_patient_names"),
     ]);
 
     const failure = [
@@ -112,6 +118,7 @@ export default function PortalProvider({ today, children }) {
       appointments,
       checks,
       emergencyRequests,
+      doctorPatients,
     ].find((result) => result.error);
 
     if (failure) {
@@ -121,9 +128,23 @@ export default function PortalProvider({ today, children }) {
     }
 
     setMeId(session.session.user.id);
+    const careTeamProfiles = (doctorPatients.data ?? []).map(({ id, full_name }) => ({
+      id,
+      full_name,
+      role: "patient",
+      city: null,
+      created_at: null,
+    }));
     setRows({
-      profiles: profiles.data ?? [],
-      doctors: doctors.data ?? [],
+      profiles: [...(profiles.data ?? []), ...careTeamProfiles],
+      doctors: (doctors.data ?? []).map((doctor) => ({
+        ...doctor,
+        avatarUrl: doctor.avatar_path
+          ? supabase.storage
+              .from(DOCTOR_AVATAR_BUCKET)
+              .getPublicUrl(doctor.avatar_path).data.publicUrl
+          : null,
+      })),
       availability: availability.data ?? [],
       appointments: appointments.data ?? [],
       checks: checks.data ?? [],
@@ -169,13 +190,14 @@ export default function PortalProvider({ today, children }) {
       weekdaysByDoctor.set(row.doctor_id, [...days, row.weekday].sort((a, b) => a - b));
     }
 
-    const doctors = rows.doctors
+    const allDoctors = rows.doctors
       .map((doctor, index) => {
         const profile = profilesById.get(doctor.id);
 
         return {
           ...doctor,
           name: profile?.full_name ?? "Doctor",
+          city: profile?.city ?? "",
           initials: initialsOf(profile?.full_name),
           tone: AVATAR_TONES[index % AVATAR_TONES.length],
           weekdays: weekdaysByDoctor.get(doctor.id) ?? [],
@@ -183,7 +205,10 @@ export default function PortalProvider({ today, children }) {
       })
       .sort((a, b) => a.name.localeCompare(b.name));
 
-    const doctorsById = new Map(doctors.map((doctor) => [doctor.id, doctor]));
+    const doctors = allDoctors.filter(
+      (doctor) => profilesById.get(doctor.id)?.role === "doctor",
+    );
+    const doctorsById = new Map(allDoctors.map((doctor) => [doctor.id, doctor]));
 
     // RLS has already narrowed these to the rows this account may see, so no
     // screen has to filter by patient or doctor itself.
@@ -203,6 +228,7 @@ export default function PortalProvider({ today, children }) {
           doctorSpecialty: doctor?.specialty ?? "",
           doctorPlace: doctor?.place ?? "",
           doctorInitials: doctor?.initials ?? "",
+          doctorAvatar: doctor?.avatarUrl ?? null,
           doctorTone: doctor?.tone ?? "bg-mist",
           patientName: patient?.full_name ?? "Patient",
           patientInitials: initialsOf(patient?.full_name),
@@ -472,6 +498,46 @@ export default function PortalProvider({ today, children }) {
       return true;
     }
 
+    async function setUserRole(userId, nextRole) {
+      if (me?.role !== "admin") {
+        setError("Only admins can change user roles.");
+        return false;
+      }
+      if (nextRole === "doctor") {
+        setError("Create or link doctor accounts from Admin → Doctors.");
+        return false;
+      }
+      if (!["patient", "admin", "emergency"].includes(nextRole)) {
+        setError("Choose a valid user role.");
+        return false;
+      }
+      if (!requireOnline()) return false;
+
+      const supabase = createClient();
+      let changed = false;
+      const ok = await attempt(async () => {
+        const result = await supabase.rpc("set_user_role", {
+          target_user_id: userId,
+          new_role: nextRole,
+        });
+        changed = result.data === true;
+
+        return result;
+      });
+
+      if (!ok) return false;
+      if (!changed) {
+        setError("That user is no longer available. Reload the list and try again.");
+        return false;
+      }
+
+      setError("");
+      setNotice("User role updated.");
+      await load();
+
+      return true;
+    }
+
     async function saveProfile({ full_name, city }) {
       if (!requireOnline()) return false;
       const supabase = createClient();
@@ -491,14 +557,71 @@ export default function PortalProvider({ today, children }) {
       return true;
     }
 
+    async function saveDoctorProfile({
+      full_name,
+      city,
+      specialty,
+      place,
+      years,
+      keywords,
+    }) {
+      if (me?.role !== "doctor") {
+        setError("Only doctors can edit a professional profile.");
+        return false;
+      }
+      if (!Number.isSafeInteger(years) || years < 0) {
+        setError("Enter a valid number of years of experience.");
+        return false;
+      }
+      if (!requireOnline()) return false;
+
+      const supabase = createClient();
+      let saved = false;
+      const ok = await attempt(async () => {
+        const result = await supabase.rpc("save_doctor_profile", {
+          profile_name: full_name,
+          profile_city: city,
+          doctor_specialty: specialty,
+          doctor_place: place,
+          doctor_years: years,
+          doctor_keywords: keywords,
+        });
+        saved = result.data === true;
+
+        return result;
+      });
+
+      if (!ok) return false;
+      if (!saved) {
+        setError("The doctor profile could not be saved. Reload and try again.");
+        return false;
+      }
+
+      setError("");
+      setNotice("Profile saved. Admin approval is required before it appears publicly.");
+      await load();
+
+      return true;
+    }
+
     async function setAccepting(accepting) {
       if (!requireOnline()) return false;
       const supabase = createClient();
-      const ok = await attempt(() =>
-        supabase.from("doctors").update({ accepting }).eq("id", meId),
-      );
+      let changed = false;
+      const ok = await attempt(async () => {
+        const result = await supabase.rpc("set_doctor_accepting", {
+          is_accepting: accepting,
+        });
+        changed = result.data === true;
+
+        return result;
+      });
 
       if (!ok) return false;
+      if (!changed) {
+        setError("The doctor profile is unavailable. Reload and try again.");
+        return false;
+      }
 
       setError("");
       setNotice(accepting ? "You are accepting new appointments." : "New appointments are paused.");
@@ -573,7 +696,9 @@ export default function PortalProvider({ today, children }) {
       createEmergencyRequest,
       advanceEmergencyRequest,
       approveDoctor,
+      setUserRole,
       saveProfile,
+      saveDoctorProfile,
       setAccepting,
       toggleWeekday,
       signOut,

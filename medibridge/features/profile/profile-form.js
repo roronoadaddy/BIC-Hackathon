@@ -2,18 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import Icon from "../../components/ui/icon";
-import { Button, Heading, Input, card } from "../../components/ui/primitives";
+import { Avatar, Button, Heading, Input, card } from "../../components/ui/primitives";
 import { usePortal } from "../../components/providers/portal-store";
 import { WEEKDAYS } from "../../constants/workspace";
 import { fieldValue, formSubmit } from "../../lib/forms";
+import { initialsOf } from "../../lib/utils";
 
 export default function ProfileForm({ viewer }) {
   const router = useRouter();
   const {
     me,
+    myDoctor,
     schedule,
     accepting,
     saveProfile,
+    saveDoctorProfile,
     setAccepting,
     toggleWeekday,
     setError,
@@ -32,9 +35,30 @@ export default function ProfileForm({ viewer }) {
     <>
       <Heading title={isDoctor ? "Profile" : "Settings"}>
         {isDoctor
-          ? "Your name in the directory and the days you accept appointments."
+          ? "Your public professional details and appointment availability."
           : "Your name and city, as they appear across MediBridge."}
       </Heading>
+      {isDoctor && (
+        <p className="mb-4 rounded-xl bg-mist p-4 text-sm font-semibold">
+          Directory status: {myDoctor?.approved ? "Approved and public" : "Awaiting admin approval"}.
+          Changes to your professional details need approval before they appear publicly.
+        </p>
+      )}
+      {isDoctor && (
+        <div className={`${card} mb-4 flex items-center gap-3 p-4`}>
+          <Avatar
+            initials={initialsOf(me?.full_name)}
+            size={56}
+            src={myDoctor?.avatarUrl}
+          />
+          <div>
+            <p className="font-bold">Public profile photo</p>
+            <p className="text-sm text-muted">
+              An admin manages your directory photo from Admin → Doctors.
+            </p>
+          </div>
+        </div>
+      )}
       <div className="grid gap-4 lg:grid-cols-2">
         <form
           className={`${card} grid gap-4 p-5`}
@@ -46,7 +70,20 @@ export default function ProfileForm({ viewer }) {
             }
 
             if (isDoctor) {
-              saveProfile({ full_name: name });
+              const years = Number(fieldValue(data, "years"));
+              if (!Number.isSafeInteger(years) || years < 0) {
+                setError("Enter a valid number of years of experience.");
+                return;
+              }
+
+              saveDoctorProfile({
+                full_name: name,
+                city: fieldValue(data, "city"),
+                specialty: fieldValue(data, "specialty"),
+                place: fieldValue(data, "place"),
+                years,
+                keywords: fieldValue(data, "keywords"),
+              });
               return;
             }
 
@@ -57,7 +94,43 @@ export default function ProfileForm({ viewer }) {
           })}
         >
           <Input label="Display name" name="name" value={me?.full_name ?? ""} />
-          {!isDoctor && (
+          {isDoctor ? (
+            <>
+              <Input
+                label="City or municipality"
+                name="city"
+                required={false}
+                value={me?.city ?? ""}
+              />
+              <Input
+                label="Specialty"
+                name="specialty"
+                placeholder="For example, General Physician"
+                value={myDoctor?.specialty === "Not provided" ? "" : myDoctor?.specialty ?? ""}
+              />
+              <Input
+                label="Workplace or practice location"
+                name="place"
+                placeholder="Clinic or hospital and city"
+                value={myDoctor?.place === "Not provided" ? "" : myDoctor?.place ?? ""}
+              />
+              <Input
+                label="Years of experience"
+                min={0}
+                name="years"
+                step={1}
+                type="number"
+                value={myDoctor?.years ?? 0}
+              />
+              <Input
+                label="Search terms"
+                name="keywords"
+                placeholder="Specialties or services patients can search"
+                required={false}
+                value={myDoctor?.keywords ?? ""}
+              />
+            </>
+          ) : (
             <Input label="City or municipality" name="city" value={me?.city ?? ""} />
           )}
           {isDoctor && (
