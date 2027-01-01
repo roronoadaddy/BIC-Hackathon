@@ -30,8 +30,8 @@ export const DOCTOR_AVATAR_BUCKET = "doctor-avatars";
 
 export const QUICK_ACTIONS = [
   {
-    title: "Explain a report",
-    desc: "Get a simpler, AI-assisted explanation of your medical report.",
+    title: "Reports & prescriptions",
+    desc: "Upload a report or prescription for a plain-language AI explanation.",
     icon: "spark",
     href: "/patient/reports",
     tone: "bg-[#d6faf2]",

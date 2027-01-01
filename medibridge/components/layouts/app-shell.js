@@ -8,6 +8,7 @@ import { Avatar, Brand, Button, card, link } from "../ui/primitives";
 import { usePortal } from "../providers/portal-store";
 import { initialsOf } from "../../lib/utils";
 import { findNavItem } from "../../constants/navigation";
+import AccountPreferenceLinks from "../shared/account-preference-links";
 
 function WorkspaceState({ message, onRetry }) {
   return (
@@ -49,7 +50,6 @@ export default function AppShell({ section, children }) {
   } = usePortal();
   const [notifications, setNotifications] = useState(false);
   const [accountMenu, setAccountMenu] = useState(false);
-  const [customizeOpen, setCustomizeOpen] = useState(false);
   const [unread, setUnread] = useState(true);
   const [profilePhoto, setProfilePhoto] = useState("");
   const main = useRef(null);
@@ -87,7 +87,6 @@ export default function AppShell({ section, children }) {
     }
     setNotifications(false);
     setAccountMenu(false);
-    setCustomizeOpen(false);
     setError("");
     window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
@@ -126,29 +125,6 @@ export default function AppShell({ section, children }) {
               );
             })}
           </nav>
-          {section.preferences.length > 0 && (
-            <div className="mt-6 border-t border-line pt-4">
-              <p className="mb-2 px-3 text-xs font-extrabold tracking-[.14em] text-muted uppercase">
-                Preferences
-              </p>
-              {section.preferences.map((item) => {
-                const active = current?.href === item.href;
-                return (
-                  <Link
-                    aria-current={active ? "page" : undefined}
-                    className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left font-bold ${
-                      active ? "bg-mist" : "hover:bg-paper"
-                    }`}
-                    href={item.href}
-                    key={item.href}
-                  >
-                    <Icon name={item.icon} />
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </div>
-          )}
         </div>
         <div className="relative border-t border-line px-4 py-4">
           <button
@@ -177,25 +153,7 @@ export default function AppShell({ section, children }) {
                 <p className="truncate font-extrabold">{accountName}</p>
                 <p className="text-sm text-muted">{section.role} account</p>
               </div>
-              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={personalizationHref}>
-                <Icon name="user" size={18} /> Profile
-              </Link>
-              <button
-                aria-expanded={customizeOpen}
-                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-paper"
-                onClick={() => setCustomizeOpen((open) => !open)}
-                type="button"
-              >
-                <Icon name="settings" size={18} /> Customization
-              </button>
-              {customizeOpen && (
-                <Link className="ml-7 flex min-h-9 items-center rounded-lg px-2 text-sm font-bold text-muted hover:bg-paper hover:text-ink" href={section.account.href}>
-                  Personalize profile
-                </Link>
-              )}
-              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={personalizationHref}>
-                <Icon name="spark" size={18} /> Personalization
-              </Link>
+              <AccountPreferenceLinks profileHref={section.account.href} personalizationHref={personalizationHref} helpHref={helpHref} onNavigate={() => setAccountMenu(false)} />
               <button
                 className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-paper"
                 onClick={() => {
@@ -206,9 +164,6 @@ export default function AppShell({ section, children }) {
               >
                 <Icon name="pulse" size={18} /> {simulateOffline ? "End offline demo" : "Simulate offline"}
               </button>
-              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={helpHref}>
-                <Icon name="help" size={18} /> Help & support
-              </Link>
               <button
                 className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-[#ffe2ec]"
                 onClick={() => {
@@ -298,15 +253,7 @@ export default function AppShell({ section, children }) {
                 <p className="truncate font-extrabold">{accountName}</p>
                 <p className="text-sm text-muted">{section.role} account</p>
               </div>
-              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={section.account.href}>
-                <Icon name="user" size={18} /> Profile
-              </Link>
-              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={section.account.href}>
-                <Icon name="settings" size={18} /> Customization
-              </Link>
-              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={section.account.href}>
-                <Icon name="spark" size={18} /> Personalization
-              </Link>
+              <AccountPreferenceLinks profileHref={section.account.href} personalizationHref={personalizationHref} helpHref={helpHref} onNavigate={() => setAccountMenu(false)} />
               <button
                 className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-paper"
                 onClick={() => {
@@ -317,9 +264,6 @@ export default function AppShell({ section, children }) {
               >
                 <Icon name="pulse" size={18} /> {simulateOffline ? "End offline demo" : "Simulate offline"}
               </button>
-              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={helpHref}>
-                <Icon name="help" size={18} /> Help & support
-              </Link>
               <button
                 className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-[#ffe2ec]"
                 onClick={() => {

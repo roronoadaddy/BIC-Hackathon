@@ -6,8 +6,9 @@ export default function HelpSupport({ dashboardHref, dashboardLabel = "Back to d
       <Heading title="Help & support">MediBridge is a fictional healthcare prototype.</Heading>
       <section className={`${card} grid max-w-2xl gap-4 p-5`}>
         <p>
-          Explore both roles, test a booking or check-in, and try the sample screens. No
-          appointments, documents, emails or ambulance requests are sent.
+          Explore both roles and try the fictional sample screens. Report and prescription
+          uploads are sent to Google Gemini only after you sign in and consent. Fixed
+          sample explanations stay in your browser.
         </p>
         <p className="text-muted">
           MediBridge does not diagnose. For medical advice, contact a qualified clinician or

@@ -1,0 +1,300 @@
+.explanation {
+  --reading-size: max(1rem, var(--content-font-size, 16px));
+  display: grid;
+  gap: 20px;
+  max-width: 1120px;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.largerText {
+  --reading-size: calc(max(1rem, var(--content-font-size, 16px)) + 0.125rem);
+}
+
+.header {
+  padding-top: 8px;
+}
+
+.titleRow,
+.readingTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.eyebrow {
+  margin-bottom: 8px;
+  color: var(--color-deep);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.source {
+  max-width: 76ch;
+  margin-top: 12px;
+  color: var(--color-muted);
+  line-height: 1.7;
+}
+
+.fileName {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.fileName svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.readingTools {
+  margin-top: 22px;
+  border-top: 1px solid var(--color-line);
+  padding-top: 16px;
+}
+
+.sectionLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sectionLinks a,
+.textSizeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.sectionLinks a:hover,
+.textSizeButton:hover,
+.textSizeButton[aria-pressed="true"] {
+  background: var(--color-mist);
+}
+
+.textSizeButton span {
+  font-size: 1.1rem;
+}
+
+.summary,
+.detailCard,
+.questions {
+  min-width: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  padding: clamp(20px, 3vw, 30px);
+  background: var(--color-surface);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.summary {
+  background: var(--color-mist);
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sectionIcon {
+  display: grid;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  color: var(--color-deep);
+}
+
+.sectionHeading h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.sectionDescription {
+  margin-top: 12px;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.prose {
+  max-width: 68ch;
+  margin-top: 20px;
+  font-size: var(--reading-size);
+  line-height: 1.85;
+}
+
+.prose p {
+  white-space: pre-wrap;
+}
+
+.prose p + p {
+  margin-top: 1em;
+}
+
+.summary .prose {
+  max-width: 76ch;
+  font-size: calc(var(--reading-size) + 0.125rem);
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.summaryPoints {
+  display: grid;
+  gap: 14px;
+  max-width: 72ch;
+  margin-top: 22px;
+  padding-left: 1.25em;
+  list-style: disc;
+  font-size: calc(var(--reading-size) + .0625rem);
+  line-height: 1.85;
+}
+
+.summaryPoints li { padding-left: 6px; white-space: pre-wrap; }
+.summaryPoints li::marker { color: var(--color-deep); }
+
+@media (hover: hover) and (pointer: fine) {
+  .summary:hover, .detailCard:hover, .questions:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgb(0 0 0 / .08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summary, .detailCard, .questions { transition: none; transform: none !important; }
+}
+
+:global(html[data-reduce-motion="true"]) :is(.summary, .detailCard, .questions) {
+  transition: none;
+  transform: none !important;
+}
+
+.readingLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+
+.details {
+  display: grid;
+  gap: 22px;
+}
+
+.questions {
+  position: sticky;
+  top: 24px;
+}
+
+.questionList {
+  display: grid;
+  gap: 20px;
+  margin-top: 24px;
+  padding: 0;
+  list-style: decimal inside;
+}
+
+.questionList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: var(--reading-size);
+  line-height: 1.75;
+}
+
+.questionNumber {
+  display: grid;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin-top: 2px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--color-mist);
+  color: var(--color-ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.emptyQuestions {
+  margin-top: 20px;
+  font-size: var(--reading-size);
+  line-height: 1.75;
+}
+
+.safetyNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-top: 1px solid var(--color-line);
+  padding: 18px 4px;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+.safetyIcon {
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.safetyNote strong {
+  color: var(--color-ink);
+}
+
+.explanation h2,
+.explanation h3 {
+  scroll-margin-top: 28px;
+}
+
+.explanation :is(a, button, h2, h3):focus-visible {
+  outline: 2px solid var(--color-deep);
+  outline-offset: 4px;
+}
+
+@media (max-width: 1050px) {
+  .readingLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .questions {
+    position: static;
+  }
+}
+
+@media (max-width: 480px) {
+  .readingTools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .sectionLinks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

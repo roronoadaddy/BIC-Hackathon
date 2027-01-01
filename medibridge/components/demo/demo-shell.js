@@ -2,21 +2,27 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Icon from "../ui/icon";
 import { Avatar, Brand, card } from "../ui/primitives";
 import { initialsOf } from "../../lib/utils";
+import AccountPreferenceLinks from "../shared/account-preference-links";
 
 export default function DemoShell({ section, accountName, children }) {
+  const pathname = usePathname();
   const [accountMenu, setAccountMenu] = useState(false);
   const [demoName, setDemoName] = useState(accountName);
   const dashboardHref = section === "patient" ? "/demo/patient" : "/demo/doctor";
+  const helpHref = `/demo/${section}/help`;
+  const documentsHref = "/demo/patient/reports";
+  const onDocuments = section === "patient" && pathname === documentsHref;
   const profileHref = section === "patient" ? "/demo/patient/profile" : "/demo/doctor/profile";
   const personalizationHref = section === "patient" ? "/demo/patient/personalization" : "/demo/doctor/personalization";
+  const pageLabel = onDocuments ? "Reports & prescriptions" : pathname === profileHref ? "Profile & settings" : pathname === personalizationHref ? "Personalization" : pathname === helpHref ? "Help & support" : section === "patient" ? "Home" : "Dashboard";
   const nav = section === "patient"
     ? [
-        { label: "Home", icon: "home", active: true },
-        { label: "Explain a report", icon: "spark" },
-        { label: "Prescriptions", icon: "file" },
+        { label: "Home", icon: "home", href: dashboardHref, active: pathname === dashboardHref },
+        { label: "Reports & prescriptions", icon: "spark", href: documentsHref, active: onDocuments },
         { label: "Doctors", icon: "doctors" },
         { label: "Appointments", icon: "calendar" },
         { label: "Recovery", icon: "pulse" },
@@ -24,7 +30,7 @@ export default function DemoShell({ section, accountName, children }) {
         { label: "Health history", icon: "clock" },
       ]
     : [
-        { label: "Dashboard", icon: "home", active: true },
+        { label: "Dashboard", icon: "home", href: dashboardHref, active: pathname === dashboardHref },
         { label: "Appointments", icon: "calendar" },
         { label: "Patients", icon: "users" },
         { label: "Follow-ups", icon: "pulse" },
@@ -33,14 +39,14 @@ export default function DemoShell({ section, accountName, children }) {
       ];
   const mobile = section === "patient"
     ? [
-        { label: "Home", icon: "home", active: true },
-        { label: "Explain", icon: "spark" },
+        { label: "Home", icon: "home", href: dashboardHref, active: pathname === dashboardHref },
+        { label: "Documents", icon: "spark", href: documentsHref, active: onDocuments },
         { label: "Doctors", icon: "doctors" },
         { label: "Recovery", icon: "pulse" },
         { label: "Emergency", icon: "ambulance", urgent: true },
       ]
     : [
-        { label: "Dashboard", icon: "home", active: true },
+        { label: "Dashboard", icon: "home", href: dashboardHref, active: pathname === dashboardHref },
         { label: "Appointments", icon: "calendar" },
         { label: "Patients", icon: "users" },
         { label: "Profile", icon: "user" },
@@ -58,16 +64,16 @@ export default function DemoShell({ section, accountName, children }) {
           </p>
           <nav aria-label={`${section} demo navigation`} className="grid gap-1">
             {nav.map((item) => (
-              item.active ? (
+              item.active || item.href ? (
                 <Link
-                  aria-current="page"
-                  className="flex min-h-12 w-full items-center gap-3 rounded-xl bg-mist px-3 text-left font-bold ring-1 ring-inset ring-[#bce9f9] transition-colors hover:bg-[#d3f1fb]"
-                  href={dashboardHref}
+                  aria-current={item.active ? "page" : undefined}
+                  className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left font-bold transition-colors ${item.active ? "bg-mist ring-1 ring-inset ring-[#bce9f9] hover:bg-[#d3f1fb]" : "hover:bg-paper"}`}
+                  href={item.href ?? dashboardHref}
                   key={item.label}
                 >
                   <Icon className={item.urgent ? "text-danger" : undefined} name={item.icon} />
                   {item.label}
-                  <span className="ml-auto size-1.5 rounded-full bg-[#167d9c]" />
+                  {item.active && <span className="ml-auto size-1.5 rounded-full bg-[#167d9c]" />}
                 </Link>
               ) : (
                 <span
@@ -81,37 +87,8 @@ export default function DemoShell({ section, accountName, children }) {
               )
             ))}
           </nav>
-          {section === "patient" && (
-            <div className="mt-6 border-t border-line pt-4">
-              <p className="mb-2 px-3 text-xs font-extrabold tracking-[.14em] text-muted uppercase">
-                Preferences
-              </p>
-              <Link className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-bold hover:bg-paper" href={profileHref}>
-                <Icon name="user" /> Profile
-              </Link>
-              <Link className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-bold hover:bg-paper" href={personalizationHref}>
-                <Icon name="settings" /> Personalization
-              </Link>
-              <Link className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-bold hover:bg-paper" href={profileHref}>
-                <Icon name="user" /> Profile
-              </Link>
-              <Link className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-bold hover:bg-paper" href={personalizationHref}>
-                <Icon name="settings" /> Personalization
-              </Link>
-            </div>
-          )}
-          {section === "doctor" && (
-            <div className="mt-6 border-t border-line pt-4">
-              <p className="mb-2 px-3 text-xs font-extrabold tracking-[.14em] text-muted uppercase">
-                Preferences
-              </p>
-              <span className="flex min-h-12 cursor-not-allowed items-center gap-3 rounded-xl px-3 font-bold text-muted/70 transition-colors hover:bg-paper hover:text-muted">
-                <Icon name="help" /> Help & support
-              </span>
-            </div>
-          )}
         </div>
-        <div className="border-t border-line px-4 py-4">
+        <div className="relative border-t border-line px-4 py-4">
           <button
             aria-expanded={accountMenu}
             className="group relative flex min-h-12 w-full items-center gap-2.5 rounded-xl px-1 text-left transition-colors hover:bg-paper"
@@ -133,18 +110,7 @@ export default function DemoShell({ section, accountName, children }) {
                 <p className="truncate font-extrabold">{demoName}</p>
                 <p className="text-sm text-muted">{section === "patient" ? "Patient Demo Account" : "Doctor Demo Account"}</p>
               </div>
-              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={profileHref}>
-                <Icon name="user" size={18} /> Profile
-              </Link>
-              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={personalizationHref}>
-                <Icon name="settings" size={18} /> Customization
-              </Link>
-              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={personalizationHref}>
-                <Icon name="spark" size={18} /> Personalization
-              </Link>
-              <span className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold text-muted/70">
-                <Icon name="help" size={18} /> Help & support
-              </span>
+              <AccountPreferenceLinks profileHref={profileHref} personalizationHref={personalizationHref} helpHref={helpHref} onNavigate={() => setAccountMenu(false)} />
             </section>
           )}
         </div>
@@ -156,7 +122,7 @@ export default function DemoShell({ section, accountName, children }) {
           <div className="hidden items-center gap-2 font-bold md:flex">
             <span className="text-muted">{section === "patient" ? "Patient portal" : "Doctor portal"}</span>
             <Icon name="chevron" size={14} />
-            <span>{section === "patient" ? "Home" : "Dashboard"}</span>
+            <span>{pageLabel}</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
             <span className="hidden items-center gap-2 font-semibold text-muted lg:flex">
@@ -183,18 +149,7 @@ export default function DemoShell({ section, accountName, children }) {
               <p className="truncate font-extrabold">{demoName}</p>
               <p className="text-sm text-muted">{section === "patient" ? "Patient Demo Account" : "Doctor Demo Account"}</p>
             </div>
-            <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={profileHref}>
-              <Icon name="user" size={18} /> Profile
-            </Link>
-            <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={personalizationHref}>
-              <Icon name="settings" size={18} /> Customization
-            </Link>
-            <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={personalizationHref}>
-              <Icon name="spark" size={18} /> Personalization
-            </Link>
-            <span className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold text-muted/70">
-              <Icon name="help" size={18} /> Help & support
-            </span>
+            <AccountPreferenceLinks profileHref={profileHref} personalizationHref={personalizationHref} helpHref={helpHref} onNavigate={() => setAccountMenu(false)} />
           </section>
         )}
 
@@ -213,8 +168,8 @@ export default function DemoShell({ section, accountName, children }) {
 
       <nav aria-label={`${section} demo mobile navigation`} className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-white px-1 pt-1 pb-[max(6px,env(safe-area-inset-bottom))] md:hidden">
         {mobile.map((item) => (
-          item.active ? (
-            <Link className="flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-mist px-0.5 text-xs font-bold" href={dashboardHref} key={item.label}>
+          item.active || item.href ? (
+            <Link aria-current={item.active ? "page" : undefined} className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-xs font-bold ${item.active ? "bg-mist" : "hover:bg-paper"}`} href={item.href ?? dashboardHref} key={item.label}>
               <Icon name={item.icon} size={19} />
               <span className="w-full truncate text-center">{item.label}</span>
             </Link>

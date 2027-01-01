@@ -19,7 +19,7 @@ const navigation = [
 const services = [
   {
     icon: "spark",
-    title: "Explain a report",
+    title: "Reports & prescriptions",
     body: "Upload a report or prescription and read a plain-language explanation with questions for your doctor.",
   },
   {
@@ -117,7 +117,7 @@ function CareDashboardPreview() {
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            ["spark", "Explain a report"],
+            ["spark", "Reports & prescriptions"],
             ["doctors", "Find a doctor"],
             ["pulse", "Recovery"],
             ["ambulance", "Emergency"],

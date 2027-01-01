@@ -1,6 +1,7 @@
-export async function POST() {
-  return Response.json(
-    { error: "Report analysis is not configured yet." },
-    { status: 501 },
-  );
+import { handleDocumentExplanation } from "../../../../lib/ai/document-handler";
+
+export const maxDuration = 60;
+
+export async function POST(request) {
+  return handleDocumentExplanation(request, "report");
 }

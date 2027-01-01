@@ -4,8 +4,7 @@ export const navigation = {
     role: "Patient",
     items: [
       { label: "Home", href: "/patient/dashboard", icon: "home" },
-      { label: "Explain a report", href: "/patient/reports", icon: "spark" },
-      { label: "Prescriptions", href: "/patient/prescriptions", icon: "file" },
+      { label: "Reports & prescriptions", href: "/patient/reports", aliases: ["/patient/prescriptions"], icon: "spark" },
       { label: "Doctors", href: "/patient/find-doctors", icon: "doctors" },
       { label: "Appointments", href: "/patient/appointments", icon: "calendar" },
       { label: "Recovery", href: "/patient/recovery", icon: "pulse" },
@@ -19,7 +18,7 @@ export const navigation = {
     ],
     mobile: [
       { label: "Home", href: "/patient/dashboard", icon: "home" },
-      { label: "Explain", href: "/patient/reports", icon: "spark" },
+      { label: "Documents", href: "/patient/reports", icon: "spark" },
       { label: "Doctors", href: "/patient/find-doctors", icon: "doctors" },
       { label: "Recovery", href: "/patient/recovery", icon: "pulse" },
       { label: "Emergency", href: "/patient/emergency", icon: "ambulance", urgent: true },
@@ -85,9 +84,10 @@ export const navigation = {
 
 export function findNavItem(section, pathname) {
   const all = [...section.items, ...section.preferences];
+  const paths = (item) => [item.href, ...(item.aliases ?? [])];
   return (
-    all.find((item) => pathname === item.href) ||
-    all.find((item) => pathname.startsWith(`${item.href}/`)) ||
+    all.find((item) => paths(item).includes(pathname)) ||
+    all.find((item) => paths(item).some((path) => pathname.startsWith(`${path}/`))) ||
     null
   );
 }
