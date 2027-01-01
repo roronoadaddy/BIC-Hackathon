@@ -1,5 +1,6 @@
 "use client";
 
+import { authenticatedFetch } from "../../lib/supabase/client";
 import { useRef, useState } from "react";
 import { Button, Heading, card, field } from "../../components/ui/primitives";
 import { usePortal } from "../../components/providers/portal-store";
@@ -100,7 +101,7 @@ function CheckInForm({ startNew }) {
         if (!id) return;
         setSavedId(id);
       }
-      const response = await fetch("/api/ai/recovery-summary", {
+      const response = await authenticatedFetch("/api/ai/recovery-summary", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ checkInId: id, answers: followUp ? answers : undefined }),

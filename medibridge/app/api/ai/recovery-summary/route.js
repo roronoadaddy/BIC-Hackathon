@@ -52,7 +52,7 @@ export async function POST(request) {
   }
 
   try {
-    const supabase = await createClient();
+    const supabase = createClient(request);
     const { data: auth, error } = await supabase.auth.getUser();
     if (error || !auth?.user) return json({ error: "Please sign in again." }, 401);
     const userId = auth.user.id;

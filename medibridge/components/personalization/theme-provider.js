@@ -1,61 +1,18 @@
 "use client";
 
-import { createContext, Suspense, useContext, useLayoutEffect, useSyncExternalStore } from "react";
+import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { DEFAULT_PREFERENCES, LEGACY_THEME_KEYS, normalizePreferences, resolveTheme, THEME_STORAGE_KEY } from "./theme";
+import { DEFAULT_PREFERENCES, normalizePreferences, resolveTheme } from "./theme";
+
+import { createClient } from "../../lib/supabase/client";
+import { readSettings, saveSettings } from "../../lib/supabase/settings";
 
 const ThemeContext = createContext(null);
-const CHANGE_EVENT = "medibridge-theme-change";
-const SERVER_SNAPSHOT = JSON.stringify(DEFAULT_PREFERENCES);
-let memoryFallback;
-
-function getSnapshot() {
-  if (memoryFallback !== undefined) return memoryFallback;
-  try {
-    for (const key of [THEME_STORAGE_KEY, ...LEGACY_THEME_KEYS]) {
-      const raw = window.localStorage.getItem(key);
-      if (!raw) continue;
-      try {
-        const value = JSON.parse(raw);
-        if (value && typeof value === "object" && !Array.isArray(value)) return raw;
-      } catch { /* Ignore damaged preferences and try the next saved palette. */ }
-    }
-  } catch { /* Storage can be disabled; the in-memory theme still works. */ }
-  return SERVER_SNAPSHOT;
-}
-
-function subscribe(listener) {
-  const onStorage = (event) => {
-    if (event.key !== null && ![THEME_STORAGE_KEY, ...LEGACY_THEME_KEYS].includes(event.key)) return;
-    memoryFallback = undefined;
-    listener();
-  };
-  window.addEventListener("storage", onStorage);
-  window.addEventListener(CHANGE_EVENT, listener);
-  return () => {
-    window.removeEventListener("storage", onStorage);
-    window.removeEventListener(CHANGE_EVENT, listener);
-  };
-}
 
 function subscribeSystem(listener) {
   const media = window.matchMedia("(prefers-color-scheme: dark)");
   media.addEventListener("change", listener);
   return () => media.removeEventListener("change", listener);
-}
-
-function updatePreferences(next) {
-  const raw = JSON.stringify(normalizePreferences(next));
-  let persisted = true;
-  try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, raw);
-    memoryFallback = undefined;
-  } catch {
-    memoryFallback = raw;
-    persisted = false;
-  }
-  window.dispatchEvent(new Event(CHANGE_EVENT));
-  return persisted;
 }
 
 function ThemeStyles({ preferences, theme }) {
@@ -87,9 +44,61 @@ function ThemeStyles({ preferences, theme }) {
 }
 
 export default function ThemeProvider({ children }) {
-  const raw = useSyncExternalStore(subscribe, getSnapshot, () => SERVER_SNAPSHOT);
+  const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES);
+  const owner = useRef(null);
+  const revision = useRef(0);
+  const writes = useRef(Promise.resolve());
+
+  useEffect(() => {
+    let active = true;
+    let client;
+    try {
+      client = createClient();
+    } catch {
+      return;
+    }
+    const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
+      const id = session?.user.id ?? null;
+      if (owner.current === id) return;
+      owner.current = id;
+      const current = ++revision.current;
+      setPreferences(DEFAULT_PREFERENCES);
+      if (id) {
+        // Query after the auth callback releases its session lock.
+        queueMicrotask(async () => {
+          try {
+            const row = await readSettings(id, "preferences");
+            if (active && current === revision.current && row) setPreferences(normalizePreferences(row.preferences));
+          } catch {
+            // Keep the defaults when offline. Never write defaults on a failed read.
+          }
+        });
+      }
+    });
+    return () => {
+      subscription.unsubscribe();
+      owner.current = null;
+      active = false;
+    };
+  }, []);
+
+  function updatePreferences(next, demo) {
+    const value = normalizePreferences(next);
+    const id = owner.current;
+    const current = ++revision.current;
+    setPreferences(value);
+    if (demo || !id) return Promise.resolve(false);
+    // Coalesce pending slider changes and serialize writes.
+    const write = writes.current.then(async () => {
+      if (revision.current !== current || owner.current !== id) return false;
+      await saveSettings(id, { preferences: value });
+      return true;
+    });
+    writes.current = write.catch(() => {});
+    return write;
+  }
+
   const systemDark = useSyncExternalStore(subscribeSystem, () => window.matchMedia("(prefers-color-scheme: dark)").matches, () => false);
-  const preferences = normalizePreferences(JSON.parse(raw));
   const theme = resolveTheme(preferences, systemDark);
 
   return (

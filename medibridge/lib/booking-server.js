@@ -90,7 +90,7 @@ export async function handleVisit(request, action) {
   if (!request.headers.get("content-type")?.startsWith("application/json") ||
       Number(request.headers.get("content-length")) > 64000) return failure(400, "Invalid request.");
   try {
-    const client = await createClient();
+    const client = createClient(request);
     const { data: auth, error } = await client.auth.getUser();
     if (error || !auth?.user) return failure(401, "Sign in again to continue.");
     const body = await request.json().catch(() => null);

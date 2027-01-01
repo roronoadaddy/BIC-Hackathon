@@ -19,14 +19,14 @@ function textField(formData, name) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-async function authorizeAdmin() {
-  const supabase = await createClient();
+async function authorizeAdmin(request) {
+  const supabase = createClient(request);
   const {
     data: { user },
     error: authError,
   } = await supabase.auth.getUser();
 
-  if (authError) {
+  if (authError && authError.name !== "AuthSessionMissingError") {
     return { response: jsonError("We could not verify your admin session.", 500) };
   }
   if (!user) {
@@ -85,7 +85,7 @@ export async function POST(request) {
 
   let authorization;
   try {
-    authorization = await authorizeAdmin();
+    authorization = await authorizeAdmin(request);
   } catch {
     return jsonError("We could not verify your admin session.", 500);
   }
@@ -282,7 +282,7 @@ export async function POST(request) {
     let uploadError;
     try {
       const result = await admin.storage.from(AVATAR_BUCKET).upload(avatarPath, photo, {
-        cacheControl: "31536000",
+        cacheControl: "0",
         contentType: photo.type,
         upsert: false,
       });

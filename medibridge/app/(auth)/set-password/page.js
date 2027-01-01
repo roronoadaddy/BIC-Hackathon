@@ -1,11 +1,11 @@
-import { Suspense } from "react";
-import { io } from "next/cache";
+"use client";
+
+import { useState, useEffect } from "react";
 import PasswordUpdateForm from "../../../components/shared/password-update-form";
 import { Brand } from "../../../components/ui/primitives";
-import { createClient } from "../../../lib/supabase/server";
+import { createClient } from "../../../lib/supabase/client";
 
-async function SetPasswordContent() {
-  await io();
+async function checkInvitation() {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
 
@@ -30,28 +30,19 @@ async function SetPasswordContent() {
     }
   }
 
-  return (
-    <PasswordUpdateForm
-      canSubmit={!initialError}
-      initialError={initialError}
-      purpose="invite"
-    />
-  );
+  return initialError;
 }
 
-export const metadata = {
-  title: "Set your doctor password",
-};
-
 export default function SetPasswordPage() {
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    checkInvitation().then(setError).catch(() => setError("Unable to verify invitation."));
+  }, []);
   return (
     <>
-      <div className="mb-6">
-        <Brand />
-      </div>
-      <Suspense fallback={null}>
-        <SetPasswordContent />
-      </Suspense>
+      <div className="mb-6"><Brand /></div>
+      {error === null ? "Verifying invitation…" :
+        <PasswordUpdateForm canSubmit={!error} initialError={error} purpose="invite" />}
     </>
   );
 }

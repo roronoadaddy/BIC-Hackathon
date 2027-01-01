@@ -4,6 +4,9 @@ MediBridge is a JavaScript-only Next.js App Router starter for patient, doctor,
 emergency, and admin workspaces. Application code lives at the repository root;
 there is no `src/` directory.
 
+See the [storage audit](docs/storage-audit.md) and [SQL Editor checks](supabase/sql_editor_status.sql).
+Sign-in lasts for the current tab until reload. Update Supabase email templates before deployment.
+
 ## Getting started
 
 1. Install dependencies with `npm install`.
@@ -22,8 +25,7 @@ The app runs at [http://localhost:3000](http://localhost:3000).
 Use fictional data. The trained model suggests a type of professional and has
 no clinical validation. It does not diagnose conditions or determine urgency.
 
-1. Check that `supabase/ai_logs/recovery_review.sql` has been applied after
-   the workspace and privacy migrations. Set `GEMINI_API_KEY` in `.env.local`.
+1. Apply the migrations through `20270109000000_private_account_settings.sql`. Set `GEMINI_API_KEY` in `.env.local`.
 2. From the sibling `model` folder, use Python 3.14 and the project's trusted
    `model.joblib` and `threshold.txt`. Install dependencies once with
    `python -m pip install -r requirements.txt`. Start Flask with `python api.py`.

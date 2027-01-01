@@ -1,5 +1,6 @@
 export const navigation = {
   patient: {
+    roleId: "patient",
     portal: "Patient portal",
     role: "Patient",
     items: [
@@ -26,6 +27,7 @@ export const navigation = {
     account: { href: "/patient/profile" },
   },
   doctor: {
+    roleId: "doctor",
     portal: "Doctor portal",
     role: "Doctor",
     items: [
@@ -49,6 +51,7 @@ export const navigation = {
     account: { href: "/doctor/profile" },
   },
   emergency: {
+    roleId: "emergency",
     portal: "Emergency workspace",
     role: "Emergency services",
     items: [
@@ -65,6 +68,7 @@ export const navigation = {
     account: { href: "/emergency/dashboard" },
   },
   admin: {
+    roleId: "admin",
     portal: "Admin portal",
     role: "Admin",
     items: [

@@ -1,5 +1,6 @@
 "use client";
 
+import { authenticatedFetch } from "../../../lib/supabase/client";
 import { useState } from "react";
 import DoctorBadge from "../../../components/ui/doctor-badge";
 import {
@@ -44,7 +45,7 @@ export default function DoctorList() {
     setFeedback(null);
 
     try {
-      const response = await fetch("/api/admin/doctors", {
+      const response = await authenticatedFetch("/api/admin/doctors", {
         method: "POST",
         body: formData,
       });

@@ -9,6 +9,9 @@ with expected(name) as (
     ('doctors'),
     ('doctor_availability'),
     ('appointments'),
+    ('account_settings'),
+    ('appointment_intakes'),
+    ('emergency_requests'),
     ('check_ins')
 )
 select

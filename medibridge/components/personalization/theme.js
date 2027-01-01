@@ -1,11 +1,3 @@
-export const THEME_STORAGE_KEY = "medibridge-personalization";
-export const LEGACY_THEME_KEYS = [
-  "medibridge-personalization-patient",
-  "medibridge-demo-personalization-patient",
-  "medibridge-personalization-doctor",
-  "medibridge-demo-personalization-doctor",
-];
-
 export const LIGHT_PRESETS = [
   { name: "Cloud", background: "#f8fafc", foreground: "#14233b", accent: "#56cbf9", counterpart: "Midnight" },
   { name: "Mint Leaf", background: "#f4fbf8", foreground: "#17362f", accent: "#81f4e1", counterpart: "Night Forest" },

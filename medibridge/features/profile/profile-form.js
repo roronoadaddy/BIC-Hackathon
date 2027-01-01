@@ -1,5 +1,7 @@
 "use client";
 
+import { saveSettings } from "../../lib/supabase/settings";
+import { authenticatedFetch } from "../../lib/supabase/client";
 import { useState } from "react";
 import DoctorBadge from "../../components/ui/doctor-badge";
 import ProfileDetails from "./profile-details";
@@ -27,22 +29,15 @@ export default function ProfileForm({ viewer }) {
     goOfflineToggle,
   } = usePortal();
   const isDoctor = viewer === "doctor";
-  const [profilePhoto, setProfilePhoto] = useState("");
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [photoNotice, setPhotoNotice] = useState("");
-  const storedProfilePhoto =
-    isDoctor
-      ? myDoctor?.avatarUrl ?? ""
-      : profilePhoto ||
-        (typeof window !== "undefined" && me?.id
-          ? window.localStorage.getItem(`medibridge-profile-photo:${me.id}`) ?? ""
-          : "");
+  const storedProfilePhoto = isDoctor ? myDoctor?.avatarUrl : me?.photo;
 
   async function chooseProfilePhoto(event) {
     const input = event.currentTarget;
     const file = input.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       setError("Choose an image file.");
       input.value = "";
       return;
@@ -60,7 +55,7 @@ export default function ProfileForm({ viewer }) {
       try {
         const formData = new FormData();
         formData.set("photo", file);
-        const response = await fetch("/api/doctor/avatar", {
+        const response = await authenticatedFetch("/api/doctor/avatar", {
           method: "POST",
           body: formData,
         });
@@ -85,16 +80,26 @@ export default function ProfileForm({ viewer }) {
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      const value = String(reader.result ?? "");
-      setProfilePhoto(value);
-      if (me?.id) localStorage.setItem(`medibridge-profile-photo:${me.id}`, value);
-      window.dispatchEvent(new CustomEvent("medibridge-profile-photo"));
-    };
-    reader.readAsDataURL(file);
+    setUploadingPhoto(true);
+    setPhotoNotice("");
+    try {
+      const photo = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      await saveSettings(me.id, { photo });
+      await reload();
+      setError("");
+      setPhotoNotice("Private profile photo saved.");
+    } catch {
+      setError("Could not save your profile photo.");
+    } finally {
+      setUploadingPhoto(false);
+      input.value = "";
+    }
   }
-
 
   return (
     <>
@@ -123,7 +128,7 @@ export default function ProfileForm({ viewer }) {
           <p className="mt-1 text-sm text-muted">
             {isDoctor
               ? "PNG, JPG or WebP, up to 5 MB. Saved to your public doctor profile."
-              : "PNG or JPG, up to 2 MB. Stored in this browser."}
+              : "PNG, JPG or WebP, up to 2 MB. Private to your account."}
           </p>
           <label className={`mt-3 inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-white px-4 py-2 text-sm font-extrabold hover:bg-paper ${uploadingPhoto ? "cursor-wait opacity-60" : "cursor-pointer"}`}>
             {uploadingPhoto ? "Uploading..." : "Choose image"}

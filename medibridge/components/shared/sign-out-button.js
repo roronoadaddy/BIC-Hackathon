@@ -2,13 +2,11 @@
 
 import { useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
 import { usePortal } from "../providers/portal-store";
 import { Button } from "../ui/primitives";
 import Icon from "../ui/icon";
 
 export default function SignOutButton({ className }) {
-  const router = useRouter();
   const { signOut } = usePortal();
   const dialog = useRef(null);
   const titleId = useId();
@@ -23,7 +21,7 @@ export default function SignOutButton({ className }) {
     try {
       const result = await signOut();
       if (result?.error) throw result.error;
-      router.push("/");
+      window.location.replace("/");
     } catch {
       setError("Could not sign out. Please try again.");
       setPending(false);

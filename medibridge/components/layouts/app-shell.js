@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import DoctorBadge from "../ui/doctor-badge";
-import { usePathname } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon, { BrandMark } from "../ui/icon";
 import { Avatar, Brand, Button, card, link } from "../ui/primitives";
@@ -53,7 +53,7 @@ export default function AppShell({ section, children }) {
   const [notifications, setNotifications] = useState(false);
   const [accountMenu, setAccountMenu] = useState(false);
   const [unread, setUnread] = useState(true);
-  const [profilePhoto, setProfilePhoto] = useState("");
+  const router = useRouter();
   const main = useRef(null);
   const firstRender = useRef(true);
 
@@ -68,20 +68,12 @@ export default function AppShell({ section, children }) {
   const pendingRequests = appointments.filter((item) => item.status === "Pending").length;
   const next = appointments.filter((item) => item.status === "Confirmed")[0];
   const ready = status === "ready" && me;
-  const storedProfilePhoto = isDoctor
-    ? myDoctor?.avatarUrl ?? ""
-    : profilePhoto ||
-      (typeof window !== "undefined" && me?.id
-        ? window.localStorage.getItem(`medibridge-profile-photo:${me.id}`) ?? ""
-        : "");
-
+  const storedProfilePhoto = isDoctor ? myDoctor?.avatarUrl : me?.photo;
+  const wrongWorkspace = ready && me.role !== section.roleId;
   useEffect(() => {
-    if (!me?.id || isDoctor) return;
-    const loadPhoto = () =>
-      setProfilePhoto(localStorage.getItem(`medibridge-profile-photo:${me.id}`) ?? "");
-    window.addEventListener("medibridge-profile-photo", loadPhoto);
-    return () => window.removeEventListener("medibridge-profile-photo", loadPhoto);
-  }, [isDoctor, me?.id]);
+    if (wrongWorkspace) router.replace("/" + me.role + "/dashboard");
+    if (status === "signed-out") router.replace("/login");
+  }, [wrongWorkspace, me, router, status]);
 
   useEffect(() => {
     if (firstRender.current) {
@@ -95,6 +87,8 @@ export default function AppShell({ section, children }) {
     main.current?.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
+
+  if (wrongWorkspace) return <WorkspaceState message="Opening your workspace…" />;
 
   return (
     <div className="min-h-dvh">
@@ -320,6 +314,7 @@ export default function AppShell({ section, children }) {
             />
           )}
 
+          {/* Keep the route mounted for Next.js navigation validation while the session loads. */}
           <div hidden={!ready}>{children}</div>
 
           <footer className="mt-7 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-line pt-3 text-muted">

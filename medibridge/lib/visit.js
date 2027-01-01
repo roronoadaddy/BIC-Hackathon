@@ -1,3 +1,4 @@
+import { authenticatedFetch } from "./supabase/client";
 import { minimumUrgency, higherUrgency } from "./ai/recovery-safety";
 
 export const visitFields = [
@@ -76,7 +77,7 @@ export function visitDefaults(context) {
 }
 
 export async function visitRequest(endpoint, data, signal) {
-  const response = await fetch("/api/appointments" + endpoint, {
+  const response = await authenticatedFetch("/api/appointments" + endpoint, {
     method: "POST", headers: { "Content-Type": "application/json" },
     cache: "no-store", body: JSON.stringify(data), signal,
   });

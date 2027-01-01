@@ -25,13 +25,13 @@ export async function POST(request) {
     return jsonError("This request must come from the MediBridge doctor profile.", 403);
   }
 
-  const supabase = await createClient();
+  const supabase = createClient(request);
   const {
     data: { user },
     error: authError,
   } = await supabase.auth.getUser();
 
-  if (authError) {
+  if (authError && authError.name !== "AuthSessionMissingError") {
     return jsonError("We could not verify your doctor session.", 500);
   }
   if (!user) {
@@ -103,7 +103,7 @@ export async function POST(request) {
   const { error: uploadError } = await admin.storage
     .from(DOCTOR_AVATAR_BUCKET)
     .upload(avatarPath, photoValue, {
-      cacheControl: "31536000",
+      cacheControl: "0",
       contentType: photoValue.type,
       upsert: false,
     });

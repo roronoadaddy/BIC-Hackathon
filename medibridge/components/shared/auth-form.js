@@ -3,14 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { googleSignIn } from "../../lib/supabase/google";
 import { createClient } from "../../lib/supabase/client";
 import { Button, field } from "../ui/primitives";
-
-function getAuthCallbackUrl(destination) {
-  const callbackUrl = new URL("/auth/callback", window.location.origin);
-  callbackUrl.searchParams.set("next", destination);
-  return callbackUrl.toString();
-}
 
 export default function AuthForm({ mode, initialError = "" }) {
   const router = useRouter();
@@ -28,12 +23,8 @@ export default function AuthForm({ mode, initialError = "" }) {
 
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: getAuthCallbackUrl("/patient/dashboard") },
-      });
-
-      if (error) throw error;
+      await googleSignIn(supabase);
+      router.replace("/patient/dashboard");
     } catch (error) {
       setFeedback({
         type: "error",
@@ -75,7 +66,7 @@ export default function AuthForm({ mode, initialError = "" }) {
           password,
           options: {
             data: { full_name: fullName },
-            emailRedirectTo: getAuthCallbackUrl("/patient/dashboard"),
+            emailRedirectTo: window.location.origin + "/auth/callback",
           },
         });
 
@@ -83,7 +74,6 @@ export default function AuthForm({ mode, initialError = "" }) {
 
         if (data.session) {
           router.replace("/patient/dashboard");
-          router.refresh();
           return;
         }
 
@@ -102,7 +92,6 @@ export default function AuthForm({ mode, initialError = "" }) {
       if (error) throw error;
 
       router.replace("/patient/dashboard");
-      router.refresh();
     } catch (error) {
       setFeedback({
         type: "error",
@@ -126,6 +115,7 @@ export default function AuthForm({ mode, initialError = "" }) {
           {isSignup
             ? "Create an account to start using your MediBridge workspace."
             : "Log in to continue to your MediBridge workspace."}
+          {" "}Reloading this tab or opening a new one requires signing in again.
         </p>
       </div>
 

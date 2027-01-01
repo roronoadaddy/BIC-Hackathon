@@ -368,14 +368,16 @@ begin
   end if;
 end $$;
 
--- A doctor who switched off new appointments cannot be booked, even in a free slot.
+-- Doctor changes availability. The booking trigger now runs on server writes.
+select public.set_doctor_accepting(false);
+reset role;
+set local role service_role;
 do $$
 declare
   doctor uuid := current_setting('medibridge.doctor2')::uuid;
   patient uuid := current_setting('medibridge.patient')::uuid;
   free_slot timestamptz;
 begin
-  perform public.set_doctor_accepting(false);
 
   select ((d::timestamp + time '14:00') at time zone 'Asia/Kathmandu') into free_slot
     from generate_series(
@@ -395,8 +397,10 @@ begin
     when others then raise warning 'FAIL  closed-doctor booking gave %: %', sqlstate, sqlerrm;
   end;
 
-  perform public.set_doctor_accepting(true);
 end $$;
+reset role;
+set local role authenticated;
+select public.set_doctor_accepting(true);
 
 -- ---------------------------------------------------------------------------
 -- 5. The patient again: what the booking rules accept and refuse
@@ -430,6 +434,16 @@ begin
   end if;
 end $$;
 
+do $$
+begin
+  if has_table_privilege(current_user, 'public.appointments', 'insert') then
+    raise exception 'Unexpected direct appointment insert permission';
+  end if;
+end $$;
+
+-- Test the booking constraints under the same role as the server.
+reset role;
+set local role service_role;
 do $$
 declare
   doctor uuid := current_setting('medibridge.doctor1')::uuid;
@@ -507,9 +521,11 @@ begin
    where extract(dow from d) in (2, 4, 6)
    order by d limit 1 offset 1;
 
-  insert into public.appointments (patient_id, doctor_id, starts_at)
-  values (current_setting('medibridge.patient')::uuid, doctor, free_slot)
-  returning id into new_id;
+  select public.submit_visit(p.id, doctor, free_slot,
+    jsonb_build_object('patientName', p.full_name, 'urgency', 'unspecified',
+      'mainProblem', 'test', 'symptoms', 'test', 'onset', 'today', 'severity', 1,
+      'feelingNow', 'test', 'medicines', 'none', 'allergies', 'none'), true)
+  into new_id from public.profiles p where p.id = current_setting('medibridge.patient')::uuid;
 
   if new_id is not null then
     raise notice 'PASS  a valid request in a free slot was accepted as Pending';

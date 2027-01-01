@@ -9,23 +9,23 @@
 do $$
 declare
   patient_email text := 'patient@example.com'; -- edit me
-  patient_id uuid;
+  test_patient_id uuid;
 begin
-  select u.id into patient_id
+  select u.id into test_patient_id
   from auth.users u
   where lower(u.email) = lower(patient_email);
 
-  if patient_id is null then
+  if test_patient_id is null then
     raise notice 'Register the test patient, update patient_email, and run this file again.';
     return;
   end if;
 
   if not exists (
-    select 1 from public.check_ins c where c.patient_id = patient_id
+    select 1 from public.check_ins c where c.patient_id = test_patient_id
   ) then
     insert into public.check_ins (patient_id, recorded_on, pain, temperature, notes)
     select
-      patient_id,
+      test_patient_id,
       (now() at time zone 'Asia/Kathmandu')::date + offset_days,
       pain,
       temperature,

@@ -80,7 +80,7 @@ export default function PortalProvider({ today, children }) {
   const [online, setOnline] = useState(true);
   const [simulateOffline, setSimulateOffline] = useState(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (includePhoto = false) => {
     const supabase = createClient();
     const { data: session } = await supabase.auth.getSession();
 
@@ -97,6 +97,7 @@ export default function PortalProvider({ today, children }) {
       checks,
       emergencyRequests,
       doctorPatients,
+      settings,
     ] = await Promise.all([
       supabase.from("profiles").select("id, full_name, role, city, created_at"),
       supabase
@@ -111,6 +112,9 @@ export default function PortalProvider({ today, children }) {
         .select("id, location, stage, created_at, updated_at")
         .order("created_at", { ascending: false }),
       supabase.rpc("doctor_patient_names"),
+      includePhoto
+        ? supabase.from("account_settings").select("photo").eq("user_id", session.session.user.id).maybeSingle()
+        : { data: null },
     ]);
 
     const failure = [
@@ -121,6 +125,7 @@ export default function PortalProvider({ today, children }) {
       checks,
       emergencyRequests,
       doctorPatients,
+      settings,
     ].find((result) => result.error);
 
     if (failure) {
@@ -137,7 +142,8 @@ export default function PortalProvider({ today, children }) {
       city: null,
       created_at: null,
     }));
-    setRows({
+    setRows(previous => ({
+      photo: includePhoto ? settings.data?.photo : previous.photo,
       profiles: [...(profiles.data ?? []), ...careTeamProfiles],
       doctors: (doctors.data ?? []).map((doctor) => ({
         ...doctor,
@@ -151,7 +157,7 @@ export default function PortalProvider({ today, children }) {
       appointments: appointments.data ?? [],
       checks: checks.data ?? [],
       emergencyRequests: emergencyRequests.data ?? [],
-    });
+    }));
     setLoadError("");
     setStatus("ready");
   }, []);
@@ -160,8 +166,15 @@ export default function PortalProvider({ today, children }) {
   // loading state instead of HTML that differs between server and client.
   useEffect(() => {
     (async () => {
-      await load();
+      await load(true);
     })();
+    const { data: { subscription } } = createClient().auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        setMeId(null);
+        setStatus("signed-out");
+      }
+    });
+    return () => subscription.unsubscribe();
   }, [load]);
 
   useEffect(() => {
@@ -262,7 +275,7 @@ export default function PortalProvider({ today, children }) {
     }
 
     async function refresh() {
-      await load();
+      await load(true);
     }
 
     // Every write goes through here: a failure becomes the banner message rather
@@ -662,7 +675,7 @@ export default function PortalProvider({ today, children }) {
       today,
       role: me?.role ?? "patient",
       isDoctor,
-      me,
+      me: me && { ...me, photo: rows.photo },
       profiles: rows.profiles,
       myDoctor,
       doctors,

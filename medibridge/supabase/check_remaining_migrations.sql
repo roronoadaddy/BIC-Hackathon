@@ -64,3 +64,19 @@ select
     where p.schemaname = 'public'
       and p.tablename = 'doctors'
   ), '[]'::jsonb) as doctor_policies;
+
+-- 20270108000000, 20270108001000 and 20270109000000 respectively.
+select
+  case when exists (select from information_schema.columns where table_schema='public'
+    and table_name='doctors' and column_name='avatar_path')
+    then has_column_privilege('service_role', 'public.doctors', 'avatar_path', 'UPDATE')
+    else false end as doctor_photo_update,
+  to_regclass('public.appointment_intakes') as visit_intakes,
+  to_regprocedure('public.booking_context()') as booking_context,
+  to_regprocedure('public.submit_visit(uuid,uuid,timestamptz,jsonb,boolean)') as visit_submission,
+  exists (select from information_schema.columns where table_schema='public'
+    and table_name='check_ins' and column_name='ai_review') as recovery_review,
+  exists (select from pg_class where oid=to_regclass('public.account_settings')
+    and relrowsecurity) as settings_rls,
+  exists (select from pg_policies where schemaname='public' and tablename='account_settings'
+    and policyname='Own account settings') as settings_owner_policy;

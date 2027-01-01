@@ -1,5 +1,6 @@
 "use client";
 
+import { authenticatedFetch } from "../../lib/supabase/client";
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import Icon from "../../components/ui/icon";
@@ -82,7 +83,7 @@ export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
       body.set("language", language);
       body.set("kind", kind);
       body.set("consent", "true");
-      const response = await fetch(endpoint, { method: "POST", credentials: "same-origin", body, signal: controller.signal });
+      const response = await authenticatedFetch(endpoint, { method: "POST", body, signal: controller.signal });
       const payload = await response.json();
       if (request.current !== controller) return;
       if (!response.ok) {

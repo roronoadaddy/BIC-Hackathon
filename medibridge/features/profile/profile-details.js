@@ -1,6 +1,7 @@
 ﻿"use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { readSettings, saveSettings } from "../../lib/supabase/settings";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button, card, field } from "../../components/ui/primitives";
 
 const fields = [
@@ -12,16 +13,6 @@ const fields = [
   ["height", "Height", "number", "cm"],
   ["weight", "Weight", "number", "kg"],
 ];
-
-function readDetails(key) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key));
-    return Object.fromEntries(fields.filter(([id]) => typeof saved?.[id] === "string")
-      .map(([id]) => [id, saved[id]]));
-  } catch {
-    return {};
-  }
-}
 
 function localDate() {
   const now = new Date();
@@ -40,34 +31,42 @@ function ageFromBirth(birth, today) {
 }
 
 export default function ProfileDetails({ userId, demo = false }) {
-  const key = "medibridge-profile-details:" + userId;
-  const [values, setValues] = useState(() => demo ? { language: "Nepali", blood: "O+", height: "165" } : readDetails(key));
+  const [values, setValues] = useState(demo ? { language: "Nepali", blood: "O+", height: "165" } : null);
+  const [saving, setSaving] = useState(false);
   const [included, setIncluded] = useState([]);
   const [message, setMessage] = useState("");
   const today = useSyncExternalStore(subscribeDate, localDate, () => "");
+  useEffect(() => {
+    if (demo) return;
+    let active = true;
+    readSettings(userId, "details").then(row => {
+      if (active) setValues(row?.details ?? {});
+    }).catch(() => {
+      if (active) setMessage("Unable to load private details. Reopen your profile to retry.");
+    });
+    return () => { active = false; };
+  }, [demo, userId]);
+  if (!values) return <p role="status">{message || "Loading private details…"}</p>;
+
   const details = values.birth ? { ...values, age: ageFromBirth(values.birth, today) } : values;
   const selected = fields.filter(([id]) => included.includes(id) && details[id]?.trim());
   const preview = selected.map(([id, label, , unit]) =>
     label + ": " + details[id].trim() + (unit ? " " + unit : "")).join("\n");
 
-  function save(event) {
-    event.preventDefault();
+  async function persist(clear) {
+    if (saving) return;
+    setSaving(true);
     try {
-      localStorage.setItem(key, JSON.stringify(values));
-      setMessage("Saved in this browser for this account.");
+      if (!demo) await saveSettings(userId, { details: clear ? {} : values });
+      if (clear) {
+        setValues({});
+        setIncluded([]);
+      }
+      setMessage(clear ? "Details cleared." : "Saved privately to your account.");
     } catch {
-      setMessage("Could not save details. Check your browser storage settings.");
-    }
-  }
-
-  function clear() {
-    try {
-      if (!demo) localStorage.removeItem(key);
-      setValues({});
-      setIncluded([]);
-      setMessage("Details cleared.");
-    } catch {
-      setMessage("Could not remove the saved details from this browser.");
+      setMessage("Could not update your details. Please try again.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -81,18 +80,18 @@ export default function ProfileDetails({ userId, demo = false }) {
   }
 
   return (
-    <form className={card + " my-4 grid gap-5 p-5"} onSubmit={demo ? (event) => event.preventDefault() : save}>
+    <form className={card + " my-4 grid gap-5 p-5"} onSubmit={event => { event.preventDefault(); if (!demo) persist(false); }}>
       <div>
         <h2 className="text-lg font-extrabold">Personal details <span className="text-sm font-medium text-muted">(optional)</span></h2>
         <p className="mt-1 text-sm text-muted">{demo
           ? "Fictional example. Changes last only while this page is open."
-          : "Private by default. Save only on a personal device. These details stay in this browser and are separate from your account profile."}</p>
+          : "Only you can access these details through your account."}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {fields.map(([id, label, type, unit]) => {
           const derived = id === "age" && Boolean(values.birth);
           const props = {
-            className: field,
+            className: field, disabled: saving,
             value: details[id] ?? "",
             onChange: (event) => {
               const value = event.target.value;
@@ -139,8 +138,8 @@ export default function ProfileDetails({ userId, demo = false }) {
         {!demo && <Button kind="outline" disabled={!preview} onClick={copy}>Copy selected details</Button>}
       </details>
       <div className="flex flex-wrap items-center gap-3">
-        {!demo && <Button type="submit">Save on this device</Button>}
-        <Button kind="outline" onClick={clear}>Clear details</Button>
+        {!demo && <Button disabled={saving} type="submit">Save to account</Button>}
+        <Button kind="outline" disabled={saving} onClick={() => persist(true)}>Clear details</Button>
         <span role="status" className="text-sm text-muted">{message}</span>
       </div>
     </form>

@@ -13,9 +13,14 @@ export default function PersonalizationPanel({ demo = false }) {
   const { presetName, background, foreground, accent, isDark: resolvedDark } = theme;
   const presets = resolvedDark ? DARK_PRESETS : LIGHT_PRESETS;
 
-  function update(next) {
-    const persisted = updatePreferences(next);
-    setFeedback(persisted ? "Preferences synced across live and demo pages in this browser." : "Theme applied for this visit. Browser storage is unavailable, so preferences could not be saved.");
+  async function update(next) {
+    setFeedback("Applying…");
+    try {
+      const saved = await updatePreferences(next, demo);
+      setFeedback(saved ? "Saved to your account." : "Preview only. Changes last until reload.");
+    } catch {
+      setFeedback("Unable to save. Check your connection and try again.");
+    }
   }
 
   function setColor(key, value) {
@@ -151,7 +156,7 @@ export default function PersonalizationPanel({ demo = false }) {
             <p className="mt-2 leading-relaxed" style={{ fontSize: contentSize }}>This is how longer MediBridge content will look.</p>
             <span className="mt-4 inline-flex rounded-lg px-3 py-2 text-sm font-extrabold" style={{ background: accent, color: theme.tokens["on-accent"] }}>Accent</span>
           </div>
-          <p className="mt-3 text-sm text-muted">Changes sync automatically across live and demo pages in this browser.</p>
+          <p className="mt-3 text-sm text-muted">{demo ? "Demo changes are temporary." : "Changes save automatically to your account."}</p>
           {feedback && <p className="mt-3 text-sm font-bold" role="status">{feedback}</p>}
           <div className="mt-4 grid gap-2">
             <Button className="w-full" onClick={save} type="button">{demo ? "Apply demo theme" : "Save preferences"}</Button>

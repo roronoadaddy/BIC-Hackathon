@@ -52,7 +52,7 @@ export async function handleDocumentExplanation(request, kind) {
   try {
     let user;
     try {
-      const supabase = await createClient();
+      const supabase = createClient(request);
       const result = await supabase.auth.getUser();
       user = result.data?.user;
       if (result.error || !user) return json({ error: "Sign in to analyze an uploaded document. Fictional samples remain available." }, 401);

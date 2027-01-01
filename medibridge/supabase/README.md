@@ -25,15 +25,27 @@
    <h2>Join MediBridge</h2>
    <p>You have been invited to join MediBridge as a doctor. Accept your
       invitation to set a password and open your doctor workspace.</p>
-   <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=invite"
+   <p><a href="{{ .SiteURL }}/auth/confirm#token_hash={{ .TokenHash }}&amp;type=invite"
          style="display:inline-block;padding:12px 18px;background:#07594f;color:#fff;border-radius:8px;text-decoration:none">
       Accept invitation
    </a></p>
    ```
 
    Use the Site URL without a trailing slash. The link opens that origin even
-   when the admin uses another development or preview URL. Leave the reset
-   password and signup templates as configured. For Gmail custom SMTP, use
+   when the admin uses another development or preview URL. Set the Reset Password and Confirm Signup
+   templates to link directly to these URLs respectively (use &amp; in HTML).
+
+   ```html
+   <a href="{{ .SiteURL }}/auth/callback#token_hash={{ .TokenHash }}&amp;type=recovery">Reset password</a>
+   <a href="{{ .SiteURL }}/auth/callback#token_hash={{ .TokenHash }}&amp;type=signup">Confirm email</a>
+   ```
+
+   Request fresh links after this change. PKCE codes from email redirects
+   cannot be exchanged in another tab. Google uses a popup so the initiating
+   tab can exchange its own code. Allow popups and keep the original tab open.
+   Sessions expire on full reload. No application cookies are used.
+
+   For Gmail custom SMTP, use
    `smtp.gmail.com`, port `587` (STARTTLS), the sending Gmail address as the
    sender and username, **MediBridge** as the sender name, and a Google App
    Password from an account with 2-Step Verification enabled. Save the
@@ -88,6 +100,15 @@ same migration twice in the SQL Editor.
 9. `20270108000000_doctor_self_service_avatar.sql` — permits the server-only
    avatar endpoint to update only `doctors.avatar_path` for an authenticated
    doctor.
+10. `20270108001000_recovery_booking.sql` — recovery reviews and visit intake.
+    Previously named `20270108000000_recovery_booking.sql`. Check for an
+    existing installation before applying. Do not replay an installed copy.
+11. `20270109000000_private_account_settings.sql` — owner-only preferences,
+    details and private profile photo. Deploy before the new UI.
+
+Run [sql_editor_status.sql](sql_editor_status.sql) first and after changes.
+If either old version 20270108000000 was manually installed, compare the
+actual objects and the CLI history separately before any automated push.
 
 If an earlier run of the workspace migration stopped with
 `relation "public.appointments" does not exist` while creating `is_my_patient`,
@@ -126,7 +147,7 @@ emails are never included. Admin role changes run through an admin-checked
 function, and the last admin cannot be demoted. A booking must be a future time
 in one of the four slots on a day an approved doctor actually works.
 Doctor account emails stay in Supabase Auth and are not returned by the public
-directory. Profile photos are public professional information; doctors can
+directory. Doctor photos are public professional information; doctors can
 upload their own photo through an authenticated server route, and admins can
 set one during onboarding.
 

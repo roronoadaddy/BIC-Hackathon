@@ -1,21 +1,17 @@
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import "server-only";
+import { createClient as supabase } from "@supabase/supabase-js";
 import { getSupabaseCredentials } from "./env";
 
-export async function createClient() {
+// Each API handler verifies the user with auth.getUser() before accessing data.
+// Pass the same bearer to PostgREST so database policies run as that user.
+export function createClient(request) {
   const { url, key } = getSupabaseCredentials();
-  const cookieStore = await cookies();
-
-  return createServerClient(url, key, {
-    cookies: {
-      getAll() {
-        return cookieStore.getAll();
-      },
-      setAll(cookiesToSet) {
-        for (const { name, value, options } of cookiesToSet) {
-          cookieStore.set(name, value, options);
-        }
-      },
+  const authorization = request.headers.get("authorization");
+  return supabase(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: {
+      headers: /^Bearer \S+$/i.test(authorization) ? { Authorization: authorization } : {},
+      fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }),
     },
   });
 }
