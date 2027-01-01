@@ -72,14 +72,6 @@ const steps = [
 
 function DashboardPreview() {
   return (
-<<<<<<< HEAD
-    <div className={styles.preview + " relative mx-auto grid w-full max-w-[620px] gap-4 rounded-[26px] border border-line bg-white p-4 shadow-xl sm:p-6"}>
-      <div className="rounded-2xl bg-mist p-5">
-        <p className="text-sm font-bold text-deep">Patient tools</p>
-        <h2 className="mt-2 text-2xl font-extrabold">Plan your next visit</h2>
-        <p className="mt-2 max-w-[42ch] text-muted">Browse doctors by specialty. Sign in to review open times and request an appointment.</p>
-        <Button className="mt-4" href="/doctors">Browse doctors <Icon name="arrow" size={17} /></Button>
-=======
     <div className={`${styles.preview} relative mx-auto w-full max-w-[620px]`}>
       <div aria-hidden="true" className="absolute -inset-12 rounded-full bg-mist/80 blur-3xl" />
       <div className="relative overflow-hidden rounded-[26px] border border-[#badce7] bg-white shadow-[0_28px_80px_rgba(20,35,59,.14)]">
@@ -141,7 +133,6 @@ function DashboardPreview() {
             </div>
           ))}
         </div>
->>>>>>> a6547dc100bf7b800a1a4175ca80c8df4bcd10ad
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
         {[
