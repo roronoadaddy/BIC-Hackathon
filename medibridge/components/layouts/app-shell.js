@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon, { BrandMark } from "../ui/icon";
 import { Avatar, Brand, Button, card, link } from "../ui/primitives";
@@ -30,6 +30,7 @@ function WorkspaceState({ message, onRetry }) {
 
 export default function AppShell({ section, children }) {
   const pathname = usePathname();
+  const router = useRouter();
   const {
     status,
     loadError,
@@ -44,8 +45,11 @@ export default function AppShell({ section, children }) {
     goOfflineToggle,
     notice,
     dayLabel,
+    signOut,
   } = usePortal();
   const [notifications, setNotifications] = useState(false);
+  const [accountMenu, setAccountMenu] = useState(false);
+  const [customizeOpen, setCustomizeOpen] = useState(false);
   const [unread, setUnread] = useState(true);
   const main = useRef(null);
   const firstRender = useRef(true);
@@ -53,6 +57,8 @@ export default function AppShell({ section, children }) {
   const current = findNavItem(section, pathname);
   const title = current ? current.label : section.portal;
   const accountName = me?.full_name || "Your account";
+  const helpHref =
+    section.preferences.find((item) => item.icon === "help")?.href ?? "/patient/help";
   const pendingRequests = appointments.filter((item) => item.status === "Pending").length;
   const next = appointments.filter((item) => item.status === "Confirmed")[0];
   const ready = status === "ready" && me;
@@ -63,6 +69,8 @@ export default function AppShell({ section, children }) {
       return;
     }
     setNotifications(false);
+    setAccountMenu(false);
+    setCustomizeOpen(false);
     setError("");
     window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
@@ -125,11 +133,16 @@ export default function AppShell({ section, children }) {
             </div>
           )}
         </div>
-        <div className="border-t border-line px-4 py-4">
-          <Link
+        <div className="relative border-t border-line px-4 py-4">
+          <button
             aria-label={`${section.role} account settings`}
+            aria-expanded={accountMenu}
             className="flex min-h-12 w-full items-center gap-2.5 rounded-xl px-1 text-left hover:bg-paper"
-            href={section.account.href}
+            onClick={() => {
+              setNotifications(false);
+              setAccountMenu((open) => !open);
+            }}
+            type="button"
           >
             <Avatar initials={initialsOf(accountName)} />
             <span className="min-w-0 flex-1 whitespace-normal">
@@ -137,7 +150,51 @@ export default function AppShell({ section, children }) {
               <span className="block text-muted">{section.role} account</span>
             </span>
             <Icon name="down" size={16} />
-          </Link>
+          </button>
+          {accountMenu && (
+            <section
+              aria-label="Account menu"
+              className={`${card} absolute bottom-[68px] left-4 z-30 w-[216px] p-2 shadow-lg`}
+            >
+              <div className="mb-1 border-b border-line px-2 py-2">
+                <p className="truncate font-extrabold">{accountName}</p>
+                <p className="text-sm text-muted">{section.role} account</p>
+              </div>
+              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={section.account.href}>
+                <Icon name="user" size={18} /> Profile
+              </Link>
+              <button
+                aria-expanded={customizeOpen}
+                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-paper"
+                onClick={() => setCustomizeOpen((open) => !open)}
+                type="button"
+              >
+                <Icon name="settings" size={18} /> Customization
+              </button>
+              {customizeOpen && (
+                <Link className="ml-7 flex min-h-9 items-center rounded-lg px-2 text-sm font-bold text-muted hover:bg-paper hover:text-ink" href={section.account.href}>
+                  Personalize profile
+                </Link>
+              )}
+              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={section.account.href}>
+                <Icon name="spark" size={18} /> Personalization
+              </Link>
+              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={helpHref}>
+                <Icon name="help" size={18} /> Help & support
+              </Link>
+              <button
+                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-[#ffe2ec]"
+                onClick={() => {
+                  setAccountMenu(false);
+                  signOut();
+                  router.push("/");
+                }}
+                type="button"
+              >
+                <Icon name="logout" size={18} /> Log out
+              </button>
+            </section>
+          )}
         </div>
       </aside>
 
@@ -171,13 +228,18 @@ export default function AppShell({ section, children }) {
                 <span className="absolute top-2 right-2 size-2 rounded-full bg-[#167d9c] ring-2 ring-white" />
               )}
             </button>
-            <Link
+            <button
               aria-label={`${section.role} account settings`}
+              aria-expanded={accountMenu}
               className="grid size-11 place-items-center rounded-full md:hidden"
-              href={section.account.href}
+              onClick={() => {
+                setNotifications(false);
+                setAccountMenu((open) => !open);
+              }}
+              type="button"
             >
               <Avatar initials={initialsOf(accountName)} />
-            </Link>
+            </button>
           </div>
           {notifications && (
             <section
@@ -198,6 +260,40 @@ export default function AppShell({ section, children }) {
               >
                 Open appointments <Icon name="arrow" size={16} />
               </Link>
+            </section>
+          )}
+          {accountMenu && (
+            <section
+              aria-label="Account menu"
+              className={`${card} absolute top-[66px] right-4 z-30 w-[min(280px,calc(100%-2rem))] p-2 shadow-lg md:hidden`}
+            >
+              <div className="mb-1 border-b border-line px-2 py-2">
+                <p className="truncate font-extrabold">{accountName}</p>
+                <p className="text-sm text-muted">{section.role} account</p>
+              </div>
+              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={section.account.href}>
+                <Icon name="user" size={18} /> Profile
+              </Link>
+              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={section.account.href}>
+                <Icon name="settings" size={18} /> Customization
+              </Link>
+              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={section.account.href}>
+                <Icon name="spark" size={18} /> Personalization
+              </Link>
+              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={helpHref}>
+                <Icon name="help" size={18} /> Help & support
+              </Link>
+              <button
+                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-[#ffe2ec]"
+                onClick={() => {
+                  setAccountMenu(false);
+                  signOut();
+                  router.push("/");
+                }}
+                type="button"
+              >
+                <Icon name="logout" size={18} /> Log out
+              </button>
             </section>
           )}
         </header>

@@ -1,14 +1,16 @@
+"use client";
+
+import { useCallback, useState } from "react";
 import Icon from "../../../components/ui/icon";
 import Mascot from "../../../components/ui/mascot";
 import DemoShell from "../../../components/demo/demo-shell";
 import { Avatar, Badge, Button, Tile, card, link } from "../../../components/ui/primitives";
 
-export const metadata = {
-  title: "Patient demo",
-  description: "A static fictional patient account for the MediBridge demo.",
-};
-
 export default function PatientDemoPage() {
+  const [bubbleHeight, setBubbleHeight] = useState(44);
+  const handleBubbleHeight = useCallback((height) => {
+    setBubbleHeight((current) => (Math.abs(current - height) > 1 ? height : current));
+  }, []);
   const actions = [
     ["Explain a report", "Get a simpler, AI-assisted explanation of your medical report.", "spark", "bg-[#d6faf2]"],
     ["Find a doctor", "Discover specialists and book an appointment near you.", "doctors", "bg-mist"],
@@ -19,11 +21,11 @@ export default function PatientDemoPage() {
 
   return (
     <DemoShell accountName="Anisha Rai" section="patient">
-      <section className="relative isolate min-h-[360px] overflow-hidden rounded-2xl border border-[#b5e6f8] bg-mist">
-        <div className="absolute inset-y-0 right-[-40px] hidden w-[45%] items-center justify-end sm:flex lg:right-[120px]">
-          <Mascot controls={false} size={210} />
-        </div>
-        <div className="relative p-5 sm:max-w-[69%] sm:p-8 lg:py-8">
+      <section
+        className="relative isolate grid min-h-[360px] overflow-hidden rounded-2xl border border-[#b5e6f8] bg-mist transition-[min-height] duration-500 ease-in-out sm:grid-cols-[69%_31%]"
+        style={{ minHeight: `${360 + Math.max(0, bubbleHeight - 44)}px` }}
+      >
+        <div className="relative p-5 sm:p-8 lg:py-8">
           <p className="mb-3 inline-flex items-center gap-2 text-xs font-extrabold tracking-[.13em] text-[#20576c] uppercase">
             <span className="size-2 rounded-full bg-[#1784a5]" /> Your care dashboard
           </p>
@@ -39,6 +41,14 @@ export default function PatientDemoPage() {
               <Icon name="calendar" size={18} /> Book an appointment <Icon name="arrow" size={17} />
             </Button>
           </div>
+        </div>
+        <div className="hidden items-center justify-center px-2 py-5 sm:flex">
+          <Mascot
+            controls={false}
+            interactive
+            onBubbleHeightChange={handleBubbleHeight}
+            size={210}
+          />
         </div>
       </section>
 

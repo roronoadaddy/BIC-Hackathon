@@ -174,9 +174,10 @@ function Mouth({ mood, happy }) {
   return <path d="M137 188 Q150 200 163 188" fill="none" stroke={LINE} strokeWidth="3.500" strokeLinecap="round" />;
 }
 
-export default function Mascot({ size = 340, controls = true, interactive = true }) {
+export default function Mascot({ size = 340, controls = true, interactive = true, onBubbleHeightChange }) {
   const id = useId().replace(/:/g, "");
   const svgRef = useRef(null);
+  const bubbleRef = useRef(null);
   const headRef = useRef(null);
   const faceRef = useRef(null);
   const hatRef = useRef(null);
@@ -212,6 +213,20 @@ export default function Mascot({ size = 340, controls = true, interactive = true
       blinkRef.current.style.animationDuration = `${3.8 + Math.random() * 3}s`;
     }
   }, []);
+
+  useEffect(() => {
+    if (!bubbleRef.current || typeof onBubbleHeightChange !== "function") return;
+
+    const update = () => {
+      onBubbleHeightChange(bubbleRef.current?.getBoundingClientRect().height ?? 0);
+    };
+    update();
+
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(update);
+    observer.observe(bubbleRef.current);
+    return () => observer.disconnect();
+  }, [bubble, onBubbleHeightChange]);
 
   /* Eyes and head follow the pointer; no re-render per mouse move */
   useEffect(() => {
@@ -318,7 +333,7 @@ export default function Mascot({ size = 340, controls = true, interactive = true
     <div className="mb-root" style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 12, maxWidth: "100%" }}>
       <style>{CSS}</style>
 
-      <div key={bubble} className="mb-pop" role="status" style={{ background: "#fff", color: "#14213d", border: "2px solid #14213d", borderRadius: 18, padding: "10px 16px", fontSize: 14, fontWeight: 700, textAlign: "center", maxWidth: size }}>
+      <div ref={bubbleRef} key={bubble} className="mb-pop" role="status" style={{ background: "#fff", color: "#14213d", border: "2px solid #14213d", borderRadius: 18, padding: "10px 16px", fontSize: 14, fontWeight: 700, textAlign: "center", maxWidth: size, transition: "height 300ms ease, opacity 300ms ease" }}>
         {bubble}
       </div>
 
