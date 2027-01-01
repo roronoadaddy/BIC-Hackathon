@@ -1,10 +1,9 @@
-import PageOverview from "../../../components/shared/page-overview";
+import DoctorSearch from "../../../features/doctors/doctor-search";
+
+export const metadata = {
+  title: "Find a doctor",
+};
 
 export default function FindDoctorsPage() {
-  return (
-    <PageOverview
-      title="Find doctors"
-      description="Explore care providers and find the right next step for your care."
-    />
-  );
+  return <DoctorSearch />;
 }

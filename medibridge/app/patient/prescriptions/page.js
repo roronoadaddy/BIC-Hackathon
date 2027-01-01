@@ -1,10 +1,9 @@
-import PageOverview from "../../../components/shared/page-overview";
+import ExplainReport from "../../../features/reports/explain-report";
+
+export const metadata = {
+  title: "Explain a prescription",
+};
 
 export default function PatientPrescriptionsPage() {
-  return (
-    <PageOverview
-      title="Prescriptions"
-      description="Keep track of your current and past prescriptions."
-    />
-  );
+  return <ExplainReport kind="prescription" />;
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "../../lib/supabase/client";
+import { Button, field } from "../ui/primitives";
 
 export default function PasswordRecoveryForm() {
   const [feedback, setFeedback] = useState(null);
@@ -46,34 +47,45 @@ export default function PasswordRecoveryForm() {
 
   return (
     <>
-      <div className="auth-heading">
-        <p className="eyebrow">Account help</p>
-        <h1>Reset your password</h1>
-        <p>Enter the email address associated with your account.</p>
+      <div className="mb-5">
+        <h1 className="text-[30px] font-extrabold tracking-[-.045em]">
+          Reset your password
+        </h1>
+        <p className="mt-1 text-muted">
+          Enter the email address associated with your account.
+        </p>
       </div>
-      <form className="auth-form" onSubmit={handleSubmit}>
-        <label>
+      <form className="grid gap-4" onSubmit={handleSubmit}>
+        <label className="grid gap-2 font-bold">
           Email
-          <input autoComplete="email" name="email" required type="email" />
+          <input
+            autoComplete="email"
+            className={field}
+            name="email"
+            placeholder="name@example.com"
+            required
+            type="email"
+          />
         </label>
         {feedback && (
           <p
-            className={`auth-feedback auth-feedback-${feedback.type}`}
+            className={`rounded-xl border border-line p-3 text-sm ${
+              feedback.type === "error" ? "bg-[#ffe2ec]" : "bg-[#d6faf2]"
+            }`}
             role={feedback.type === "error" ? "alert" : "status"}
           >
             {feedback.message}
           </p>
         )}
-        <button
-          className="button button-primary auth-submit"
-          disabled={isSubmitting}
-          type="submit"
-        >
+        <Button className="w-full" disabled={isSubmitting} type="submit">
           {isSubmitting ? "Please wait..." : "Send reset link"}
-        </button>
+        </Button>
       </form>
-      <p className="auth-switch">
-        Remember your password? <Link href="/login">Log in</Link>
+      <p className="mt-5 font-bold">
+        Remember your password?{" "}
+        <Link className="text-deep hover:underline" href="/login">
+          Log in
+        </Link>
       </p>
     </>
   );

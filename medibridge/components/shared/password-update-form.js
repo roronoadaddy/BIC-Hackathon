@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "../../lib/supabase/client";
+import { Button, field } from "../ui/primitives";
 
 export default function PasswordUpdateForm({ initialError = "" }) {
   const [feedback, setFeedback] = useState(
@@ -49,43 +50,48 @@ export default function PasswordUpdateForm({ initialError = "" }) {
 
   if (isComplete) {
     return (
-      <div className="auth-heading">
-        <p className="eyebrow">Password updated</p>
-        <h1>You are all set.</h1>
-        <p className="auth-feedback auth-feedback-success" role="status">
+      <>
+        <h1 className="text-[30px] font-extrabold tracking-[-.045em]">You are all set.</h1>
+        <p
+          className="mt-3 rounded-xl border border-line bg-[#d6faf2] p-3 text-sm"
+          role="status"
+        >
           Your password has been changed successfully.
         </p>
-        <p>
-          <Link className="button button-primary" href="/patient/dashboard">
+        <div className="mt-5">
+          <Button href="/patient/dashboard">
             Continue to MediBridge
-          </Link>
-        </p>
-      </div>
+          </Button>
+        </div>
+      </>
     );
   }
 
   return (
     <>
-      <div className="auth-heading">
-        <p className="eyebrow">Secure your account</p>
-        <h1>Choose a new password</h1>
-        <p>Use at least 8 characters for your new password.</p>
+      <div className="mb-5">
+        <h1 className="text-[30px] font-extrabold tracking-[-.045em]">
+          Choose a new password
+        </h1>
+        <p className="mt-1 text-muted">Use at least 8 characters for your new password.</p>
       </div>
-      <form className="auth-form" onSubmit={handleSubmit}>
-        <label>
+      <form className="grid gap-4" onSubmit={handleSubmit}>
+        <label className="grid gap-2 font-bold">
           New password
           <input
             autoComplete="new-password"
+            className={field}
             minLength={8}
             name="password"
             required
             type="password"
           />
         </label>
-        <label>
+        <label className="grid gap-2 font-bold">
           Confirm new password
           <input
             autoComplete="new-password"
+            className={field}
             minLength={8}
             name="confirmPassword"
             required
@@ -94,22 +100,22 @@ export default function PasswordUpdateForm({ initialError = "" }) {
         </label>
         {feedback && (
           <p
-            className={`auth-feedback auth-feedback-${feedback.type}`}
+            className={`rounded-xl border border-line p-3 text-sm ${
+              feedback.type === "error" ? "bg-[#ffe2ec]" : "bg-[#d6faf2]"
+            }`}
             role={feedback.type === "error" ? "alert" : "status"}
           >
             {feedback.message}
           </p>
         )}
-        <button
-          className="button button-primary auth-submit"
-          disabled={isSubmitting}
-          type="submit"
-        >
+        <Button className="w-full" disabled={isSubmitting} type="submit">
           {isSubmitting ? "Please wait..." : "Update password"}
-        </button>
+        </Button>
       </form>
-      <p className="auth-switch">
-        <Link href="/forgot-password">Request another reset link</Link>
+      <p className="mt-5">
+        <Link className="font-bold text-deep hover:underline" href="/forgot-password">
+          Request another reset link
+        </Link>
       </p>
     </>
   );

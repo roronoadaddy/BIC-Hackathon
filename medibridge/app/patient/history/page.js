@@ -1,10 +1,9 @@
-import PageOverview from "../../../components/shared/page-overview";
+import CareTimeline from "../../../features/history/care-timeline";
+
+export const metadata = {
+  title: "Health history",
+};
 
 export default function PatientHistoryPage() {
-  return (
-    <PageOverview
-      title="Health history"
-      description="Access your care timeline and health history."
-    />
-  );
+  return <CareTimeline />;
 }

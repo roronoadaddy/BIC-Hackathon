@@ -25,7 +25,7 @@ The app runs at [http://localhost:3000](http://localhost:3000).
 ## Project structure
 
 - `app/` — public, authentication, and role-based routes; API route handlers
-- `components/` — shared page and role-layout components
+- `components/` — shared UI primitives, charts, providers, and the workspace shell
 - `features/` — feature-specific modules as they are implemented
 - `lib/` — Supabase, Gemini, and general helpers
 - `constants/`, `hooks/`, `types/` — shared application code
@@ -42,3 +42,7 @@ Email/password login, signup, and password recovery use Supabase Auth.
 Appointment storage and AI endpoints are not wired to live services yet; those
 API handlers return HTTP 501 until implemented. Do not use the emergency pages
 as a substitute for local emergency services.
+
+The patient and doctor workspaces run on fictional in-browser demo data
+(`constants/demo-data.js`): explanations, appointments, check-ins and the
+ambulance flow are simulated and reset when the tab is reloaded.

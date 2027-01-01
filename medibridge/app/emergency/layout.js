@@ -1,10 +1,6 @@
-import RoleLayout from "../../components/layouts/role-layout";
+import RoleShell from "../../components/layouts/role-shell";
 import { navigation } from "../../constants/navigation";
 
 export default function EmergencyLayout({ children }) {
-  return (
-    <RoleLayout role="Emergency services" navigation={navigation.emergency}>
-      {children}
-    </RoleLayout>
-  );
+  return <RoleShell section={navigation.emergency}>{children}</RoleShell>;
 }

@@ -1,10 +1,9 @@
-import PageOverview from "../../../components/shared/page-overview";
+import ProfileForm from "../../../features/profile/profile-form";
+
+export const metadata = {
+  title: "Settings",
+};
 
 export default function PatientProfilePage() {
-  return (
-    <PageOverview
-      title="Your profile"
-      description="Manage your personal details and care preferences."
-    />
-  );
+  return <ProfileForm viewer="patient" />;
 }

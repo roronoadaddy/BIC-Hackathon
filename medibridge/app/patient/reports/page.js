@@ -1,10 +1,9 @@
-import PageOverview from "../../../components/shared/page-overview";
+import ExplainReport from "../../../features/reports/explain-report";
+
+export const metadata = {
+  title: "Explain a report",
+};
 
 export default function PatientReportsPage() {
-  return (
-    <PageOverview
-      title="Reports"
-      description="Review and organize your health reports in one place."
-    />
-  );
+  return <ExplainReport kind="report" />;
 }

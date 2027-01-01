@@ -1,10 +1,6 @@
-import RoleLayout from "../../components/layouts/role-layout";
+import RoleShell from "../../components/layouts/role-shell";
 import { navigation } from "../../constants/navigation";
 
 export default function AdminLayout({ children }) {
-  return (
-    <RoleLayout role="Admin" navigation={navigation.admin}>
-      {children}
-    </RoleLayout>
-  );
+  return <RoleShell section={navigation.admin}>{children}</RoleShell>;
 }

@@ -1,10 +1,9 @@
-import PageOverview from "../../../components/shared/page-overview";
+import FollowUpsView from "../../../features/patients/follow-ups-view";
+
+export const metadata = {
+  title: "Follow-ups",
+};
 
 export default function DoctorFollowUpsPage() {
-  return (
-    <PageOverview
-      title="Follow-ups"
-      description="Keep track of patient follow-ups and next steps."
-    />
-  );
+  return <FollowUpsView />;
 }

@@ -2,10 +2,11 @@ import "./globals.css";
 
 export const metadata = {
   title: {
-    default: "MediBridge",
+    default: "MediBridge — One Platform. Every Step of Healthcare.",
     template: "%s | MediBridge",
   },
-  description: "A connected workspace for patients, doctors, and care teams.",
+  description:
+    "MediBridge helps people in Nepal understand reports, find the right doctor, book care and follow up after a visit.",
 };
 
 export default function RootLayout({ children }) {

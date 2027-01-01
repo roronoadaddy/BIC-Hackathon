@@ -1,10 +1,6 @@
-import RoleLayout from "../../components/layouts/role-layout";
+import RoleShell from "../../components/layouts/role-shell";
 import { navigation } from "../../constants/navigation";
 
 export default function DoctorLayout({ children }) {
-  return (
-    <RoleLayout role="Doctor" navigation={navigation.doctor}>
-      {children}
-    </RoleLayout>
-  );
+  return <RoleShell section={navigation.doctor}>{children}</RoleShell>;
 }

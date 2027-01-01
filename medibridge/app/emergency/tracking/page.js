@@ -1,10 +1,17 @@
-import PageOverview from "../../../components/shared/page-overview";
+import EmergencyDemo from "../../../features/emergency/emergency-demo";
+
+export const metadata = {
+  title: "Tracking",
+};
 
 export default function EmergencyTrackingPage() {
   return (
-    <PageOverview
+    <EmergencyDemo
+      description="See what a finished sample request looks like. No vehicle is tracked."
+      note="Demo only. Live tracking is not connected. In a real emergency call 102."
+      showForm={false}
+      startStage={3}
       title="Tracking"
-      description="Emergency tracking is not connected. Contact local emergency services if immediate assistance is needed."
     />
   );
 }

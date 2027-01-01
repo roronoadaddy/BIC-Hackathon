@@ -1,15 +1,17 @@
-import Link from "next/link";
-import Image from "next/image";
 import AuthForm from "../../../components/shared/auth-form";
+import { Brand } from "../../../components/ui/primitives";
+
+export const metadata = {
+  title: "Create an account",
+};
 
 export default function RegisterPage() {
   return (
-    <section className="auth-card">
-      <Link className="brand" href="/">
-        <Image src="/logo.svg" alt="" width={34} height={34} />
-        MediBridge
-      </Link>
+    <>
+      <div className="mb-6">
+        <Brand />
+      </div>
       <AuthForm mode="signup" />
-    </section>
+    </>
   );
 }

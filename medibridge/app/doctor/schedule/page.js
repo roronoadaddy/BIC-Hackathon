@@ -1,10 +1,9 @@
-import PageOverview from "../../../components/shared/page-overview";
+import AvailabilityView from "../../../features/doctor/availability-view";
+
+export const metadata = {
+  title: "Schedule",
+};
 
 export default function DoctorSchedulePage() {
-  return (
-    <PageOverview
-      title="Schedule"
-      description="Set your availability and review your upcoming schedule."
-    />
-  );
+  return <AvailabilityView />;
 }

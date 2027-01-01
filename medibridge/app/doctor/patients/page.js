@@ -1,10 +1,9 @@
-import PageOverview from "../../../components/shared/page-overview";
+import PatientList from "../../../features/patients/patient-list";
+
+export const metadata = {
+  title: "Patients",
+};
 
 export default function DoctorPatientsPage() {
-  return (
-    <PageOverview
-      title="Patients"
-      description="View your patient list and access individual care records."
-    />
-  );
+  return <PatientList />;
 }

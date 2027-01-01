@@ -1,10 +1,9 @@
-import PageOverview from "../../../components/shared/page-overview";
+import AppointmentsView from "../../../features/appointments/appointments-view";
+
+export const metadata = {
+  title: "Appointments",
+};
 
 export default function PatientAppointmentsPage() {
-  return (
-    <PageOverview
-      title="Appointments"
-      description="View and manage your upcoming and previous appointments."
-    />
-  );
+  return <AppointmentsView viewer="patient" />;
 }

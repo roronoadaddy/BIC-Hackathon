@@ -1,31 +1,89 @@
 export const navigation = {
-  patient: [
-    { label: "Dashboard", href: "/patient/dashboard" },
-    { label: "Reports", href: "/patient/reports" },
-    { label: "Prescriptions", href: "/patient/prescriptions" },
-    { label: "Find doctors", href: "/patient/find-doctors" },
-    { label: "Appointments", href: "/patient/appointments" },
-    { label: "Recovery", href: "/patient/recovery" },
-    { label: "Emergency", href: "/patient/emergency" },
-    { label: "History", href: "/patient/history" },
-    { label: "Profile", href: "/patient/profile" },
-  ],
-  doctor: [
-    { label: "Dashboard", href: "/doctor/dashboard" },
-    { label: "Appointments", href: "/doctor/appointments" },
-    { label: "Schedule", href: "/doctor/schedule" },
-    { label: "Patients", href: "/doctor/patients" },
-    { label: "Follow-ups", href: "/doctor/follow-ups" },
-    { label: "Profile", href: "/doctor/profile" },
-  ],
-  emergency: [
-    { label: "Dashboard", href: "/emergency/dashboard" },
-    { label: "Requests", href: "/emergency/requests" },
-    { label: "Tracking", href: "/emergency/tracking" },
-  ],
-  admin: [
-    { label: "Dashboard", href: "/admin/dashboard" },
-    { label: "Users", href: "/admin/users" },
-    { label: "Doctors", href: "/admin/doctors" },
-  ],
+  patient: {
+    portal: "Patient portal",
+    role: "Patient",
+    items: [
+      { label: "Home", href: "/patient/dashboard", icon: "home" },
+      { label: "Explain a report", href: "/patient/reports", icon: "spark" },
+      { label: "Prescriptions", href: "/patient/prescriptions", icon: "file" },
+      { label: "Doctors", href: "/patient/find-doctors", icon: "doctors" },
+      { label: "Appointments", href: "/patient/appointments", icon: "calendar" },
+      { label: "Recovery", href: "/patient/recovery", icon: "pulse" },
+      { label: "Emergency", href: "/patient/emergency", icon: "ambulance", urgent: true },
+      { label: "Health history", href: "/patient/history", icon: "clock" },
+    ],
+    preferences: [
+      { label: "Settings", href: "/patient/profile", icon: "settings" },
+      { label: "Help & support", href: "/patient/help", icon: "help" },
+    ],
+    mobile: [
+      { label: "Home", href: "/patient/dashboard", icon: "home" },
+      { label: "Explain", href: "/patient/reports", icon: "spark" },
+      { label: "Doctors", href: "/patient/find-doctors", icon: "doctors" },
+      { label: "Recovery", href: "/patient/recovery", icon: "pulse" },
+      { label: "Emergency", href: "/patient/emergency", icon: "ambulance", urgent: true },
+    ],
+    account: { href: "/patient/profile", fallbackName: "Anisha Rai" },
+  },
+  doctor: {
+    portal: "Doctor portal",
+    role: "Doctor",
+    items: [
+      { label: "Dashboard", href: "/doctor/dashboard", icon: "home" },
+      { label: "Appointments", href: "/doctor/appointments", icon: "calendar" },
+      { label: "Patients", href: "/doctor/patients", icon: "users" },
+      { label: "Follow-ups", href: "/doctor/follow-ups", icon: "pulse" },
+      { label: "Schedule", href: "/doctor/schedule", icon: "clock" },
+      { label: "Profile", href: "/doctor/profile", icon: "user" },
+    ],
+    preferences: [{ label: "Help & support", href: "/doctor/help", icon: "help" }],
+    mobile: [
+      { label: "Dashboard", href: "/doctor/dashboard", icon: "home" },
+      { label: "Appointments", href: "/doctor/appointments", icon: "calendar" },
+      { label: "Patients", href: "/doctor/patients", icon: "users" },
+      { label: "Profile", href: "/doctor/profile", icon: "user" },
+    ],
+    account: { href: "/doctor/profile", fallbackName: "Dr. Aditi Shrestha" },
+  },
+  emergency: {
+    portal: "Emergency workspace",
+    role: "Emergency services",
+    items: [
+      { label: "Dashboard", href: "/emergency/dashboard", icon: "ambulance", urgent: true },
+      { label: "Requests", href: "/emergency/requests", icon: "file" },
+      { label: "Tracking", href: "/emergency/tracking", icon: "pin" },
+    ],
+    preferences: [],
+    mobile: [
+      { label: "Dashboard", href: "/emergency/dashboard", icon: "ambulance", urgent: true },
+      { label: "Requests", href: "/emergency/requests", icon: "file" },
+      { label: "Tracking", href: "/emergency/tracking", icon: "pin" },
+    ],
+    account: { href: "/emergency/dashboard", fallbackName: "Dispatch desk" },
+  },
+  admin: {
+    portal: "Admin portal",
+    role: "Admin",
+    items: [
+      { label: "Dashboard", href: "/admin/dashboard", icon: "home" },
+      { label: "Users", href: "/admin/users", icon: "users" },
+      { label: "Doctors", href: "/admin/doctors", icon: "doctors" },
+    ],
+    preferences: [],
+    mobile: [
+      { label: "Dashboard", href: "/admin/dashboard", icon: "home" },
+      { label: "Users", href: "/admin/users", icon: "users" },
+      { label: "Doctors", href: "/admin/doctors", icon: "doctors" },
+    ],
+    account: { href: "/admin/dashboard", fallbackName: "Platform admin" },
+  },
 };
+
+export function findNavItem(section, pathname) {
+  const all = [...section.items, ...section.preferences];
+  return (
+    all.find((item) => pathname === item.href) ||
+    all.find((item) => pathname.startsWith(`${item.href}/`)) ||
+    null
+  );
+}
