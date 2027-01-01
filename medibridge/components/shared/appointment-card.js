@@ -1,7 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import DoctorBadge from "../ui/doctor-badge";
+import VisitDetails from "./visit-details";
+import { urgencyLabels } from "../../lib/visit";
 import Icon from "../ui/icon";
 import { Avatar, Badge, Button, card } from "../ui/primitives";
 import { usePortal } from "../providers/portal-store";
@@ -12,8 +13,8 @@ export function statusTone(status) {
   return "neutral";
 }
 
-export function AppointmentCard({ appointment, viewer, compact = false, onReviewPatient }) {
-  const router = useRouter();
+export function AppointmentCard({ appointment, viewer, compact = false }) {
+  const intake = appointment.appointment_intakes;
   const { updateAppointment, dayLabel } = usePortal();
   const isDoctor = viewer === "doctor";
 
@@ -52,6 +53,15 @@ export function AppointmentCard({ appointment, viewer, compact = false, onReview
           {appointment.doctorPlace}
         </span>
       </div>
+      {isDoctor && !compact && (
+        <div className="mt-4 grid min-w-0 gap-2 border-t border-line pt-4">
+          <p className="font-bold">Urgency · {urgencyLabels[intake?.urgency] ?? "Not assessed"}</p>
+          <p className="whitespace-pre-wrap break-words"><strong>Main problem</strong> · {intake?.main_problem || "Not submitted"}</p>
+          {intake ? <VisitDetails appointmentId={appointment.id} /> : (
+            <p className="text-sm text-muted">No booking information was shared with this appointment.</p>
+          )}
+        </div>
+      )}
       {!compact && (
         <div className="mt-4 flex flex-wrap gap-2">
           {isDoctor && appointment.status === "Pending" && (
@@ -65,15 +75,8 @@ export function AppointmentCard({ appointment, viewer, compact = false, onReview
             </>
           )}
           {isDoctor && (
-            <Button
-              kind="outline"
-              onClick={() =>
-                onReviewPatient
-                  ? onReviewPatient(appointment.patient_id)
-                  : router.push(`/doctor/patients/${appointment.patient_id}`)
-              }
-            >
-              Patient details
+            <Button href={`/doctor/patients/${appointment.patient_id}`} kind="outline">
+              Patient record
             </Button>
           )}
           {!isDoctor && ["Confirmed", "Pending"].includes(appointment.status) && (

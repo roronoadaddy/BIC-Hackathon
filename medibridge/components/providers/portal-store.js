@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { createClient } from "../../lib/supabase/client";
+import { visitRequest } from "../../lib/visit";
 import {
   dayOffset,
   formatDay,
@@ -102,7 +103,7 @@ export default function PortalProvider({ today, children }) {
         .from("doctors")
         .select("id, specialty, place, years, keywords, accepting, approved, qualifications, bio, avatar_path"),
       supabase.from("doctor_availability").select("doctor_id, weekday"),
-      supabase.from("appointments").select("id, patient_id, doctor_id, starts_at, status"),
+      supabase.from("appointments").select("id, patient_id, doctor_id, starts_at, status, appointment_intakes(patient_name, urgency, main_problem)"),
       supabase.from("check_ins").select("id, patient_id, recorded_on, pain, temperature, notes")
         .order("created_at"),
       supabase
@@ -233,8 +234,8 @@ export default function PortalProvider({ today, children }) {
           doctorInitials: doctor?.initials ?? "",
           doctorAvatar: doctor?.avatarUrl ?? null,
           doctorTone: doctor?.tone ?? "bg-mist",
-          patientName: patient?.full_name ?? "Patient",
-          patientInitials: initialsOf(patient?.full_name),
+          patientName: row.appointment_intakes?.patient_name || patient?.full_name || "Patient",
+          patientInitials: initialsOf(row.appointment_intakes?.patient_name || patient?.full_name),
         };
       })
       .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
@@ -281,29 +282,14 @@ export default function PortalProvider({ today, children }) {
       }
     }
 
-    async function addAppointment({ doctorId, startsAt }) {
+    async function addAppointment(submission) {
       if (!requireOnline()) return null;
-      const supabase = createClient();
-      let created = null;
-
-      const ok = await attempt(async () => {
-        const result = await supabase
-          .from("appointments")
-          .insert({ patient_id: meId, doctor_id: doctorId, starts_at: startsAt })
-          .select("id")
-          .single();
-        created = result.data?.id ?? null;
-
-        return result;
-      });
-
-      if (!ok) return null;
-
+      const { id } = await visitRequest("", submission);
       setError("");
       setNotice("Booking request sent to the doctor.");
-      await load();
-
-      return created;
+      // The booking already succeeded even if the subsequent refresh fails.
+      await load().catch(() => setError("Booking saved. Reload to see your appointments."));
+      return id;
     }
 
     async function updateAppointment(id, nextStatus) {

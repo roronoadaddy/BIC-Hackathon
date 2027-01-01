@@ -5,6 +5,7 @@ import { Button, Heading, card, field } from "../../components/ui/primitives";
 import { usePortal } from "../../components/providers/portal-store";
 import { detectLanguage, minimumUrgency, higherUrgency } from "../../lib/ai/recovery-safety";
 import { localReview, messages } from "../../lib/ai/recovery-guidance";
+import { BookingPanel } from "../doctors/book-appointment";
 
 const painOptions = [[2, "Mild"], [5, "Moderate"], [7, "Severe but controllable"], [10, "Unbearable"]];
 const empty = {
@@ -223,13 +224,16 @@ function CheckInForm({ startNew }) {
           {saveWarning && <p role="alert" className="mt-2 text-sm">Your check-in was saved. We could not confirm that the review was saved.</p>}
         </div>
         {complete ? (
-          <Button kind="outline" onClick={() => { setNotice(""); startNew(); }}>New check-in</Button>
+            <Button kind="outline" onClick={() => { setNotice(""); startNew(); }}>New check-in</Button>
         ) : (
           <Button disabled={busy} type="submit">
             {busy ? t.waiting : followUp ? t.finish : emergency ? "Save check-in" : "Save and review"}
           </Button>
         )}
       </form>
+      {complete && !emergency && !saveWarning && savedId && result.routing?.label && (
+        <BookingPanel key={savedId} checkInId={savedId} />
+      )}
     </div>
   );
 }
