@@ -1,0 +1,111 @@
+@media (prefers-reduced-motion: no-preference) {
+  .motion [data-reveal="left"] { --slide: max(-5vw, -54px); }
+  .motion [data-reveal="right"] { --slide: min(5vw, 54px); }
+  .motion :is(article, li)[data-reveal] { --scale: .92; }
+
+  :global(:where(html:not([data-reduce-motion="true"]))) .outside:not(:focus-within) {
+    opacity: 0;
+    transform: translate(var(--slide, 0px), var(--lift)) scale(var(--scale, 1));
+  }
+
+  .enter {
+    transition: opacity .6s ease-out var(--reveal-delay), transform .8s cubic-bezier(.22, 1, .36, 1) var(--reveal-delay);
+  }
+
+  .enter .accent {
+    animation: pop .7s ease-out calc(var(--reveal-delay, 0ms) + .1s) backwards;
+  }
+
+  @supports (animation-timeline: view()) {
+    .hero {
+      animation: recede auto linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+
+    .motion [data-reveal] {
+      animation: travel auto linear both;
+      animation-timeline: view();
+      animation-range: cover var(--offset, 0%) cover 100%;
+    }
+
+    /* Stagger cards by scroll distance, even when the direction changes. */
+    @media (min-width: 640px) {
+      .motion article:nth-child(3n + 2) { --offset: 3%; }
+      .motion article:nth-child(3n) { --offset: 6%; }
+      .motion ol > li:nth-child(2) { --offset: 2%; }
+      .motion ol > li:nth-child(3) { --offset: 4%; }
+      .motion ol > li:nth-child(4) { --offset: 6%; }
+      .motion ol > li:nth-child(5) { --offset: 8%; }
+    }
+
+    .accent {
+      animation: pop auto ease-out both;
+      animation-timeline: view();
+      animation-range: cover var(--offset, 0%) cover 28%;
+    }
+
+    /* The last rows have less room to enter before scrolling stops. */
+    .motion > section:last-child [data-reveal],
+    footer.motion [data-reveal] {
+      animation-name: rise;
+      animation-timing-function: ease-out;
+      animation-range: cover 0px cover 180px;
+    }
+
+    footer.motion [data-reveal] {
+      animation-range-end: cover 72px;
+    }
+  }
+
+  :global(:where(html:not([data-reduce-motion="true"]))) .preview {
+    /* Match the parent float cycle, with a stronger blur during entry. */
+    animation: driftBlur 5.5s ease-in-out infinite, entryBlur .65s .15s ease-out backwards;
+  }
+}
+
+.motion {
+  overflow-x: clip;
+}
+
+:global(html[data-reduce-motion="true"]) .motion :is(.hero, [data-reveal], .accent),
+.motion [data-reveal]:focus-within,
+.hero:focus-within {
+  animation: none;
+}
+
+.paused,
+.paused .preview {
+  animation-play-state: paused;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(42px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes travel {
+  0% { opacity: 0; transform: translate(var(--slide, 0px), 48px) scale(var(--scale, 1)); animation-timing-function: ease-out; }
+  22%, 82% { opacity: 1; transform: none; animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translate(var(--slide, 0px), -38px) scale(var(--scale, 1)); }
+}
+
+@keyframes pop {
+  from { transform: scale(.5) rotate(-18deg); }
+  75% { transform: scale(1.08) rotate(3deg); }
+  to { transform: none; }
+}
+
+@keyframes recede {
+  to { opacity: .35; transform: translateY(-48px) scale(.96); }
+}
+
+@keyframes entryBlur {
+  from { filter: blur(4px); }
+  to { filter: none; }
+}
+
+@keyframes driftBlur {
+  0%, 12%, 38%, 62%, 88%, 100% { filter: none; }
+  25%, 75% { filter: blur(.55px); }
+}
