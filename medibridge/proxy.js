@@ -27,8 +27,9 @@ export async function proxy(request) {
   const pathname = request.nextUrl.pathname;
   const portal = PORTALS[Object.keys(PORTALS).find((path) => pathname.startsWith(path))];
   const isAuthPage = AUTH_PAGES.has(pathname);
+  const isPasswordSetup = pathname === "/set-password";
 
-  if (!portal && !isAuthPage) return response;
+  if (!portal && !isAuthPage && !isPasswordSetup) return response;
 
   try {
     const { url, key } = getSupabaseCredentials();
@@ -52,6 +53,8 @@ export async function proxy(request) {
     const {
       data: { user },
     } = await supabase.auth.getUser();
+
+    if (isPasswordSetup) return response;
 
     if (!user && portal) {
       return NextResponse.redirect(new URL("/login", request.url));
@@ -88,6 +91,7 @@ export const config = {
   matcher: [
     "/login",
     "/register",
+    "/set-password",
     "/patient/:path*",
     "/doctor/:path*",
     "/emergency/:path*",

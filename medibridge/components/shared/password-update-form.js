@@ -5,7 +5,11 @@ import Link from "next/link";
 import { createClient } from "../../lib/supabase/client";
 import { Button, field } from "../ui/primitives";
 
-export default function PasswordUpdateForm({ initialError = "", purpose = "reset" }) {
+export default function PasswordUpdateForm({
+  canSubmit = true,
+  initialError = "",
+  purpose = "reset",
+}) {
   const isInvitation = purpose === "invite";
   const [feedback, setFeedback] = useState(
     initialError ? { type: "error", message: initialError } : null,
@@ -15,11 +19,16 @@ export default function PasswordUpdateForm({ initialError = "", purpose = "reset
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (isSubmitting) return;
+    if (!canSubmit || isSubmitting) return;
 
     const formData = new FormData(event.currentTarget);
     const password = String(formData.get("password") || "");
     const confirmPassword = String(formData.get("confirmPassword") || "");
+
+    if (password.length < 8) {
+      setFeedback({ type: "error", message: "Use at least 8 characters for your password." });
+      return;
+    }
 
     if (password !== confirmPassword) {
       setFeedback({ type: "error", message: "Passwords do not match." });
@@ -92,6 +101,7 @@ export default function PasswordUpdateForm({ initialError = "", purpose = "reset
           <input
             autoComplete="new-password"
             className={field}
+            disabled={!canSubmit}
             minLength={8}
             name="password"
             required
@@ -103,6 +113,7 @@ export default function PasswordUpdateForm({ initialError = "", purpose = "reset
           <input
             autoComplete="new-password"
             className={field}
+            disabled={!canSubmit}
             minLength={8}
             name="confirmPassword"
             required
@@ -119,7 +130,7 @@ export default function PasswordUpdateForm({ initialError = "", purpose = "reset
             {feedback.message}
           </p>
         )}
-        <Button className="w-full" disabled={isSubmitting} type="submit">
+        <Button className="w-full" disabled={!canSubmit || isSubmitting} type="submit">
           {isSubmitting
             ? "Please wait..."
             : isInvitation

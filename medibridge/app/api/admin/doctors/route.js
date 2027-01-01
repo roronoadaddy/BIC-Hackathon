@@ -266,8 +266,7 @@ export async function POST(request) {
     }
     previousAvatarPath = existingDoctor?.avatar_path ?? null;
   } else {
-    const redirectTo = new URL("/auth/callback", request.url);
-    redirectTo.searchParams.set("next", "/set-password");
+    const redirectTo = new URL("/auth/confirm", request.url);
     let inviteResult;
     try {
       inviteResult = await admin.auth.admin.inviteUserByEmail(email, {

@@ -11,18 +11,39 @@
    `http://localhost:3000` and add these to Redirect URLs:
    `http://localhost:3000/auth/callback`,
    `http://localhost:3000/auth/callback?next=/reset-password`, and
-   `http://localhost:3000/auth/callback?next=/set-password`. Password recovery
-   returns to the reset-password screen; doctor invitations return to a separate
-   password-setup screen. Add equivalent URLs for each deployed origin.
+   `http://localhost:3000/auth/confirm`. Add equivalent URLs for each deployed
+   origin. Set Site URL to the production origin (HTTPS) when deploying.
 3. Keep email/password sign-in enabled under **Authentication → Providers**.
    With email confirmations enabled, users must follow the confirmation link
    before logging in. Password reset emails and doctor invitations use the same
    email provider. Configure SMTP for reliable delivery outside development.
-   Doctor creation calls Supabase's invite API, not its password-recovery API.
-   In **Authentication → Email Templates → Invite user**, use the invitation
-   template and its `{{ .ConfirmationURL }}` link; the app sends accepted
-   invites to `/set-password`. Keep password recovery on its separate template
-   and `/reset-password` route.
+   In **Authentication → Email Templates → Invite user**, set the subject to
+   **Your MediBridge doctor invitation** and use this HTML:
+
+   ```html
+   <h2>Join MediBridge</h2>
+   <p>You have been invited to join MediBridge as a doctor. Accept your
+      invitation to set a password and open your doctor workspace.</p>
+   <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=invite"
+         style="display:inline-block;padding:12px 18px;background:#07594f;color:#fff;border-radius:8px;text-decoration:none">
+      Accept invitation
+   </a></p>
+   ```
+
+   Use the Site URL without a trailing slash. The link opens that origin even
+   when the admin uses another development or preview URL. Leave the reset
+   password and signup templates as configured. For Gmail custom SMTP, use
+   `smtp.gmail.com`, port `587` (STARTTLS), the sending Gmail address as the
+   sender and username, **MediBridge** as the sender name, and a Google App
+   Password from an account with 2-Step Verification enabled. Save the
+   credentials only in the Supabase dashboard. Check Auth rate limits if email
+   delivery is still throttled after enabling custom SMTP.
+
+   After saving the template, invite a fresh test address through **Admin →
+   Doctors** and open the new email in a private browser window. The link should
+   finish on `/set-password` without an auth error. Enter and confirm a password
+   of at least eight characters, then open the doctor workspace. An already
+   onboarded doctor can use password recovery to regain access.
 4. Enable Google under **Authentication → Providers**. Keep the Google OAuth
    client ID and secret in Supabase; the app only needs its existing Supabase
    URL and publishable key. In Google Cloud, the authorized redirect URI must

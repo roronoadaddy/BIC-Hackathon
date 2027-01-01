@@ -6,6 +6,12 @@ const nextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  logging: {
+    incomingRequests: {
+      // Authentication links can carry one-time credentials in their query strings.
+      ignore: [/^\/auth\/(?:callback|confirm)(?:[/?]|$)/],
+    },
+  },
   turbopack: {
     rules: {
       "*.css": {
