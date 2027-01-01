@@ -1,6 +1,6 @@
 Specialist routing experiment | proxy labels, no clinical validation
 
-Python 3.14.7, sklearn 1.9.1, pandas 3.1.2, numpy 2.5.5, joblib 1.6.0
+Python 3.14.10, sklearn 1.9.1, pandas 3.1.2, numpy 2.6.0, joblib 1.6.0
 
 hf://datasets/gretelai/symptom_to_diagnosis/
 

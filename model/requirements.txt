@@ -1,0 +1,9 @@
+Flask
+flask-cors
+fsspec
+huggingface_hub
+joblib
+numpy
+pandas
+scikit-learn==1.9.1
+threadpoolctl
