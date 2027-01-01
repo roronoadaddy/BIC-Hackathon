@@ -7,9 +7,10 @@ export const metadata = {
 export default function EmergencyRequestsPage() {
   return (
     <EmergencyDemo
-      description="Walk through the sample request that a dispatch desk would receive."
-      note="Demo only. Anything you enter stays in this browser tab and is never sent."
+      description="Review requests received by the dispatch desk."
+      note="Demo only. Requests are saved for staff review, but no ambulance is dispatched."
       title="Requests"
+      view="requests"
     />
   );
 }

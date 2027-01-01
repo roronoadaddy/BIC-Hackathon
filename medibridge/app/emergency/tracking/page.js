@@ -7,11 +7,10 @@ export const metadata = {
 export default function EmergencyTrackingPage() {
   return (
     <EmergencyDemo
-      description="See what a finished sample request looks like. No vehicle is tracked."
+      description="Track the status of demo requests. No vehicle is tracked."
       note="Demo only. Live tracking is not connected. In a real emergency call 102."
-      showForm={false}
-      startStage={3}
       title="Tracking"
+      view="tracking"
     />
   );
 }

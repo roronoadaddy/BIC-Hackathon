@@ -70,6 +70,7 @@ export default function PortalProvider({ today, children }) {
     availability: [],
     appointments: [],
     checks: [],
+    emergencyRequests: [],
   });
   const [online, setOnline] = useState(true);
   const [simulateOffline, setSimulateOffline] = useState(false);
@@ -83,17 +84,35 @@ export default function PortalProvider({ today, children }) {
       return;
     }
 
-    const [profiles, doctors, availability, appointments, checks] = await Promise.all([
-      supabase.from("profiles").select("id, full_name, role, city"),
-      supabase.from("doctors").select("id, specialty, place, years, keywords, accepting"),
+    const [
+      profiles,
+      doctors,
+      availability,
+      appointments,
+      checks,
+      emergencyRequests,
+    ] = await Promise.all([
+      supabase.from("profiles").select("id, full_name, role, city, created_at"),
+      supabase
+        .from("doctors")
+        .select("id, specialty, place, years, keywords, accepting, approved"),
       supabase.from("doctor_availability").select("doctor_id, weekday"),
       supabase.from("appointments").select("id, patient_id, doctor_id, starts_at, status"),
       supabase.from("check_ins").select("id, patient_id, recorded_on, pain, temperature, notes"),
+      supabase
+        .from("emergency_requests")
+        .select("id, location, stage, created_at, updated_at")
+        .order("created_at", { ascending: false }),
     ]);
 
-    const failure = [profiles, doctors, availability, appointments, checks].find(
-      (result) => result.error,
-    );
+    const failure = [
+      profiles,
+      doctors,
+      availability,
+      appointments,
+      checks,
+      emergencyRequests,
+    ].find((result) => result.error);
 
     if (failure) {
       setLoadError(messageFor(failure.error));
@@ -108,6 +127,7 @@ export default function PortalProvider({ today, children }) {
       availability: availability.data ?? [],
       appointments: appointments.data ?? [],
       checks: checks.data ?? [],
+      emergencyRequests: emergencyRequests.data ?? [],
     });
     setLoadError("");
     setStatus("ready");
@@ -193,6 +213,10 @@ export default function PortalProvider({ today, children }) {
     const checks = rows.checks
       .map((row) => ({ ...row, day: dayOffset(today, row.recorded_on) }))
       .sort((a, b) => a.recorded_on.localeCompare(b.recorded_on));
+
+    const emergencyRequests = [...rows.emergencyRequests].sort((a, b) =>
+      b.created_at.localeCompare(a.created_at),
+    );
 
     const patients = rows.profiles.filter(
       (profile) => profile.id !== meId && profile.role === "patient",
@@ -306,6 +330,148 @@ export default function PortalProvider({ today, children }) {
       return true;
     }
 
+    async function deleteCheckIn(id) {
+      if (!requireOnline()) return false;
+      const supabase = createClient();
+      let deleted = 0;
+
+      const ok = await attempt(async () => {
+        const result = await supabase
+          .from("check_ins")
+          .delete()
+          .eq("id", id)
+          .select("id");
+        deleted = result.data?.length ?? 0;
+
+        return result;
+      });
+
+      if (!ok) return false;
+      if (!deleted) {
+        setError("That check-in is no longer available. Reload to see your current check-ins.");
+        return false;
+      }
+
+      setError("");
+      setNotice("Check-in deleted.");
+      await load();
+
+      return true;
+    }
+
+    async function createEmergencyRequest(location) {
+      if (me?.role !== "patient") {
+        setError("Only patients can create an emergency request.");
+        return false;
+      }
+      if (!requireOnline()) return false;
+
+      const cleanLocation = typeof location === "string" ? location.trim() : "";
+      if (!cleanLocation) {
+        setError("Enter a pickup location.");
+        return false;
+      }
+
+      const supabase = createClient();
+      let created = false;
+      const ok = await attempt(async () => {
+        const result = await supabase
+          .from("emergency_requests")
+          .insert({ patient_id: meId, location: cleanLocation })
+          .select("id")
+          .single();
+        created = Boolean(result.data?.id);
+
+        return result;
+      });
+
+      if (!ok) return false;
+      if (!created) {
+        setError("The emergency request was not saved. Please try again.");
+        return false;
+      }
+
+      setError("");
+      setNotice("Emergency request saved.");
+      await load();
+
+      return true;
+    }
+
+    async function advanceEmergencyRequest(id, currentStage) {
+      if (me?.role !== "emergency") {
+        setError("Only emergency staff can advance requests.");
+        return false;
+      }
+      if (!Number.isInteger(currentStage) || currentStage < 0 || currentStage >= 3) {
+        setError("This request cannot advance to another stage.");
+        return false;
+      }
+      if (!requireOnline()) return false;
+
+      const supabase = createClient();
+      let changed = 0;
+      const ok = await attempt(async () => {
+        const result = await supabase
+          .from("emergency_requests")
+          .update({ stage: currentStage + 1 })
+          .eq("id", id)
+          .eq("stage", currentStage)
+          .select("id");
+        changed = result.data?.length ?? 0;
+
+        return result;
+      });
+
+      if (!ok) return false;
+      if (!changed) {
+        setError("That request changed or is no longer available. Reload the queue and try again.");
+        return false;
+      }
+
+      setError("");
+      setNotice("Emergency request advanced.");
+      await load();
+
+      return true;
+    }
+
+    async function approveDoctor(id, approved) {
+      if (me?.role !== "admin") {
+        setError("Only admins can change doctor approval.");
+        return false;
+      }
+      if (typeof approved !== "boolean") {
+        setError("Choose a valid approval state.");
+        return false;
+      }
+      if (!requireOnline()) return false;
+
+      const supabase = createClient();
+      let changed = 0;
+      const ok = await attempt(async () => {
+        const result = await supabase.rpc("set_doctor_approval", {
+          doctor_id: id,
+          is_approved: approved,
+        });
+        changed = result.data === true ? 1 : 0;
+
+        return result;
+      });
+
+      if (!ok) return false;
+      if (!changed) {
+        setError("That doctor is no longer available. Reload the list and try again.");
+        return false;
+      }
+
+      setError("");
+      setNotice(approved ? "Doctor approved." : "Doctor approval removed.");
+      await load();
+
+      return true;
+    }
+
     async function saveProfile({ full_name, city }) {
       if (!requireOnline()) return false;
       const supabase = createClient();
@@ -381,8 +547,10 @@ export default function PortalProvider({ today, children }) {
       role: me?.role ?? "patient",
       isDoctor,
       me,
+      profiles: rows.profiles,
       myDoctor,
       doctors,
+      emergencyRequests,
       doctorById: (id) => doctorsById.get(id) ?? null,
       appointments,
       checks,
@@ -401,6 +569,10 @@ export default function PortalProvider({ today, children }) {
       addAppointment,
       updateAppointment,
       addCheckIn,
+      deleteCheckIn,
+      createEmergencyRequest,
+      advanceEmergencyRequest,
+      approveDoctor,
       saveProfile,
       setAccepting,
       toggleWeekday,
