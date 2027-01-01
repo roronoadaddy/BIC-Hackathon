@@ -1,9 +1,11 @@
 import { Suspense } from "react";
+import { io } from "next/cache";
 import PasswordUpdateForm from "../../../components/shared/password-update-form";
 import { Brand } from "../../../components/ui/primitives";
 import { createClient } from "../../../lib/supabase/server";
 
 async function SetPasswordContent() {
+  await io();
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
 
