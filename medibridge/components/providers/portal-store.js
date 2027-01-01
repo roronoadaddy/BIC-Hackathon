@@ -103,7 +103,8 @@ export default function PortalProvider({ today, children }) {
         .select("id, specialty, place, years, keywords, accepting, approved, qualifications, bio, avatar_path"),
       supabase.from("doctor_availability").select("doctor_id, weekday"),
       supabase.from("appointments").select("id, patient_id, doctor_id, starts_at, status"),
-      supabase.from("check_ins").select("id, patient_id, recorded_on, pain, temperature, notes"),
+      supabase.from("check_ins").select("id, patient_id, recorded_on, pain, temperature, notes")
+        .order("created_at"),
       supabase
         .from("emergency_requests")
         .select("id, location, stage, created_at, updated_at")
@@ -334,26 +335,30 @@ export default function PortalProvider({ today, children }) {
       return true;
     }
 
-    async function addCheckIn({ pain, temperature, notes }) {
-      if (!requireOnline()) return false;
+    async function addCheckIn({ pain, temperature, notes, language, details }) {
+      if (!requireOnline() || me?.role !== "patient") return null;
       const supabase = createClient();
-      const ok = await attempt(() =>
-        supabase.from("check_ins").insert({
+      let created;
+      const ok = await attempt(async () => {
+        const result = await supabase.from("check_ins").insert({
           patient_id: meId,
           recorded_on: isoDate(todayParts()),
           pain,
           temperature,
           notes,
-        }),
-      );
+          ai_review: { status: "pending", language, details },
+        }).select("id").single();
+        created = result.data?.id;
+        return result;
+      });
 
-      if (!ok) return false;
+      if (!ok || !created) return null;
 
       setError("");
       setNotice("Check-in saved.");
       await load();
 
-      return true;
+      return created;
     }
 
     async function deleteCheckIn(id) {

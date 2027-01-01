@@ -1,6 +1,34 @@
 // Shared upload rules. This module contains no provider credentials or SDK code.
 export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 export const DOCUMENT_ACCEPT = ".pdf,.jpg,.jpeg,.png";
+export const DOCUMENT_LANGUAGES = { en: "English", ne: "नेपाली", roman: "Romanized Nepali" };
+export const CONTEXT_FIELDS = {
+  age: "Age, including years or months",
+  sex: "Sex",
+  pregnancy: "Pregnancy status",
+  breastfeeding: "Breastfeeding status",
+  allergies: "Allergies",
+  conditions: "Known conditions",
+  currentMedicines: "Current medicines",
+};
+export const UNREADABLE = "Not clearly readable";
+export const DOCUMENT_DISCLAIMER = "This explanation helps you understand your document. It does not replace your doctor or pharmacist.";
+
+export function contextLimit(key) {
+  return ["allergies", "conditions", "currentMedicines"].includes(key) ? 600 : 60;
+}
+
+export function documentFilesError(files, kind) {
+  if (!files.length || files.length > (kind === "both" ? 2 : 1)) {
+    return kind === "both" ? "Choose one combined document or two files." : "Choose one document.";
+  }
+  for (const file of files) {
+    const error = documentFileError(file);
+    if (error) return error;
+  }
+  return files.reduce((total, file) => total + file.size, 0) > MAX_DOCUMENT_BYTES
+    ? "Choose files up to 10 MB in total." : "";
+}
 
 const MIME_FOR_EXTENSION = {
   pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png",

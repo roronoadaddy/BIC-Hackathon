@@ -21,7 +21,8 @@ export default function CareTimeline() {
       key: `check-${index}`,
       day: check.day,
       icon: "pulse",
-      title: `Recovery check-in · ${check.pain}/10 pain · ${check.temperature} °C`,
+      title: `Recovery check-in · ${check.pain}/10 pain` +
+        (check.temperature == null ? "" : ` · ${check.temperature} °C`),
       detail: check.notes || "No notes recorded.",
     })),
   ].sort((a, b) => b.day - a.day);

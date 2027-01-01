@@ -1,6 +1,9 @@
 import { createClient } from "../supabase/server";
 import { explainDocument, httpError } from "./explain";
-import { documentFileError, documentMimeType, matchesDocumentSignature, MAX_DOCUMENT_BYTES } from "./document-upload";
+import {
+  CONTEXT_FIELDS, DOCUMENT_LANGUAGES, contextLimit, documentFilesError,
+  documentMimeType, matchesDocumentSignature, MAX_DOCUMENT_BYTES,
+} from "./document-upload";
 
 const MAX_REQUEST_BYTES = MAX_DOCUMENT_BYTES + 64 * 1024;
 
@@ -61,17 +64,36 @@ export async function handleDocumentExplanation(request, kind) {
     if (form.get("consent") !== "true") {
       return json({ error: "Confirm that this fictional document may be sent to Google Gemini." }, 400);
     }
-    const files = form.getAll("file");
-    if (files.length !== 1) return json({ error: "Upload one document at a time." }, 400);
-    const file = files[0];
-    const fileError = documentFileError(file);
-    if (fileError) return json({ error: fileError }, file?.size > MAX_DOCUMENT_BYTES ? 413 : 400);
-    const mimeType = documentMimeType(file);
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    if (!matchesDocumentSignature(bytes, mimeType)) {
-      return json({ error: "The file contents do not match its type. Choose a valid PDF, JPG or PNG." }, 415);
+    const language = form.get("language") ?? "en";
+    if (typeof language !== "string" || !Object.hasOwn(DOCUMENT_LANGUAGES, language)) {
+      return json({ error: "Choose a supported explanation language." }, 400);
     }
-    const explanation = await explainDocument({ kind, bytes, mimeType, signal: request.signal });
+    const context = {};
+    for (const key of Object.keys(CONTEXT_FIELDS)) {
+      const value = form.get(key) ?? "";
+      if (typeof value !== "string" || value.length > contextLimit(key)) {
+        return json({ error: "Check the optional patient details." }, 400);
+      }
+      if (value.trim()) context[key] = value.trim();
+    }
+    // A combined review may use one multi-page PDF or two independent files.
+    if (form.get("kind") === "both") kind = "both";
+    const files = form.getAll("file");
+    const fileError = documentFilesError(files, kind);
+    if (fileError) {
+      const tooLarge = files.reduce((size, file) => size + (file.size || 0), 0) > MAX_DOCUMENT_BYTES;
+      return json({ error: fileError }, tooLarge ? 413 : 400);
+    }
+    const documents = [];
+    for (const file of files) {
+      const mimeType = documentMimeType(file);
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (!matchesDocumentSignature(bytes, mimeType)) {
+        return json({ error: "The file contents do not match its type. Choose a valid PDF, JPG or PNG." }, 415);
+      }
+      documents.push({ mimeType, bytes });
+    }
+    const explanation = await explainDocument({ kind, documents, language, context, signal: request.signal });
     return json({ explanation, kind, source: "gemini" });
   } catch (error) {
     // Never return or log raw provider errors, document contents or credentials.

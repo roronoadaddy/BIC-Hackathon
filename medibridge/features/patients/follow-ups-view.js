@@ -5,13 +5,14 @@ import Icon from "../../components/ui/icon";
 import { Empty, Heading, card, link } from "../../components/ui/primitives";
 import FlaggedCheckIns from "./flagged-check-ins";
 import { usePortal } from "../../components/providers/portal-store";
+import { isFlagged } from "../../lib/ai/recovery-safety";
 
 export default function FollowUpsView() {
   const { appointments, checks, patients, dayLabel } = usePortal();
   const flagged = patients.filter((patient) =>
     checks.some(
       (check) =>
-        check.patient_id === patient.id && (check.pain >= 7 || check.temperature >= 38),
+        check.patient_id === patient.id && isFlagged(check),
     ),
   );
   const waiting = appointments.filter((item) =>

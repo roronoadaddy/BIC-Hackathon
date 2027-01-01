@@ -17,6 +17,40 @@ there is no `src/` directory.
 
 The app runs at [http://localhost:3000](http://localhost:3000).
 
+## Recovery check-in demo
+
+Use fictional data. The trained model suggests a type of professional and has
+no clinical validation. It does not diagnose conditions or determine urgency.
+
+1. Check that `supabase/ai_logs/recovery_review.sql` has been applied after
+   the workspace and privacy migrations. Set `GEMINI_API_KEY` in `.env.local`.
+2. From the sibling `model` folder, use Python 3.14 and the project's trusted
+   `model.joblib` and `threshold.txt`. Install dependencies once with
+   `python -m pip install -r requirements.txt`. Start Flask with `python api.py`.
+3. In a second terminal, run `npm run dev` from `medibridge`. Sign in as a
+   patient, open `/patient/recovery` and try “I have itchy red patches on my
+   arms for two days.” Answer any questions and check **Who to see**.
+   A successful model call appears as `POST /predict` with status 200 in Flask.
+
+Emergency rules run first. Gemini handles questions and prepares current
+symptoms in English for the eight-class classifier. Only the symptom text is
+sent to Flask. Python applies its trained cutoff. Gemini then explains the
+selected route using the check-in and up to five past entries. The server
+sets the displayed professional. Mental health concerns bypass the classifier.
+When Flask is offline or uncertain, the review indicates why it suggests a
+general physician. If initial Gemini intake fails, the app uses local guidance.
+
+For evidence, inspect `review.routing` in the recovery response or
+`check_ins.ai_review.routing` on the saved check-in. The `status` field
+distinguishes `model`, `uncertain`, `unavailable`, `unclear` and `mental_health`.
+`topModelScore` is the highest classifier score before fallback. It does
+not measure the likelihood of a disease or the accuracy of a fallback.
+
+Next.js calls `http://127.0.0.1:5000/predict` by default. For a separate
+deployment, set the full HTTPS endpoint in server-only `SPECIALIST_MODEL_URL`
+and the same secret `SPECIALIST_MODEL_KEY` in both server environments.
+Keep the local development server private. Do not expose its unkeyed endpoint.
+
 ## Scripts
 
 - `npm run dev` — start the development server
@@ -51,10 +85,9 @@ and account emails are protected. See `supabase/README.md` for migration order,
 test-account setup, patient-only fictional seed data (`seed.sql`) and security
 checks (`checks.sql`).
 
-The AI explanation endpoints are not wired to a live service yet, so
-`/patient/reports` and `/patient/prescriptions` still show sample text, and the
-AI API handlers return HTTP 501 until implemented. Do not use the emergency
-pages as a substitute for local emergency services.
+Recovery uses `/api/ai/recovery-summary` for both questions and the final
+review. It does not call the separate `/api/ai/recommend-doctor` placeholder.
+Do not use the emergency pages as a substitute for local emergency services.
 
 Every new signup is a patient. Bootstrap the first admin in SQL; admins can
 then invite or link doctors from the Doctors page and control public approval.

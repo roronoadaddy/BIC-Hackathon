@@ -101,7 +101,7 @@ function PatientHistory({ profile, appointments, checks }) {
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                   <strong>{dateLabel(check.recorded_on)}</strong>
                   <span>Pain: {check.pain}/10</span>
-                  <span>Temperature: {check.temperature} C</span>
+                  <span>Temperature: {check.temperature == null ? "Not recorded" : `${check.temperature} °C`}</span>
                 </div>
                 <p className="mt-1 break-words text-sm text-muted">
                   {check.notes || "No note recorded."}
