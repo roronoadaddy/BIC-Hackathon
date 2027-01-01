@@ -14,7 +14,7 @@ export default function HelpSupport({ dashboardHref, dashboardLabel = "Back to d
           your local health facility. In a real emergency call 102.
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button href="/">Explore demo roles</Button>
+          <Button href="/">Explore MediBridge</Button>
           <Button href={dashboardHref} kind="outline">
             {dashboardLabel}
           </Button>

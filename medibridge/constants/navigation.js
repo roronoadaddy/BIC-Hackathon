@@ -23,7 +23,7 @@ export const navigation = {
       { label: "Recovery", href: "/patient/recovery", icon: "pulse" },
       { label: "Emergency", href: "/patient/emergency", icon: "ambulance", urgent: true },
     ],
-    account: { href: "/patient/profile", fallbackName: "Anisha Rai" },
+    account: { href: "/patient/profile" },
   },
   doctor: {
     portal: "Doctor portal",
@@ -43,7 +43,7 @@ export const navigation = {
       { label: "Patients", href: "/doctor/patients", icon: "users" },
       { label: "Profile", href: "/doctor/profile", icon: "user" },
     ],
-    account: { href: "/doctor/profile", fallbackName: "Dr. Aditi Shrestha" },
+    account: { href: "/doctor/profile" },
   },
   emergency: {
     portal: "Emergency workspace",
@@ -59,7 +59,7 @@ export const navigation = {
       { label: "Requests", href: "/emergency/requests", icon: "file" },
       { label: "Tracking", href: "/emergency/tracking", icon: "pin" },
     ],
-    account: { href: "/emergency/dashboard", fallbackName: "Dispatch desk" },
+    account: { href: "/emergency/dashboard" },
   },
   admin: {
     portal: "Admin portal",
@@ -75,7 +75,7 @@ export const navigation = {
       { label: "Users", href: "/admin/users", icon: "users" },
       { label: "Doctors", href: "/admin/doctors", icon: "doctors" },
     ],
-    account: { href: "/admin/dashboard", fallbackName: "Platform admin" },
+    account: { href: "/admin/dashboard" },
   },
 };
 

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Icon from "../../components/ui/icon";
 import { Badge, Button, Heading, Tile, card, field } from "../../components/ui/primitives";
-import { useDemo } from "../../components/providers/demo-store";
+import { usePortal } from "../../components/providers/portal-store";
 import { fieldValue, formSubmit } from "../../lib/forms";
 
 const explanations = {
@@ -35,7 +35,7 @@ const cardIcons = {
 };
 
 export default function ExplainReport({ kind = "report" }) {
-  const { requireOnline, setError } = useDemo();
+  const { requireOnline, setError } = usePortal();
   const isReport = kind === "report";
   const [reportType, setReportType] = useState(isReport ? "Lab report" : "Prescription");
   const [report, setReport] = useState("");

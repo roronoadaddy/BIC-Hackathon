@@ -6,14 +6,12 @@ import { Badge, Button, Empty, Tile, card, link } from "../../components/ui/prim
 import HeroArt from "../../components/ui/hero-art";
 import Chart from "../../components/charts/pain-trend";
 import { AppointmentCard } from "../../components/shared/appointment-card";
-import { useDemo } from "../../components/providers/demo-store";
-import { DEMO_ACTIONS } from "../../constants/demo-data";
+import { usePortal } from "../../components/providers/portal-store";
+import { QUICK_ACTIONS } from "../../constants/workspace";
 
 export default function PatientHome() {
-  const { patient, appointments, checks } = useDemo();
-  const next = appointments
-    .filter((item) => item.patient === patient && item.status === "Confirmed")
-    .sort((a, b) => a.day - b.day)[0];
+  const { me, appointments, checks } = usePortal();
+  const next = appointments.find((item) => item.status === "Confirmed");
 
   return (
     <>
@@ -26,7 +24,7 @@ export default function PatientHome() {
             <span className="size-2 rounded-full bg-[#1784a5]" /> Your care dashboard
           </p>
           <h1 className="text-[32px] leading-[1.12] font-extrabold tracking-[-.055em] sm:text-[43px] lg:text-[48px]">
-            Namaste, {patient.split(" ")[0]}!
+            Namaste, {me.full_name.split(" ")[0]}!
           </h1>
           <p className="mt-3 max-w-[450px] text-sm leading-relaxed text-muted sm:text-[15px]">
             One platform. Every step of healthcare. Manage your care, understand your
@@ -47,7 +45,7 @@ export default function PatientHome() {
         </h2>
         <p className="mt-0.5 text-muted">The care you need, just a click away.</p>
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          {DEMO_ACTIONS.map((action) => (
+          {QUICK_ACTIONS.map((action) => (
             <Link
               className={`${card} group flex min-w-0 flex-col items-start p-3.5 text-left hover:border-[#5ba6bf] hover:bg-paper sm:p-4`}
               href={action.href}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "../../lib/supabase/client";
-import { Button, card, field } from "../ui/primitives";
+import { Button, field } from "../ui/primitives";
 
 function getAuthCallbackUrl(destination) {
   const callbackUrl = new URL("/auth/callback", window.location.origin);
@@ -15,7 +15,6 @@ function getAuthCallbackUrl(destination) {
 export default function AuthForm({ mode, initialError = "" }) {
   const router = useRouter();
   const isSignup = mode === "signup";
-  const [role, setRole] = useState("Patient");
   const [feedback, setFeedback] = useState(
     initialError ? { type: "error", message: initialError } : null,
   );
@@ -29,13 +28,9 @@ export default function AuthForm({ mode, initialError = "" }) {
 
     try {
       const supabase = createClient();
-      const destination =
-        isSignup && role === "Doctor"
-          ? "/doctor/dashboard"
-          : "/patient/dashboard";
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: getAuthCallbackUrl(destination) },
+        options: { redirectTo: getAuthCallbackUrl("/patient/dashboard") },
       });
 
       if (error) throw error;
@@ -71,22 +66,23 @@ export default function AuthForm({ mode, initialError = "" }) {
 
     try {
       const supabase = createClient();
-      const destination = role === "Doctor" ? "/doctor/dashboard" : "/patient/dashboard";
 
       if (isSignup) {
+        // Every account starts as a patient. The role is never taken from the
+        // form or from this metadata; a doctor is promoted in the database.
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            data: { full_name: fullName, role },
-            emailRedirectTo: getAuthCallbackUrl(destination),
+            data: { full_name: fullName },
+            emailRedirectTo: getAuthCallbackUrl("/patient/dashboard"),
           },
         });
 
         if (error) throw error;
 
         if (data.session) {
-          router.replace(destination);
+          router.replace("/patient/dashboard");
           router.refresh();
           return;
         }
@@ -134,28 +130,6 @@ export default function AuthForm({ mode, initialError = "" }) {
       </div>
 
       <form className="grid gap-4" onSubmit={handleSubmit}>
-        {isSignup && (
-          <fieldset>
-            <legend className="mb-2 font-bold">Choose your role</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {["Patient", "Doctor"].map((option) => (
-                <label
-                  className={`${card} flex min-h-12 cursor-pointer items-center gap-2 px-3 font-bold has-checked:bg-mist`}
-                  key={option}
-                >
-                  <input
-                    checked={role === option}
-                    name="role"
-                    onChange={() => setRole(option)}
-                    type="radio"
-                    value={option}
-                  />
-                  {option}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        )}
         <Button
           className="w-full"
           disabled={isSubmitting}

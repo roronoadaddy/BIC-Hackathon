@@ -2,27 +2,27 @@
 
 import Icon from "../../components/ui/icon";
 import { Button, Heading, Tile, card } from "../../components/ui/primitives";
-import { useDemo } from "../../components/providers/demo-store";
-import { DEMO_WEEKDAYS } from "../../constants/demo-data";
+import { usePortal } from "../../components/providers/portal-store";
+import { WEEKDAYS } from "../../constants/workspace";
 import { bookableDays } from "../../features/doctors/booking-days";
 
 export default function AvailabilityView() {
-  const { available, setAvailable, schedule, setSchedule, doctorName, setNotice, weekdayOf, dayLabel } =
-    useDemo();
-  const days = bookableDays(0, available, schedule, weekdayOf);
+  const { accepting, setAccepting, schedule, toggleWeekday, me, myDoctor, today, setNotice, dayLabel } =
+    usePortal();
+  const days = bookableDays(myDoctor, today);
 
   return (
     <>
       <Heading title="Schedule">
-        Set the days you accept appointments. Patients can book these demo slots.
+        Set the days you accept appointments. Patients can book these times.
       </Heading>
       <div className="grid gap-4 lg:grid-cols-2">
         <section className={`${card} grid content-start gap-4 p-5`}>
           <h2 className="text-lg font-extrabold">Working days</h2>
           <label className="flex min-h-12 items-center gap-3 font-bold">
             <input
-              checked={available}
-              onChange={(event) => setAvailable(event.target.checked)}
+              checked={accepting}
+              onChange={(event) => setAccepting(event.target.checked)}
               type="checkbox"
             />
             Accepting new appointments
@@ -30,17 +30,11 @@ export default function AvailabilityView() {
           <fieldset>
             <legend className="mb-1 font-bold">Typical availability</legend>
             <div className="flex flex-wrap gap-x-3">
-              {DEMO_WEEKDAYS.map((day) => (
+              {WEEKDAYS.map((day, weekday) => (
                 <label className="flex min-h-11 items-center gap-2" key={day}>
                   <input
-                    checked={schedule.includes(day)}
-                    onChange={(event) =>
-                      setSchedule((items) =>
-                        event.target.checked
-                          ? [...items, day]
-                          : items.filter((value) => value !== day),
-                      )
-                    }
+                    checked={schedule.includes(weekday)}
+                    onChange={(event) => toggleWeekday(weekday, event.target.checked)}
                     type="checkbox"
                   />
                   {day}
@@ -49,7 +43,13 @@ export default function AvailabilityView() {
             </div>
           </fieldset>
           <div>
-            <Button onClick={() => setNotice(`Schedule saved: ${schedule.join(", ") || "no days"}`)}>
+            <Button
+              onClick={() =>
+                setNotice(
+                  `Schedule saved: ${schedule.map((weekday) => WEEKDAYS[weekday]).join(", ") || "no days"}`,
+                )
+              }
+            >
               Save schedule
             </Button>
           </div>
@@ -59,7 +59,7 @@ export default function AvailabilityView() {
             <Tile icon="clock" /> Next 14 days
           </h2>
           <p className="mt-2 font-semibold text-muted">
-            {doctorName} · Nepal Time
+            {me.full_name} · Nepal Time
           </p>
           {days.length ? (
             <ul className="mt-3 grid gap-2">

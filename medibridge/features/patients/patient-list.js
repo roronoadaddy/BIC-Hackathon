@@ -2,39 +2,35 @@
 
 import Link from "next/link";
 import Icon from "../../components/ui/icon";
-import { Avatar, Heading, card } from "../../components/ui/primitives";
-import { useDemo } from "../../components/providers/demo-store";
-import { DEMO_OTHER_PATIENTS } from "../../constants/demo-data";
+import { Avatar, Empty, Heading, card } from "../../components/ui/primitives";
+import { usePortal } from "../../components/providers/portal-store";
 import { initialsOf } from "../../lib/utils";
 
 export default function PatientList() {
-  const { patient, appointments } = useDemo();
-  const names = [
-    ...new Set([
-      patient,
-      ...DEMO_OTHER_PATIENTS,
-      ...appointments.filter((item) => item.doctor === 0).map((item) => item.patient),
-    ]),
-  ];
+  const { patients } = usePortal();
 
   return (
     <>
       <Heading title="Patients">
-        Open a patient to review their demo reports and recovery trend.
+        Open a patient to review their reports and recovery trend.
       </Heading>
-      <div className="grid gap-3 lg:grid-cols-2">
-        {names.map((name) => (
-          <Link
-            className={`${card} flex min-h-16 items-center gap-3 p-4 text-left font-extrabold hover:bg-paper`}
-            href={`/doctor/patients/${encodeURIComponent(name)}`}
-            key={name}
-          >
-            <Avatar initials={initialsOf(name)} />
-            {name}
-            <Icon className="ml-auto" name="chevron" />
-          </Link>
-        ))}
-      </div>
+      {patients.length === 0 ? (
+        <Empty>No patients yet. Someone appears here once they book with you.</Empty>
+      ) : (
+        <div className="grid gap-3 lg:grid-cols-2">
+          {patients.map((patient) => (
+            <Link
+              className={`${card} flex min-h-16 items-center gap-3 p-4 text-left font-extrabold hover:bg-paper`}
+              href={`/doctor/patients/${patient.id}`}
+              key={patient.id}
+            >
+              <Avatar initials={initialsOf(patient.full_name)} />
+              {patient.full_name}
+              <Icon className="ml-auto" name="chevron" />
+            </Link>
+          ))}
+        </div>
+      )}
     </>
   );
 }

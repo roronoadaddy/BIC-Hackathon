@@ -3,18 +3,40 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import Icon from "../ui/icon";
-import { Avatar, Badge, Brand, Button, card, link } from "../ui/primitives";
-import { useDemo } from "../providers/demo-store";
+import Icon, { BrandMark } from "../ui/icon";
+import { Avatar, Brand, Button, card, link } from "../ui/primitives";
+import { usePortal } from "../providers/portal-store";
 import { initialsOf } from "../../lib/utils";
 import { findNavItem } from "../../constants/navigation";
+
+function WorkspaceState({ message, onRetry }) {
+  return (
+    <div className="rounded-2xl border border-line bg-white p-6 sm:p-8">
+      <div className="flex items-center gap-2.5 text-muted">
+        <BrandMark size={28} />
+        <span className="font-extrabold">MediBridge</span>
+      </div>
+      <p className="mt-4 font-bold">{message}</p>
+      {onRetry && (
+        <div className="mt-4">
+          <Button kind="outline" onClick={onRetry}>
+            Try again
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function AppShell({ section, children }) {
   const pathname = usePathname();
   const {
+    status,
+    loadError,
+    reload,
+    me,
+    isDoctor,
     appointments,
-    doctorName,
-    patient,
     error,
     setError,
     onlineNow,
@@ -22,7 +44,7 @@ export default function AppShell({ section, children }) {
     goOfflineToggle,
     notice,
     dayLabel,
-  } = useDemo();
+  } = usePortal();
   const [notifications, setNotifications] = useState(false);
   const [unread, setUnread] = useState(true);
   const main = useRef(null);
@@ -30,14 +52,10 @@ export default function AppShell({ section, children }) {
 
   const current = findNavItem(section, pathname);
   const title = current ? current.label : section.portal;
-  const isDoctor = section.role === "Doctor";
-  const accountName = isDoctor ? doctorName : patient;
-  const myAppointments = isDoctor
-    ? appointments.filter((item) => item.doctor === 0)
-    : appointments.filter((item) => item.patient === patient);
-  const next = appointments
-    .filter((item) => item.patient === patient && item.status === "Confirmed")
-    .sort((a, b) => a.day - b.day)[0];
+  const accountName = me?.full_name || "Your account";
+  const pendingRequests = appointments.filter((item) => item.status === "Pending").length;
+  const next = appointments.filter((item) => item.status === "Confirmed")[0];
+  const ready = status === "ready" && me;
 
   useEffect(() => {
     if (firstRender.current) {
@@ -149,7 +167,7 @@ export default function AppShell({ section, children }) {
               type="button"
             >
               <Icon name="bell" />
-              {unread && (
+              {unread && ready && (
                 <span className="absolute top-2 right-2 size-2 rounded-full bg-[#167d9c] ring-2 ring-white" />
               )}
             </button>
@@ -169,7 +187,7 @@ export default function AppShell({ section, children }) {
               <h2 className="font-extrabold">Notifications</h2>
               <p className="mt-2 text-muted">
                 {isDoctor
-                  ? `${myAppointments.filter((a) => a.status === "Pending").length} pending appointment requests.`
+                  ? `${pendingRequests} pending appointment ${pendingRequests === 1 ? "request" : "requests"}.`
                   : next
                     ? `Upcoming visit: ${dayLabel(next.day)} at ${next.time}.`
                     : "No upcoming visits."}
@@ -195,7 +213,7 @@ export default function AppShell({ section, children }) {
               role="status"
             >
               <span className="font-bold">
-                Offline · You can browse existing demo information.
+                Offline · You can browse what has already loaded.
               </span>
               {simulateOffline && (
                 <Button kind="outline" onClick={goOfflineToggle}>
@@ -213,13 +231,42 @@ export default function AppShell({ section, children }) {
               <span>{error}</span>
             </div>
           )}
-          {children}
+
+          {status === "loading" && (
+            <WorkspaceState message="Loading your workspace…" />
+          )}
+
+          {status === "signed-out" && (
+            <>
+              <WorkspaceState message="You are not logged in." />
+              <div className="mt-4">
+                <Button href="/login">Log in</Button>
+              </div>
+            </>
+          )}
+
+          {status === "error" && (
+            <WorkspaceState
+              message={loadError || "Your workspace could not be loaded."}
+              onRetry={reload}
+            />
+          )}
+
+          {status === "ready" && !me && (
+            <WorkspaceState
+              message="Your profile could not be loaded. Ask an administrator to check your account."
+              onRetry={reload}
+            />
+          )}
+
+          {ready && children}
+
           <footer className="mt-7 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-line pt-3 text-muted">
             <span className="inline-flex items-center gap-2">
               <Icon name="shield" size={17} /> Demo workspace · Fictional Nepali data
             </span>
             <Link className={link} href="/">
-              Explore demo roles <Icon name="arrow" size={15} />
+              Explore MediBridge <Icon name="arrow" size={15} />
             </Link>
           </footer>
         </main>

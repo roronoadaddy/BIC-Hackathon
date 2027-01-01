@@ -1,9 +1,9 @@
 "use client";
 
-import { useDemo } from "../providers/demo-store";
+import { usePortal } from "../providers/portal-store";
 
 export default function Chart({ checks }) {
-  const { dayLabel } = useDemo();
+  const { dayLabel } = usePortal();
   const values = checks.slice(-7);
   const step = 316 / Math.max(1, values.length - 1);
   const points = values.map((c, i) => `${12 + i * step},${100 - c.pain * 8}`).join(" ");

@@ -3,47 +3,37 @@
 import { useRouter } from "next/navigation";
 import Icon from "../../components/ui/icon";
 import { Button, Heading, Input, card } from "../../components/ui/primitives";
-import { useDemo } from "../../components/providers/demo-store";
-import { createClient } from "../../lib/supabase/client";
-import { DEMO_WEEKDAYS } from "../../constants/demo-data";
+import { usePortal } from "../../components/providers/portal-store";
+import { WEEKDAYS } from "../../constants/workspace";
 import { fieldValue, formSubmit } from "../../lib/forms";
 
 export default function ProfileForm({ viewer }) {
   const router = useRouter();
   const {
-    patient,
-    setPatient,
-    patientCity,
-    setPatientCity,
-    doctorName,
-    setDoctorName,
-    appointments,
-    setAppointments,
-    available,
-    setAvailable,
+    me,
     schedule,
-    setSchedule,
-    setNotice,
+    accepting,
+    saveProfile,
+    setAccepting,
+    toggleWeekday,
     setError,
     simulateOffline,
     goOfflineToggle,
-  } = useDemo();
+    signOut,
+  } = usePortal();
   const isDoctor = viewer === "doctor";
 
   async function logOut() {
-    // Demo auth is optional: without Supabase credentials this still returns to the landing page.
-    try {
-      await createClient().auth.signOut();
-    } catch {
-      // Supabase is not configured in this environment.
-    }
+    await signOut();
     router.push("/");
   }
 
   return (
     <>
       <Heading title={isDoctor ? "Profile" : "Settings"}>
-        Manage your demo profile and session.
+        {isDoctor
+          ? "Your name in the directory and the days you accept appointments."
+          : "Your name and city, as they appear across MediBridge."}
       </Heading>
       <div className="grid gap-4 lg:grid-cols-2">
         <form
@@ -54,34 +44,28 @@ export default function ProfileForm({ viewer }) {
               setError("Enter a name.");
               return;
             }
+
             if (isDoctor) {
-              setDoctorName(name);
-            } else {
-              setAppointments((items) =>
-                items.map((item) =>
-                  item.patient === patient ? { ...item, patient: name } : item,
-                ),
-              );
-              setPatient(name);
-              setPatientCity(fieldValue(data, "city") || "City not set");
+              saveProfile({ full_name: name });
+              return;
             }
-            setNotice("Profile saved for this session.");
+
+            saveProfile({
+              full_name: name,
+              city: fieldValue(data, "city") || "City not set",
+            });
           })}
         >
-          <Input
-            label="Display name"
-            name="name"
-            value={isDoctor ? doctorName : patient}
-          />
+          <Input label="Display name" name="name" value={me?.full_name ?? ""} />
           {!isDoctor && (
-            <Input label="City or municipality" name="city" value={patientCity} />
+            <Input label="City or municipality" name="city" value={me?.city ?? ""} />
           )}
           {isDoctor && (
             <>
               <label className="flex min-h-12 items-center gap-3 font-bold">
                 <input
-                  checked={available}
-                  onChange={(event) => setAvailable(event.target.checked)}
+                  checked={accepting}
+                  onChange={(event) => setAccepting(event.target.checked)}
                   type="checkbox"
                 />
                 Accepting new appointments
@@ -89,17 +73,11 @@ export default function ProfileForm({ viewer }) {
               <fieldset>
                 <legend className="mb-1 font-bold">Typical availability</legend>
                 <div className="flex flex-wrap gap-x-3">
-                  {DEMO_WEEKDAYS.map((day) => (
+                  {WEEKDAYS.map((day, weekday) => (
                     <label className="flex min-h-11 items-center gap-2" key={day}>
                       <input
-                        checked={schedule.includes(day)}
-                        onChange={(event) =>
-                          setSchedule((items) =>
-                            event.target.checked
-                              ? [...items, day]
-                              : items.filter((value) => value !== day),
-                          )
-                        }
+                        checked={schedule.includes(weekday)}
+                        onChange={(event) => toggleWeekday(weekday, event.target.checked)}
                         type="checkbox"
                       />
                       {day}
@@ -113,19 +91,8 @@ export default function ProfileForm({ viewer }) {
         </form>
 
         <section className={`${card} grid content-start justify-items-start gap-3 p-5`}>
-          <h2 className="text-lg font-extrabold">Demo session</h2>
-          <p className="text-muted">
-            Edits stay in this tab until you reload. No account or health information is
-            stored on a server.
-          </p>
-          <Button
-            kind="outline"
-            onClick={() =>
-              router.push(isDoctor ? "/patient/dashboard" : "/doctor/dashboard")
-            }
-          >
-            Switch to {isDoctor ? "patient" : "doctor"} demo
-          </Button>
+          <h2 className="text-lg font-extrabold">Session</h2>
+          <p className="text-muted">Your details are saved to your account.</p>
           <Button kind="outline" onClick={goOfflineToggle}>
             {simulateOffline ? "End offline simulation" : "Simulate offline"}
           </Button>

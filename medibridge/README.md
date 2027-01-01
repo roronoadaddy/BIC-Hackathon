@@ -39,10 +39,16 @@ JavaScript as well.
 ## Integration status
 
 Email/password and Google login/signup, plus password recovery, use Supabase
-Auth. Appointment storage and AI endpoints are not wired to live services yet;
-those API handlers return HTTP 501 until implemented. Do not use the emergency
-pages as a substitute for local emergency services.
+Auth. The patient and doctor workspaces read and write Supabase tables
+(`profiles`, `doctors`, `doctor_availability`, `appointments`, `check_ins`)
+under row-level security — see `supabase/README.md` for the migrations, the
+fictional seed data (`seed.sql`) and the security checks (`checks.sql`).
 
-The patient and doctor workspaces run on fictional in-browser demo data
-(`constants/demo-data.js`): explanations, appointments, check-ins and the
-ambulance flow are simulated and reset when the tab is reloaded.
+The AI explanation endpoints are not wired to a live service yet, so
+`/patient/reports` and `/patient/prescriptions` still show sample text, and the
+ambulance request is a walk-through that dispatches nothing. Those API handlers
+return HTTP 501 until implemented. Do not use the emergency pages as a
+substitute for local emergency services.
+
+Every new signup is a patient. A doctor account is created by promoting an
+account in SQL; see `seed.sql`.

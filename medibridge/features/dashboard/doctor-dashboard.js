@@ -5,23 +5,27 @@ import Icon from "../../components/ui/icon";
 import { Empty, Heading, Tile, card, link } from "../../components/ui/primitives";
 import { AppointmentCard } from "../../components/shared/appointment-card";
 import FlaggedCheckIns from "../../features/patients/flagged-check-ins";
-import { useDemo } from "../../components/providers/demo-store";
+import { usePortal } from "../../components/providers/portal-store";
 
 export default function DoctorDashboard() {
-  const { appointments, checks, doctorName, patient } = useDemo();
-  const mine = appointments.filter((item) => item.doctor === 0);
-  const active = mine.filter((item) => ["Pending", "Confirmed"].includes(item.status));
-  const flagged = checks.some((check) => check.pain >= 7 || check.temp >= 38);
+  const { appointments, checks, patients, me } = usePortal();
+  const active = appointments.filter((item) => ["Pending", "Confirmed"].includes(item.status));
+  const flagged = patients.filter((patient) =>
+    checks.some(
+      (check) =>
+        check.patient_id === patient.id && (check.pain >= 7 || check.temperature >= 38),
+    ),
+  );
 
   const stats = [
-    { label: "Confirmed visits", count: mine.filter((a) => a.status === "Confirmed").length, icon: "calendar" },
-    { label: "Pending requests", count: mine.filter((a) => a.status === "Pending").length, icon: "clock" },
-    { label: "Flagged patients", count: Number(flagged), icon: "pulse" },
+    { label: "Confirmed visits", count: appointments.filter((a) => a.status === "Confirmed").length, icon: "calendar" },
+    { label: "Pending requests", count: appointments.filter((a) => a.status === "Pending").length, icon: "clock" },
+    { label: "Flagged patients", count: flagged.length, icon: "pulse" },
   ];
 
   return (
     <>
-      <Heading title={`Namaste, ${doctorName}`}>
+      <Heading title={`Namaste, ${me.full_name}`}>
         Review appointment requests and see which fictional patients may need follow-up.
       </Heading>
       <div className="mb-5 grid gap-3 sm:grid-cols-3">
@@ -55,7 +59,7 @@ export default function DoctorDashboard() {
           <h2 className="flex min-h-11 items-center text-lg font-extrabold">
             Flagged check-ins
           </h2>
-          <FlaggedCheckIns patientName={flagged ? patient : ""} />
+          <FlaggedCheckIns patients={flagged} />
         </section>
       </div>
     </>

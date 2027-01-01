@@ -2,19 +2,18 @@
 
 import Icon from "../../components/ui/icon";
 import { Empty, Heading, Tile, card } from "../../components/ui/primitives";
-import { useDemo } from "../../components/providers/demo-store";
-import { DEMO_DOCTORS } from "../../constants/demo-data";
+import { usePortal } from "../../components/providers/portal-store";
 
 export default function CareTimeline() {
-  const { appointments, checks, patient, dayLabel } = useDemo();
+  const { appointments, checks, dayLabel } = usePortal();
   const visits = appointments
-    .filter((item) => item.patient === patient && item.status !== "Cancelled")
+    .filter((item) => item.status !== "Cancelled")
     .map((item) => ({
       key: `visit-${item.id}`,
       day: item.day,
       icon: "calendar",
-      title: `${DEMO_DOCTORS[item.doctor].name} · ${item.status.toLowerCase()}`,
-      detail: `${item.time} · ${DEMO_DOCTORS[item.doctor].place}`,
+      title: `${item.doctorName} · ${item.status.toLowerCase()}`,
+      detail: `${item.time} · ${item.doctorPlace}`,
     }));
   const entries = [
     ...visits,
@@ -22,7 +21,7 @@ export default function CareTimeline() {
       key: `check-${index}`,
       day: check.day,
       icon: "pulse",
-      title: `Recovery check-in · ${check.pain}/10 pain · ${check.temp} °C`,
+      title: `Recovery check-in · ${check.pain}/10 pain · ${check.temperature} °C`,
       detail: check.notes || "No notes recorded.",
     })),
   ].sort((a, b) => b.day - a.day);
@@ -30,7 +29,7 @@ export default function CareTimeline() {
   return (
     <>
       <Heading title="Health history">
-        A single timeline of your demo visits and check-ins. Nothing here is a real medical
+        A single timeline of your visits and check-ins. Nothing here is a real medical
         record.
       </Heading>
       {entries.length ? (

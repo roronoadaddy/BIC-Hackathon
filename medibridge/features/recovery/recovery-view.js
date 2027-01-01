@@ -4,13 +4,13 @@ import { useState } from "react";
 import Icon from "../../components/ui/icon";
 import { Button, Heading, card, field } from "../../components/ui/primitives";
 import Chart from "../../components/charts/pain-trend";
-import { useDemo } from "../../components/providers/demo-store";
+import { usePortal } from "../../components/providers/portal-store";
 import { fieldValue, formSubmit } from "../../lib/forms";
 
 export default function RecoveryView() {
-  const { checks, setChecks, setNotice, dayLabel } = useDemo();
+  const { checks, addCheckIn, dayLabel, setError } = usePortal();
   const [pain, setPain] = useState(3);
-  const flagged = checks.some((check) => check.pain >= 7 || check.temp >= 38);
+  const flagged = checks.some((check) => check.pain >= 7 || check.temperature >= 38);
 
   return (
     <>
@@ -21,12 +21,13 @@ export default function RecoveryView() {
       <div className="grid gap-4 lg:grid-cols-2">
         <form
           className={`${card} grid gap-4 p-5`}
-          onSubmit={formSubmit((data) => {
-            setChecks((items) => [
-              ...items,
-              { day: 0, pain, temp: Number(fieldValue(data, "temp")), notes: fieldValue(data, "notes") },
-            ]);
-            setNotice("Check-in saved in this session.");
+          onSubmit={formSubmit(async (data) => {
+            const temperature = Number(fieldValue(data, "temp"));
+            if (pain < 0 || pain > 10 || !(temperature >= 30 && temperature <= 45)) {
+              setError("Choose a pain level from 0 to 10 and a temperature from 30 to 45 °C.");
+              return;
+            }
+            await addCheckIn({ pain, temperature, notes: fieldValue(data, "notes") });
           })}
         >
           <h2 className="text-lg font-extrabold">Today’s check-in</h2>
@@ -77,7 +78,7 @@ export default function RecoveryView() {
             <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#ffe2ec] p-3 font-semibold">
               <Icon name="alert" />
               <span>
-                One or more demo check-ins reported pain of 7/10 or higher or a
+                One or more check-ins reported pain of 7/10 or higher or a
                 temperature of at least 38 °C. Contact your care team if you are worried.
               </span>
             </div>
@@ -89,7 +90,7 @@ export default function RecoveryView() {
               .map((check, index) => (
                 <li className="border-t border-line pt-3" key={index}>
                   <strong>
-                    {dayLabel(check.day)} · {check.pain}/10 pain · {check.temp} °C
+                    {dayLabel(check.day)} · {check.pain}/10 pain · {check.temperature} °C
                   </strong>
                   {check.notes && (
                     <p className="mt-1 break-words text-muted">{check.notes}</p>

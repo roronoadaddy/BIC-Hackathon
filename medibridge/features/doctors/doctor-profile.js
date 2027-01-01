@@ -3,20 +3,20 @@
 import Link from "next/link";
 import Icon from "../../components/ui/icon";
 import { Avatar, Button, Heading, card, link } from "../../components/ui/primitives";
-import { useDemo } from "../../components/providers/demo-store";
-import { DEMO_DOCTORS, DEMO_WEEKDAYS } from "../../constants/demo-data";
+import { usePortal } from "../../components/providers/portal-store";
+import { WEEKDAYS } from "../../constants/workspace";
 import { bookableDays } from "./booking-days";
 
 export default function DoctorProfile({ doctorId }) {
-  const { available, schedule, weekdayOf } = useDemo();
-  const doctor = DEMO_DOCTORS[doctorId];
-  const days = bookableDays(doctorId, available, schedule, weekdayOf);
+  const { doctorById, today } = usePortal();
+  const doctor = doctorById(doctorId);
+  const days = doctor ? bookableDays(doctor, today) : [];
 
   if (!doctor) {
     return (
       <>
         <Heading title="Doctor not found">
-          This provider is not part of the demo directory.
+          This provider is not in the directory.
         </Heading>
         <Button href="/patient/find-doctors" kind="outline">
           Back to doctors <Icon name="arrow" size={17} />
@@ -30,7 +30,7 @@ export default function DoctorProfile({ doctorId }) {
       <Link className={link} href="/patient/find-doctors">
         ← Back to doctors
       </Link>
-      <Heading title={doctor.name}>{doctor.spec}</Heading>
+      <Heading title={doctor.name}>{doctor.specialty}</Heading>
       <div className={`${card} grid max-w-2xl gap-4 p-6`}>
         <Avatar initials={doctor.initials} tone={doctor.tone} />
         <p>
@@ -40,13 +40,10 @@ export default function DoctorProfile({ doctorId }) {
           Consultations are available in Nepali and English. This fictional profile is for
           prototype use.
         </p>
-        {doctorId === 0 && (
-          <p className="text-muted">
-            Typical schedule:{" "}
-            {DEMO_WEEKDAYS.filter((day) => schedule.includes(day)).join(", ") ||
-              "No days listed"}
-          </p>
-        )}
+        <p className="text-muted">
+          Typical schedule:{" "}
+          {doctor.weekdays.map((day) => WEEKDAYS[day]).join(", ") || "No days listed"}
+        </p>
         {!days.length && <p className="font-bold">This doctor has no available booking days.</p>}
         <div>
           <Button

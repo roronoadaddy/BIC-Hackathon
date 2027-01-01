@@ -3,17 +3,15 @@
 import { useState } from "react";
 import { AppointmentCard } from "../../components/shared/appointment-card";
 import { Button, Empty, Heading, card } from "../../components/ui/primitives";
-import { useDemo } from "../../components/providers/demo-store";
+import { usePortal } from "../../components/providers/portal-store";
 
 const filters = ["All", "Pending", "Confirmed", "Declined", "Cancelled"];
 
 export default function AppointmentsView({ viewer }) {
-  const { appointments, patient } = useDemo();
+  const { appointments } = usePortal();
   const [filter, setFilter] = useState("All");
   const isDoctor = viewer === "doctor";
-  const mine = isDoctor
-    ? appointments.filter((item) => item.doctor === 0)
-    : appointments.filter((item) => item.patient === patient);
+  const mine = appointments;
   const shown = mine.filter((item) => filter === "All" || item.status === filter);
 
   return (

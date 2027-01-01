@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Icon from "../../components/ui/icon";
 import { Button, Heading, Input, Tile, card } from "../../components/ui/primitives";
-import { useDemo } from "../../components/providers/demo-store";
+import { usePortal } from "../../components/providers/portal-store";
 import { fieldValue, formSubmit } from "../../lib/forms";
 
 const steps = ["Request received", "Ambulance assigned", "Arrived at pickup"];
@@ -15,7 +15,7 @@ export default function EmergencyDemo({
   startStage = -1,
   showForm = true,
 }) {
-  const { requireOnline } = useDemo();
+  const { requireOnline } = usePortal();
   const [stage, setStage] = useState(startStage);
   const [location, setLocation] = useState(showForm ? "" : "Patan Dhoka, Lalitpur (sample)");
 

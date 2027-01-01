@@ -3,9 +3,7 @@
 import { useRouter } from "next/navigation";
 import Icon from "../ui/icon";
 import { Avatar, Badge, Button, card } from "../ui/primitives";
-import { useDemo } from "../providers/demo-store";
-import { DEMO_DOCTORS } from "../../constants/demo-data";
-import { initialsOf } from "../../lib/utils";
+import { usePortal } from "../providers/portal-store";
 
 export function statusTone(status) {
   if (status === "Confirmed") return "mint";
@@ -15,8 +13,7 @@ export function statusTone(status) {
 
 export function AppointmentCard({ appointment, viewer, compact = false, onReviewPatient }) {
   const router = useRouter();
-  const { updateAppointment, patient, dayLabel } = useDemo();
-  const doctor = DEMO_DOCTORS[appointment.doctor];
+  const { updateAppointment, dayLabel } = usePortal();
   const isDoctor = viewer === "doctor";
 
   return (
@@ -24,12 +21,14 @@ export function AppointmentCard({ appointment, viewer, compact = false, onReview
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <Avatar
-            initials={isDoctor ? initialsOf(appointment.patient) : doctor.initials}
-            tone={doctor.tone}
+            initials={isDoctor ? appointment.patientInitials : appointment.doctorInitials}
+            tone={isDoctor ? undefined : appointment.doctorTone}
           />
           <div>
-            <p className="font-extrabold">{isDoctor ? appointment.patient : doctor.name}</p>
-            <p className="mt-0.5 text-muted">{doctor.spec}</p>
+            <p className="font-extrabold">
+              {isDoctor ? appointment.patientName : appointment.doctorName}
+            </p>
+            <p className="mt-0.5 text-muted">{appointment.doctorSpecialty}</p>
           </div>
         </div>
         <Badge tone={statusTone(appointment.status)}>
@@ -48,7 +47,7 @@ export function AppointmentCard({ appointment, viewer, compact = false, onReview
         </span>
         <span className="flex items-center gap-2 text-muted">
           <Icon name="pin" size={16} />
-          {doctor.place}
+          {appointment.doctorPlace}
         </span>
       </div>
       {!compact && (
@@ -68,22 +67,18 @@ export function AppointmentCard({ appointment, viewer, compact = false, onReview
               kind="outline"
               onClick={() =>
                 onReviewPatient
-                  ? onReviewPatient(appointment.patient)
-                  : router.push(
-                      `/doctor/patients/${encodeURIComponent(appointment.patient)}`,
-                    )
+                  ? onReviewPatient(appointment.patient_id)
+                  : router.push(`/doctor/patients/${appointment.patient_id}`)
               }
             >
               Patient details
             </Button>
           )}
-          {!isDoctor &&
-            ["Confirmed", "Pending"].includes(appointment.status) &&
-            appointment.patient === patient && (
-              <Button kind="outline" onClick={() => updateAppointment(appointment.id, "Cancelled")}>
-                Cancel appointment
-              </Button>
-            )}
+          {!isDoctor && ["Confirmed", "Pending"].includes(appointment.status) && (
+            <Button kind="outline" onClick={() => updateAppointment(appointment.id, "Cancelled")}>
+              Cancel appointment
+            </Button>
+          )}
         </div>
       )}
     </article>

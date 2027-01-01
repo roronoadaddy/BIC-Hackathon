@@ -1,0 +1,423 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { createClient } from "../../lib/supabase/client";
+import {
+  dayOffset,
+  formatDay,
+  initialsOf,
+  nepalMinutes,
+  todayParts,
+} from "../../lib/utils";
+import { AVATAR_TONES, SLOTS } from "../../constants/workspace";
+
+const PortalContext = createContext(null);
+
+export function usePortal() {
+  const value = useContext(PortalContext);
+  if (!value) throw new Error("usePortal must be used inside PortalProvider");
+  return value;
+}
+
+// The database refuses things in words a patient can act on (see
+// public.validate_booking and the appointment policies); the rest is mapped here.
+function messageFor(error) {
+  if (!error) return "Something went wrong. Please try again.";
+  if (error.code === "23505") return "That time was just taken. Please pick another slot.";
+  if (error.code === "23514") return error.message;
+  if (error.code === "42501") return "That is not allowed on this appointment.";
+  if (error.code === "23503") return "That record no longer exists.";
+  if (error.code === "PGRST301" || /jwt/i.test(error.message ?? "")) {
+    return "Your session has expired. Please log in again.";
+  }
+
+  return error.message || "Something went wrong. Please try again.";
+}
+
+function timeLabel(minutes) {
+  const slot = SLOTS.find((item) => item.hours * 60 + item.minutes === minutes);
+  if (slot) return slot.label;
+
+  const hours = Math.floor(minutes / 60);
+  const rest = String(minutes % 60).padStart(2, "0");
+  const suffix = hours < 12 ? "AM" : "PM";
+
+  return `${hours % 12 || 12}:${rest} ${suffix}`;
+}
+
+function isoDate([year, month, day]) {
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+export default function PortalProvider({ today, children }) {
+  // loading -> ready | signed-out | error. Every screen renders inside this, so
+  // the three states are handled once, here.
+  const [status, setStatus] = useState("loading");
+  const [loadError, setLoadError] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [meId, setMeId] = useState(null);
+  const [rows, setRows] = useState({
+    profiles: [],
+    doctors: [],
+    availability: [],
+    appointments: [],
+    checks: [],
+  });
+  const [online, setOnline] = useState(true);
+  const [simulateOffline, setSimulateOffline] = useState(false);
+
+  const load = useCallback(async () => {
+    const supabase = createClient();
+    const { data: session } = await supabase.auth.getSession();
+
+    if (!session?.session) {
+      setStatus("signed-out");
+      return;
+    }
+
+    const [profiles, doctors, availability, appointments, checks] = await Promise.all([
+      supabase.from("profiles").select("id, full_name, role, city"),
+      supabase.from("doctors").select("id, specialty, place, years, keywords, accepting"),
+      supabase.from("doctor_availability").select("doctor_id, weekday"),
+      supabase.from("appointments").select("id, patient_id, doctor_id, starts_at, status"),
+      supabase.from("check_ins").select("id, patient_id, recorded_on, pain, temperature, notes"),
+    ]);
+
+    const failure = [profiles, doctors, availability, appointments, checks].find(
+      (result) => result.error,
+    );
+
+    if (failure) {
+      setLoadError(messageFor(failure.error));
+      setStatus("error");
+      return;
+    }
+
+    setMeId(session.session.user.id);
+    setRows({
+      profiles: profiles.data ?? [],
+      doctors: doctors.data ?? [],
+      availability: availability.data ?? [],
+      appointments: appointments.data ?? [],
+      checks: checks.data ?? [],
+    });
+    setLoadError("");
+    setStatus("ready");
+  }, []);
+
+  // The first read happens after paint, so the workspace always shows its
+  // loading state instead of HTML that differs between server and client.
+  useEffect(() => {
+    (async () => {
+      await load();
+    })();
+  }, [load]);
+
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!notice) return;
+    const id = window.setTimeout(() => setNotice(""), 3800);
+    return () => window.clearTimeout(id);
+  }, [notice]);
+
+  const value = useMemo(() => {
+    const profilesById = new Map(rows.profiles.map((profile) => [profile.id, profile]));
+    const me = meId ? (profilesById.get(meId) ?? null) : null;
+    const isDoctor = me?.role === "doctor";
+
+    const weekdaysByDoctor = new Map();
+    for (const row of rows.availability) {
+      const days = weekdaysByDoctor.get(row.doctor_id) ?? [];
+      weekdaysByDoctor.set(row.doctor_id, [...days, row.weekday].sort((a, b) => a - b));
+    }
+
+    const doctors = rows.doctors
+      .map((doctor, index) => {
+        const profile = profilesById.get(doctor.id);
+
+        return {
+          ...doctor,
+          name: profile?.full_name ?? "Doctor",
+          initials: initialsOf(profile?.full_name),
+          tone: AVATAR_TONES[index % AVATAR_TONES.length],
+          weekdays: weekdaysByDoctor.get(doctor.id) ?? [],
+        };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    const doctorsById = new Map(doctors.map((doctor) => [doctor.id, doctor]));
+
+    // RLS has already narrowed these to the rows this account may see, so no
+    // screen has to filter by patient or doctor itself.
+    const appointments = rows.appointments
+      .map((row) => {
+        const doctor = doctorsById.get(row.doctor_id);
+        const patient = profilesById.get(row.patient_id);
+
+        return {
+          ...row,
+          // PostgREST sends "...T03:15:00+00:00"; normalise so a slot can be
+          // compared with the exact string startsAt() produces.
+          starts_at: new Date(row.starts_at).toISOString(),
+          day: dayOffset(today, row.starts_at),
+          time: timeLabel(nepalMinutes(row.starts_at)),
+          doctorName: doctor?.name ?? "Doctor",
+          doctorSpecialty: doctor?.specialty ?? "",
+          doctorPlace: doctor?.place ?? "",
+          doctorInitials: doctor?.initials ?? "",
+          doctorTone: doctor?.tone ?? "bg-mist",
+          patientName: patient?.full_name ?? "Patient",
+          patientInitials: initialsOf(patient?.full_name),
+        };
+      })
+      .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+
+    const checks = rows.checks
+      .map((row) => ({ ...row, day: dayOffset(today, row.recorded_on) }))
+      .sort((a, b) => a.recorded_on.localeCompare(b.recorded_on));
+
+    const patients = rows.profiles.filter(
+      (profile) => profile.id !== meId && profile.role === "patient",
+    );
+
+    const myDoctor = isDoctor ? (doctorsById.get(meId) ?? null) : null;
+    const onlineNow = online && !simulateOffline;
+
+    function requireOnline() {
+      if (onlineNow) return true;
+      setError("You’re offline. Reconnect to try that again.");
+      return false;
+    }
+
+    async function refresh() {
+      await load();
+    }
+
+    // Every write goes through here: a failure becomes the banner message rather
+    // than an exception nobody sees.
+    async function attempt(run) {
+      try {
+        const result = await run();
+        if (result?.error) {
+          setError(messageFor(result.error));
+          return false;
+        }
+
+        return true;
+      } catch (thrown) {
+        setError(messageFor(thrown instanceof Error ? { message: thrown.message } : null));
+        return false;
+      }
+    }
+
+    async function addAppointment({ doctorId, startsAt }) {
+      if (!requireOnline()) return null;
+      const supabase = createClient();
+      let created = null;
+
+      const ok = await attempt(async () => {
+        const result = await supabase
+          .from("appointments")
+          .insert({ patient_id: meId, doctor_id: doctorId, starts_at: startsAt })
+          .select("id")
+          .single();
+        created = result.data?.id ?? null;
+
+        return result;
+      });
+
+      if (!ok) return null;
+
+      setError("");
+      setNotice("Booking request sent to the doctor.");
+      await load();
+
+      return created;
+    }
+
+    async function updateAppointment(id, nextStatus) {
+      if (!requireOnline()) return false;
+      const supabase = createClient();
+      let changed = 0;
+
+      const ok = await attempt(async () => {
+        const result = await supabase
+          .from("appointments")
+          .update({ status: nextStatus })
+          .eq("id", id)
+          .select("id");
+        changed = result.data?.length ?? 0;
+
+        return result;
+      });
+
+      if (!ok) return false;
+
+      // Nothing matched: the row is gone, or the database refused the change.
+      if (!changed) {
+        setError("That request can no longer be changed. Reload to see its current status.");
+        return false;
+      }
+
+      setError("");
+      setNotice(`Appointment ${nextStatus.toLowerCase()}.`);
+      await load();
+
+      return true;
+    }
+
+    async function addCheckIn({ pain, temperature, notes }) {
+      if (!requireOnline()) return false;
+      const supabase = createClient();
+      const ok = await attempt(() =>
+        supabase.from("check_ins").insert({
+          patient_id: meId,
+          recorded_on: isoDate(todayParts()),
+          pain,
+          temperature,
+          notes,
+        }),
+      );
+
+      if (!ok) return false;
+
+      setError("");
+      setNotice("Check-in saved.");
+      await load();
+
+      return true;
+    }
+
+    async function saveProfile({ full_name, city }) {
+      if (!requireOnline()) return false;
+      const supabase = createClient();
+      const ok = await attempt(() =>
+        supabase
+          .from("profiles")
+          .update(city === undefined ? { full_name } : { full_name, city })
+          .eq("id", meId),
+      );
+
+      if (!ok) return false;
+
+      setError("");
+      setNotice("Profile saved.");
+      await load();
+
+      return true;
+    }
+
+    async function setAccepting(accepting) {
+      if (!requireOnline()) return false;
+      const supabase = createClient();
+      const ok = await attempt(() =>
+        supabase.from("doctors").update({ accepting }).eq("id", meId),
+      );
+
+      if (!ok) return false;
+
+      setError("");
+      setNotice(accepting ? "You are accepting new appointments." : "New appointments are paused.");
+      await load();
+
+      return true;
+    }
+
+    async function toggleWeekday(weekday, on) {
+      if (!requireOnline()) return false;
+      const supabase = createClient();
+      const ok = await attempt(() =>
+        on
+          ? supabase.from("doctor_availability").insert({ doctor_id: meId, weekday })
+          : supabase
+              .from("doctor_availability")
+              .delete()
+              .eq("doctor_id", meId)
+              .eq("weekday", weekday),
+      );
+
+      if (!ok) return false;
+
+      setError("");
+      setNotice("Availability saved.");
+      await load();
+
+      return true;
+    }
+
+    async function signOut() {
+      // The portal only renders with credentials present, so this does not need
+      // to survive a missing configuration.
+      await createClient().auth.signOut();
+    }
+
+    return {
+      status,
+      loadError,
+      reload: refresh,
+      error,
+      setError,
+      notice,
+      setNotice,
+      today,
+      role: me?.role ?? "patient",
+      isDoctor,
+      me,
+      myDoctor,
+      doctors,
+      doctorById: (id) => doctorsById.get(id) ?? null,
+      appointments,
+      checks,
+      patients,
+      schedule: myDoctor?.weekdays ?? [],
+      accepting: myDoctor?.accepting ?? false,
+      dayLabel: (offset, options) => formatDay(today, offset, options),
+      weekdayOf: (offset) => formatDay(today, offset, { weekday: "long" }),
+      onlineNow,
+      simulateOffline,
+      goOfflineToggle() {
+        setSimulateOffline((was) => !was);
+        setError("");
+      },
+      requireOnline,
+      addAppointment,
+      updateAppointment,
+      addCheckIn,
+      saveProfile,
+      setAccepting,
+      toggleWeekday,
+      signOut,
+    };
+  }, [
+    rows,
+    meId,
+    today,
+    status,
+    loadError,
+    error,
+    notice,
+    online,
+    simulateOffline,
+    load,
+  ]);
+
+  return <PortalContext.Provider value={value}>{children}</PortalContext.Provider>;
+}

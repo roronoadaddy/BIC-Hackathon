@@ -22,11 +22,39 @@
 ## Database changes
 
 SQL schema changes are recorded as timestamped, append-only files in
-`supabase/migrations/`. The initial profile migration creates a user-owned
-`profiles` table, row-level security policies, and a trigger that adds a profile
-when an auth user is created.
+`supabase/migrations/`. Apply them in order in the Supabase SQL Editor, or link
+the Supabase CLI to the project and run `supabase db push`. Do not apply the
+same migration twice in the SQL Editor.
 
-Apply `migrations/20270101000000_create_profiles.sql` in the Supabase SQL Editor,
-or link the Supabase CLI to the project and run `supabase db push`. Do not apply
-the same migration twice in the SQL Editor. Put optional development fixtures
-in `seed.sql`; never put real patient data or credentials in seed files.
+1. `20270101000000_create_profiles.sql` — the `profiles` table, row-level
+   security for the owner, and the trigger that adds a profile on signup.
+2. `20270102000000_workspace_schema.sql` — `role` and `city` on `profiles`,
+   plus `doctors`, `doctor_availability`, `appointments` and `check_ins`, their
+   policies and grants, the booking rules, and the same-trigger replacement that
+   makes every new signup a patient.
+
+Row-level security is the security boundary. The policies are the rules: a
+patient sees only their own rows, a doctor sees only patients they have an
+appointment with (and a patient's check-ins only once that appointment is
+Confirmed), nobody can change their own role, and a booking must be a future
+time in one of the four slots on a day the doctor actually works.
+
+## Test accounts and fixtures
+
+`seed.sql` holds the fictional fixture data. It does not create auth users — no
+SQL file can create a password account cleanly:
+
+1. Register one patient and two doctors in the app (or in Supabase →
+   Authentication). Every signup is a patient.
+2. Put those three email addresses in the `emails` block at the top of
+   `seed.sql` and run the file.
+3. It promotes the two doctors (role, directory entry, availability), adds a
+   week of check-ins for the patient, one confirmed appointment with doctor 1
+   and one pending request with doctor 2.
+
+`checks.sql` is the security test suite. Paste it into the SQL Editor and read
+the notices: each rule the policies enforce prints PASS, and it rolls everything
+back at the end. It impersonates users the same way PostgREST does, so it
+exercises the real policies.
+
+Never put real patient data or credentials in seed files.
