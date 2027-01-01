@@ -132,8 +132,8 @@ export default function AppShell({ section, children }) {
             href={section.account.href}
           >
             <Avatar initials={initialsOf(accountName)} />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-extrabold">{accountName}</span>
+            <span className="min-w-0 flex-1 whitespace-normal">
+              <span className="block break-words whitespace-normal font-extrabold leading-tight">{accountName}</span>
               <span className="block text-muted">{section.role} account</span>
             </span>
             <Icon name="down" size={16} />
