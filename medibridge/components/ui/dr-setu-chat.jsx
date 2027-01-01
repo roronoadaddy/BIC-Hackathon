@@ -142,14 +142,13 @@ export default function DrSetuChat() {
       {!open && (
         <button
           aria-label="Open Dr.Setu chat"
-          className="group flex items-center gap-3 rounded-full border-4 border-white bg-mist p-2 pr-5 shadow-[0_14px_35px_rgba(20,35,59,.18)] transition hover:-translate-y-1"
+          className="group grid size-[84px] place-items-center rounded-full border-4 border-white bg-mist p-2 shadow-[0_14px_35px_rgba(20,35,59,.18)] transition hover:-translate-y-1"
           onClick={() => setOpen(true)}
           type="button"
         >
           <div className="guide-mascot grid size-[68px] place-items-center overflow-hidden rounded-full bg-white">
             <Mascot controls={false} interactive={false} size={64} />
           </div>
-          <span className="text-sm font-extrabold text-ink">Ask Dr.Setu</span>
         </button>
       )}
     </div>
