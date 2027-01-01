@@ -20,46 +20,46 @@ declare
   doctor1_email text := 'doctor1@example.com';  -- edit me
   doctor2_email text := 'doctor2@example.com';  -- edit me
 
-  patient_id uuid;
-  doctor1_id uuid;
-  doctor2_id uuid;
+  v_patient_id uuid;
+  v_doctor1_id uuid;
+  v_doctor2_id uuid;
 
-  confirmed_at timestamptz;
-  pending_at timestamptz;
+  v_confirmed_at timestamptz;
+  v_pending_at timestamptz;
 begin
-  select id into patient_id from auth.users where lower(email) = lower(patient_email);
-  select id into doctor1_id from auth.users where lower(email) = lower(doctor1_email);
-  select id into doctor2_id from auth.users where lower(email) = lower(doctor2_email);
+  select id into v_patient_id from auth.users where lower(email) = lower(patient_email);
+  select id into v_doctor1_id from auth.users where lower(email) = lower(doctor1_email);
+  select id into v_doctor2_id from auth.users where lower(email) = lower(doctor2_email);
 
-  if patient_id is null or doctor1_id is null or doctor2_id is null then
+  if v_patient_id is null or v_doctor1_id is null or v_doctor2_id is null then
     raise notice 'Register the patient and both doctor accounts first, then run this file again.';
     return;
   end if;
 
   -- Promote the two doctors. Role changes happen here and nowhere else.
-  update public.profiles set role = 'doctor' where id in (doctor1_id, doctor2_id);
+  update public.profiles set role = 'doctor' where id in (v_doctor1_id, v_doctor2_id);
 
   insert into public.doctors (id, specialty, place, years, keywords)
   values
-    (doctor1_id, 'General Physician', 'Patan Care Clinic, Lalitpur', 9,
+    (v_doctor1_id, 'General Physician', 'Patan Care Clinic, Lalitpur', 9,
      'fever cough fatigue headache general'),
-    (doctor2_id, 'Cardiologist', 'Himal Heart Centre, Kathmandu', 12,
+    (v_doctor2_id, 'Cardiologist', 'Himal Heart Centre, Kathmandu', 12,
      'palpitations heart blood pressure')
   on conflict (id) do nothing;
 
   -- Monday, Wednesday, Friday for doctor 1; Tuesday, Thursday, Saturday for
   -- doctor 2. Weekdays are 0 = Sunday … 6 = Saturday.
   insert into public.doctor_availability (doctor_id, weekday)
-  select doctor1_id, day from unnest(array[1, 3, 5]::smallint[]) as day
+  select v_doctor1_id, day from unnest(array[1, 3, 5]::smallint[]) as day
   on conflict do nothing;
 
   insert into public.doctor_availability (doctor_id, weekday)
-  select doctor2_id, day from unnest(array[2, 4, 6]::smallint[]) as day
+  select v_doctor2_id, day from unnest(array[2, 4, 6]::smallint[]) as day
   on conflict do nothing;
 
   -- A week of recovery check-ins for the patient.
   insert into public.check_ins (patient_id, recorded_on, pain, temperature, notes)
-  select patient_id,
+  select v_patient_id,
          (now() at time zone 'Asia/Kathmandu')::date + offset_days,
          pain,
          temperature,
@@ -71,13 +71,13 @@ begin
     (0,  3::smallint, 36.8::numeric, 'Feeling a little better today.')
   ) as rows(offset_days, pain, temperature, notes)
   where not exists (
-    select 1 from public.check_ins c where c.patient_id = patient_id
+    select 1 from public.check_ins c where c.patient_id = v_patient_id
   );
 
   -- The next day these doctors work, at a slot, in Nepal time. These values
   -- must satisfy the validate_booking trigger, which is the point.
   select (d::timestamp + time '10:30') at time zone 'Asia/Kathmandu'
-    into confirmed_at
+    into v_confirmed_at
     from generate_series(
       ((now() at time zone 'Asia/Kathmandu')::date + 1)::timestamp,
       ((now() at time zone 'Asia/Kathmandu')::date + 14)::timestamp,
@@ -88,7 +88,7 @@ begin
    limit 1;
 
   select (d::timestamp + time '14:00') at time zone 'Asia/Kathmandu'
-    into pending_at
+    into v_pending_at
     from generate_series(
       ((now() at time zone 'Asia/Kathmandu')::date + 1)::timestamp,
       ((now() at time zone 'Asia/Kathmandu')::date + 14)::timestamp,
@@ -99,19 +99,19 @@ begin
    limit 1;
 
   if not exists (
-    select 1 from public.appointments
-    where patient_id = patient_id and doctor_id = doctor1_id
+    select 1 from public.appointments a
+    where a.patient_id = v_patient_id and a.doctor_id = v_doctor1_id
   ) then
     insert into public.appointments (patient_id, doctor_id, starts_at, status)
-    values (patient_id, doctor1_id, confirmed_at, 'Confirmed');
+    values (v_patient_id, v_doctor1_id, v_confirmed_at, 'Confirmed');
   end if;
 
   if not exists (
-    select 1 from public.appointments
-    where patient_id = patient_id and doctor_id = doctor2_id
+    select 1 from public.appointments a
+    where a.patient_id = v_patient_id and a.doctor_id = v_doctor2_id
   ) then
     insert into public.appointments (patient_id, doctor_id, starts_at, status)
-    values (patient_id, doctor2_id, pending_at, 'Pending');
+    values (v_patient_id, v_doctor2_id, v_pending_at, 'Pending');
   end if;
 
   raise notice 'Seeded: 2 doctors, their availability, 4 check-ins, 1 confirmed and 1 pending appointment.';

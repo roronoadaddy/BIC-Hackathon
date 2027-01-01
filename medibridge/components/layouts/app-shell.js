@@ -259,7 +259,7 @@ export default function AppShell({ section, children }) {
             />
           )}
 
-          {ready && children}
+          <div hidden={!ready}>{children}</div>
 
           <footer className="mt-7 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-line pt-3 text-muted">
             <span className="inline-flex items-center gap-2">

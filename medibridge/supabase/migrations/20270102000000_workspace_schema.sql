@@ -15,8 +15,19 @@ alter table public.profiles
   add column if not exists role text not null default 'patient',
   add column if not exists city text;
 
-alter table public.profiles
-  add constraint profiles_role_check check (role in ('patient', 'doctor', 'admin'));
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'profiles_role_check'
+      and conrelid = 'public.profiles'::regclass
+  ) then
+    alter table public.profiles
+      add constraint profiles_role_check
+      check (role in ('patient', 'doctor', 'admin'));
+  end if;
+end $$;
 
 -- Every existing auth user gets a profile. All of them start as patients; a
 -- doctor is promoted by hand (see supabase/seed.sql).
@@ -49,49 +60,7 @@ revoke insert, update, delete on table public.profiles from anon, authenticated;
 grant update (full_name, city) on table public.profiles to authenticated;
 
 -- ---------------------------------------------------------------------------
--- 2. helper: is this patient one of mine?
--- ---------------------------------------------------------------------------
-
--- The doctor is always the logged-in user (auth.uid()), never an id passed in,
--- so the function cannot be used to look at another doctor's patients. It reads
--- appointments with definer rights, which keeps the policies below from having
--- to read appointments through appointments' own policies.
-create function public.is_my_patient(patient uuid, only_confirmed boolean default false)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select exists (
-    select 1
-    from public.appointments a
-    where a.patient_id = patient
-      and a.doctor_id = (select auth.uid())
-      and (not only_confirmed or a.status = 'Confirmed')
-  );
-$$;
-
-revoke all on function public.is_my_patient(uuid, boolean) from public, anon;
-grant execute on function public.is_my_patient(uuid, boolean) to authenticated;
-
--- A doctor needs the name of everyone who asked them for an appointment,
--- including a request that is still Pending, so this is deliberately not
--- limited to confirmed appointments. Check-ins are (see below).
-create policy "Signed in users can view doctor profiles"
-  on public.profiles
-  for select
-  to authenticated
-  using (role = 'doctor');
-
-create policy "Doctors can view their own patients"
-  on public.profiles
-  for select
-  to authenticated
-  using (public.is_my_patient(id));
-
--- ---------------------------------------------------------------------------
--- 3. doctors: the directory entry
+-- 2. doctors: the directory entry
 -- ---------------------------------------------------------------------------
 
 create table public.doctors (
@@ -127,7 +96,7 @@ grant select on table public.doctors to authenticated;
 grant update (accepting) on table public.doctors to authenticated;
 
 -- ---------------------------------------------------------------------------
--- 4. doctor_availability: which weekdays a doctor takes appointments
+-- 3. doctor_availability: which weekdays a doctor takes appointments
 -- ---------------------------------------------------------------------------
 
 create table public.doctor_availability (
@@ -160,7 +129,7 @@ revoke insert, update, delete on table public.doctor_availability from anon, aut
 grant select, insert, delete on table public.doctor_availability to authenticated;
 
 -- ---------------------------------------------------------------------------
--- 5. appointments
+-- 4. appointments
 -- ---------------------------------------------------------------------------
 
 create table public.appointments (
@@ -172,6 +141,46 @@ create table public.appointments (
     check (status in ('Pending', 'Confirmed', 'Declined', 'Cancelled')),
   created_at timestamptz not null default now()
 );
+
+-- This SQL-language helper is created after appointments because PostgreSQL
+-- resolves table references when the function is created.
+-- The doctor is always the logged-in user (auth.uid()), never an id passed in.
+-- Definer rights avoid recursively applying appointments' own RLS policies.
+create or replace function public.is_my_patient(
+  patient uuid,
+  only_confirmed boolean default false
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.appointments a
+    where a.patient_id = patient
+      and a.doctor_id = (select auth.uid())
+      and (not only_confirmed or a.status = 'Confirmed')
+  );
+$$;
+
+revoke all on function public.is_my_patient(uuid, boolean) from public, anon;
+grant execute on function public.is_my_patient(uuid, boolean) to authenticated;
+
+-- A doctor needs the name of everyone who asked them for an appointment,
+-- including a request that is still Pending.
+create policy "Signed in users can view doctor profiles"
+  on public.profiles
+  for select
+  to authenticated
+  using (role = 'doctor');
+
+create policy "Doctors can view their own patients"
+  on public.profiles
+  for select
+  to authenticated
+  using (public.is_my_patient(id));
 
 -- One doctor cannot be booked twice for the same time. A declined or cancelled
 -- appointment drops out of the index, which frees the slot again.
@@ -287,7 +296,7 @@ create trigger validate_booking
   execute function public.validate_booking();
 
 -- ---------------------------------------------------------------------------
--- 6. check_ins
+-- 5. check_ins
 -- ---------------------------------------------------------------------------
 
 create table public.check_ins (

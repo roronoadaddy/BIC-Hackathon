@@ -33,6 +33,27 @@ same migration twice in the SQL Editor.
    policies and grants, the booking rules, and the same-trigger replacement that
    makes every new signup a patient.
 
+If an earlier run of the workspace migration stopped with
+`relation "public.appointments" does not exist` while creating `is_my_patient`,
+the profile migration has already run. The corrected workspace migration creates
+that helper after `appointments` and can be retried for this specific failure.
+Before retrying, check that no later workspace tables were partially created:
+
+```sql
+select name, to_regclass('public.' || name) as relation
+from (values
+  ('profiles'),
+  ('doctors'),
+  ('doctor_availability'),
+  ('appointments'),
+  ('check_ins')
+) as expected(name);
+```
+
+If any of `doctors`, `doctor_availability`, `appointments` or `check_ins` already
+exists, stop rather than rerunning the whole migration and reconcile the
+database state first. Do not rerun `20270101000000_create_profiles.sql`.
+
 Row-level security is the security boundary. The policies are the rules: a
 patient sees only their own rows, a doctor sees only patients they have an
 appointment with (and a patient's check-ins only once that appointment is

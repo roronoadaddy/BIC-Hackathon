@@ -12,6 +12,7 @@ import { QUICK_ACTIONS } from "../../constants/workspace";
 export default function PatientHome() {
   const { me, appointments, checks } = usePortal();
   const next = appointments.find((item) => item.status === "Confirmed");
+  const firstName = me?.full_name?.trim().split(/\s+/)[0] || "there";
 
   return (
     <>
@@ -24,7 +25,7 @@ export default function PatientHome() {
             <span className="size-2 rounded-full bg-[#1784a5]" /> Your care dashboard
           </p>
           <h1 className="text-[32px] leading-[1.12] font-extrabold tracking-[-.055em] sm:text-[43px] lg:text-[48px]">
-            Namaste, {me.full_name.split(" ")[0]}!
+            Namaste, {firstName}!
           </h1>
           <p className="mt-3 max-w-[450px] text-sm leading-relaxed text-muted sm:text-[15px]">
             One platform. Every step of healthcare. Manage your care, understand your
