@@ -98,6 +98,12 @@
     cursor: pointer;
   }
 
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
   :where(a, button, input, select, textarea, summary, [role="button"], [role="tab"]):focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
@@ -148,6 +154,25 @@
 
   .bg-alert {
     color: #6f431e;
+  }
+
+  /* Nested surfaces must not inherit a dark banner's white foreground. */
+  :where(.bg-white:not(.bg-ink),
+  .bg-mist,
+  .bg-mint-soft,
+  .bg-rose-soft,
+  .bg-lavender-soft,
+  .bg-neutral-soft,
+  [class~="bg-[#d6faf2]"],
+  [class~="bg-[#ffe2ec]"],
+  [class~="bg-[#e8efff]"],
+  [class~="bg-[#f1edf2]"]) {
+    /* Only supply a default: explicit muted/deep/error text keeps its role. */
+    color: var(--color-ink);
+  }
+
+  [class~="text-muted/70"] {
+    color: var(--color-muted);
   }
 
   [class~="bg-[#d6faf2]"],

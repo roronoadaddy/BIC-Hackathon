@@ -52,7 +52,7 @@ export function Button({
 export function Badge({ children, tone = "mint" }) {
   return (
     <span
-      className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
+      className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold text-ink ${
         tone === "mint"
           ? "bg-[#d6faf2]"
           : tone === "blue"

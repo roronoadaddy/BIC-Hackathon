@@ -488,11 +488,15 @@ export default function AnalyticsView() {
                       <stop offset="95%" stopColor="#56cbf9" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid stroke="#e8e3e8" strokeDasharray="4 5" vertical={false} />
-                  <XAxis axisLine={false} dataKey="label" minTickGap={24} tickLine={false} tick={{ fontSize: 11, fill: "#4c5b70" }} />
-                  <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#4c5b70" }} />
-                  <Tooltip />
-                  <Legend />
+                  <CartesianGrid stroke="var(--color-line)" strokeDasharray="4 5" vertical={false} />
+                  <XAxis axisLine={false} dataKey="label" minTickGap={24} tickLine={false} tick={{ fontSize: 11, fill: "var(--color-muted)" }} />
+                  <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--color-muted)" }} />
+                  <Tooltip
+                    contentStyle={{ background: "var(--color-surface)", borderColor: "var(--color-line)", color: "var(--color-ink)", borderRadius: 12 }}
+                    labelStyle={{ color: "var(--color-ink)" }}
+                    itemStyle={{ color: "var(--color-ink)" }}
+                  />
+                  <Legend formatter={(value) => <span className="text-ink">{value}</span>} />
                   <Area dataKey="users" name="New accounts" stroke="#16728d" strokeWidth={2.5} fill="url(#accountFill)" type="monotone" />
                   <Area
                     dataKey={(item) => STATUS_SERIES.reduce((sum, { key }) => sum + item[key], 0)}
@@ -518,11 +522,15 @@ export default function AnalyticsView() {
             {report.appointmentsInRange > 0 ? (
               <ResponsiveContainer height="100%" width="100%">
                 <BarChart data={report.trends} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                  <CartesianGrid stroke="#e8e3e8" strokeDasharray="4 5" vertical={false} />
-                  <XAxis axisLine={false} dataKey="label" minTickGap={24} tickLine={false} tick={{ fontSize: 11, fill: "#4c5b70" }} />
-                  <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#4c5b70" }} />
-                  <Tooltip />
-                  <Legend />
+                  <CartesianGrid stroke="var(--color-line)" strokeDasharray="4 5" vertical={false} />
+                  <XAxis axisLine={false} dataKey="label" minTickGap={24} tickLine={false} tick={{ fontSize: 11, fill: "var(--color-muted)" }} />
+                  <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--color-muted)" }} />
+                  <Tooltip
+                    contentStyle={{ background: "var(--color-surface)", borderColor: "var(--color-line)", color: "var(--color-ink)", borderRadius: 12 }}
+                    labelStyle={{ color: "var(--color-ink)" }}
+                    itemStyle={{ color: "var(--color-ink)" }}
+                  />
+                  <Legend formatter={(value) => <span className="text-ink">{value}</span>} />
                   {STATUS_SERIES.map((series) => (
                     <Bar
                       dataKey={series.key}
@@ -562,8 +570,12 @@ export default function AnalyticsView() {
                       <Cell fill={entry.color} key={entry.name} />
                     ))}
                   </Pie>
-                  <Tooltip />
-                  <Legend />
+                  <Tooltip
+                    contentStyle={{ background: "var(--color-surface)", borderColor: "var(--color-line)", color: "var(--color-ink)", borderRadius: 12 }}
+                    labelStyle={{ color: "var(--color-ink)" }}
+                    itemStyle={{ color: "var(--color-ink)" }}
+                  />
+                  <Legend formatter={(value) => <span className="text-ink">{value}</span>} />
                 </PieChart>
               </ResponsiveContainer>
             ) : (
