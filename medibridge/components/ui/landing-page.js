@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Icon from "./icon";
 import { Button } from "./primitives";
-import Mascot from "./mascot";
+import DrSetuChat from "./dr-setu-chat";
 import { createClient } from "../../lib/supabase/client";
 
 const navigation = [
@@ -144,55 +144,6 @@ function CareDashboardPreview() {
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-function LandingGuide() {
-  const [open, setOpen] = useState(false);
-  const [answer, setAnswer] = useState("Namaste! I can help you find the right next step.");
-  const answers = {
-    report: "Upload a report or prescription, then read a plain-language explanation with questions for your doctor.",
-    doctor: "Describe symptoms to get a specialty suggestion, then open a doctor profile and choose a fixed demo slot.",
-    demo: "The patient demo opens sample data so you can try report explanation, booking, recovery check-in and emergency flow.",
-  };
-  const ask = (key) => {
-    setOpen(true);
-    setAnswer(answers[key]);
-  };
-  const scrollTo = (id) => {
-    setOpen(false);
-    document.querySelector(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  return (
-    <div className="fixed right-4 bottom-4 z-[70] flex items-end gap-3 sm:right-6 sm:bottom-6">
-      {open && (
-        <div className="w-[min(330px,calc(100vw-2rem))] rounded-2xl border border-line bg-white p-4 shadow-[0_20px_60px_rgba(20,35,59,.18)]">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-extrabold tracking-[.12em] text-deep uppercase">MediGuide</p>
-              <p className="mt-1 text-sm leading-relaxed text-muted">{answer}</p>
-            </div>
-            <button aria-label="Close guide" className="grid size-8 shrink-0 place-items-center rounded-full bg-paper text-ink" onClick={() => setOpen(false)} type="button">×</button>
-          </div>
-          <div className="mt-4 grid gap-2">
-            <button className="rounded-xl bg-paper px-3 py-3 text-left text-sm font-bold text-ink hover:bg-mist" onClick={() => ask("report")} type="button">How do I understand a report?</button>
-            <button className="rounded-xl bg-paper px-3 py-3 text-left text-sm font-bold text-ink hover:bg-mist" onClick={() => ask("doctor")} type="button">How do I find a doctor?</button>
-            <button className="rounded-xl bg-paper px-3 py-3 text-left text-sm font-bold text-ink hover:bg-mist" onClick={() => ask("demo")} type="button">What can I try in the demo?</button>
-            <button className="rounded-xl bg-ink px-3 py-3 text-left text-sm font-bold text-white hover:bg-deep" onClick={() => scrollTo("#services")} type="button">Show me the services →</button>
-          </div>
-        </div>
-      )}
-      <button
-        aria-expanded={open}
-        aria-label={open ? "Close MediGuide" : "Open MediGuide"}
-        className="group grid size-[88px] place-items-center rounded-full border-4 border-white bg-mist shadow-[0_14px_35px_rgba(20,35,59,.18)] transition hover:-translate-y-1"
-        onClick={() => setOpen((value) => !value)}
-        type="button"
-      >
-        <div className="guide-mascot"><Mascot controls={false} interactive={false} size={82} /></div>
-      </button>
     </div>
   );
 }
@@ -481,7 +432,7 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
-      <LandingGuide />
+      <DrSetuChat />
     </>
   );
 }

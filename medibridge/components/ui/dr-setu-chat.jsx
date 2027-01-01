@@ -1,0 +1,148 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Icon from "./icon";
+import Mascot from "./mascot";
+
+const QUICK_PROMPTS = [
+  "How do I understand a report?",
+  "How do I find a doctor?",
+  "What can I try in the demo?",
+];
+
+export default function DrSetuChat() {
+  const [open, setOpen] = useState(true);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [mode, setMode] = useState("live");
+  const [notice, setNotice] = useState("");
+  const [messages, setMessages] = useState([
+    {
+      role: "assistant",
+      content: "Namaste! I am Dr.Setu, your MediBridge care guide. Ask me about reports, doctors, booking, recovery or emergency help.",
+    },
+  ]);
+  const endRef = useRef(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [messages, loading]);
+
+  const send = async (text) => {
+    const content = text?.trim();
+    if (!content || loading) return;
+    const nextMessages = [...messages, { role: "user", content }];
+    setMessages(nextMessages);
+    setInput("");
+    setLoading(true);
+    setNotice("");
+
+    try {
+      const response = await fetch("/api/dr-setu/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: nextMessages }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Dr.Setu could not answer.");
+      setMessages((current) => [...current, { role: "assistant", content: data.answer }]);
+      setMode(data.mode === "offline" ? "offline" : "live");
+      setNotice(data.notice ?? "");
+    } catch (error) {
+      setMessages((current) => [
+        ...current,
+        {
+          role: "assistant",
+          content: "I could not reach the care guide just now. Please try again in a moment.",
+        },
+      ]);
+      setMode("offline");
+      setNotice(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const submit = (event) => {
+    event.preventDefault();
+    send(input);
+  };
+
+  return (
+    <div className="fixed right-4 bottom-4 z-[70] sm:right-6 sm:bottom-6">
+      {open && (
+        <div className="mb-3 flex h-[520px] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-[0_24px_70px_rgba(20,35,59,.22)]">
+          <div className="flex items-center gap-3 border-b border-line bg-mist px-4 py-3">
+            <div className="guide-mascot grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-white">
+              <Mascot controls={false} interactive={false} size={58} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-extrabold text-ink">Dr.Setu</p>
+              <p className="text-xs text-muted">
+                <span className={`mr-1 inline-block size-1.5 rounded-full ${mode === "live" ? "bg-[#1784a5]" : "bg-[#a72d59]"}`} />
+                {mode === "live" ? "Live care guide" : "Local care guide"}
+              </p>
+            </div>
+            <button aria-label="Close Dr.Setu chat" className="grid size-9 place-items-center rounded-full bg-white text-ink hover:bg-paper" onClick={() => setOpen(false)} type="button">
+              ×
+            </button>
+          </div>
+
+          <div aria-live="polite" className="flex-1 space-y-3 overflow-y-auto bg-paper p-4">
+            {messages.map((message, index) => (
+              <div className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`} key={`${message.role}-${index}`}>
+                <p className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${message.role === "user" ? "rounded-br-md bg-ink text-white" : "rounded-bl-md border border-line bg-white text-ink"}`}>
+                  {message.content}
+                </p>
+              </div>
+            ))}
+            {loading && (
+              <div className="flex justify-start">
+                <p className="rounded-2xl rounded-bl-md border border-line bg-white px-3.5 py-2.5 text-sm text-muted">Dr.Setu is thinking…</p>
+              </div>
+            )}
+            {notice && <p className="rounded-xl border border-[#e8c59a] bg-alert px-3 py-2 text-xs leading-relaxed text-[#6f431e]">{notice}</p>}
+            <div ref={endRef} />
+          </div>
+
+          {messages.length === 1 && (
+            <div className="grid gap-2 border-t border-line bg-white p-3">
+              {QUICK_PROMPTS.map((prompt) => (
+                <button className="rounded-xl bg-mist px-3 py-2.5 text-left text-xs font-bold text-ink hover:bg-[#d9f4ee]" onClick={() => send(prompt)} type="button" key={prompt}>
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <form className="flex gap-2 border-t border-line bg-white p-3" onSubmit={submit}>
+            <input
+              aria-label="Message Dr.Setu"
+              className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 text-sm text-ink outline-none focus:border-deep"
+              onChange={(event) => setInput(event.target.value)}
+              placeholder="Ask Dr.Setu..."
+              value={input}
+            />
+            <button aria-label="Send message" className="grid size-11 shrink-0 place-items-center rounded-xl bg-sky text-ink hover:bg-[#8bdefc] disabled:cursor-not-allowed disabled:opacity-50" disabled={!input.trim() || loading} type="submit">
+              <Icon name="arrow" size={18} />
+            </button>
+          </form>
+        </div>
+      )}
+
+      {!open && (
+        <button
+          aria-label="Open Dr.Setu chat"
+          className="group flex items-center gap-3 rounded-full border-4 border-white bg-mist p-2 pr-5 shadow-[0_14px_35px_rgba(20,35,59,.18)] transition hover:-translate-y-1"
+          onClick={() => setOpen(true)}
+          type="button"
+        >
+          <div className="guide-mascot grid size-[68px] place-items-center overflow-hidden rounded-full bg-white">
+            <Mascot controls={false} interactive={false} size={64} />
+          </div>
+          <span className="text-sm font-extrabold text-ink">Ask Dr.Setu</span>
+        </button>
+      )}
+    </div>
+  );
+}
