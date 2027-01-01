@@ -1,16 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { requireEnvironmentVariable } from "./env";
+import { getSupabaseCredentials } from "./env";
 
 export async function createClient() {
-  const url = requireEnvironmentVariable(
-    "NEXT_PUBLIC_SUPABASE_URL",
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-  );
-  const key = requireEnvironmentVariable(
-    "NEXT_PUBLIC_SUPABASE_ANON_KEY",
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  );
+  const { url, key } = getSupabaseCredentials();
   const cookieStore = await cookies();
 
   return createServerClient(url, key, {

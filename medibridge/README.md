@@ -7,9 +7,11 @@ there is no `src/` directory.
 ## Getting started
 
 1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env.local` and add your Supabase and Gemini
-   credentials. `.env.local` is ignored by Git.
-3. Start the development server with `npm run dev`.
+2. Ensure `.env.local` has the Supabase URL and publishable key shown in
+   `.env.example`. `.env.local` is ignored by Git; do not commit it.
+3. Complete the Supabase Auth URL/provider setup and apply the profile migration
+   described in [supabase/README.md](./supabase/README.md).
+4. Start the development server with `npm run dev`.
 
 The app runs at [http://localhost:3000](http://localhost:3000).
 
@@ -36,7 +38,7 @@ JavaScript as well.
 
 ## Integration status
 
-The pages establish the route and layout structure. Authentication, appointment
-storage, and AI endpoints are not wired to live services yet; API handlers return
-HTTP 501 until implemented. Do not use the emergency pages as a substitute for
-local emergency services.
+Email/password login and signup use Supabase Auth. Appointment storage and AI
+endpoints are not wired to live services yet; those API handlers return HTTP 501
+until implemented. Do not use the emergency pages as a substitute for local
+emergency services.
