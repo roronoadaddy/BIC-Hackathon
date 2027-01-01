@@ -139,7 +139,7 @@ function Permissions() {
         <div className="flex items-center justify-between gap-2 border-t border-line pt-3" key={name}>
           <span className="font-bold">{label}</span>
           {states[name] === "prompt" ? (
-            <Button kind="outline" disabled={!!pending} onClick={() => request(name, label)} aria-label={`Request ${label} access`}>
+            <Button kind="outline" disabled={!!pending} onClick={() => request(name, label)} aria-label={pending === name ? `Waiting… ${label}` : `Request access to ${label}`}>
               {pending === name ? "Waiting…" : "Request access"}
             </Button>
           ) : <span className="capitalize text-muted">{states[name] ?? "Checking…"}</span>}

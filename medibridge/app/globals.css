@@ -101,6 +101,10 @@
     max-width: 100%;
   }
 
+  main section[id] {
+    scroll-margin-top: 5rem;
+  }
+
   button:not(:disabled) {
     cursor: pointer;
   }

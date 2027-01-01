@@ -5,24 +5,14 @@ import DoctorBadge from "../../components/ui/doctor-badge";
 import Icon from "../../components/ui/icon";
 import { Avatar, Badge, Button, Empty, Heading, card } from "../../components/ui/primitives";
 import { usePortal } from "../../components/providers/portal-store";
+import { filterDoctors } from "../../lib/doctor-search";
 
 const suggestions = ["Fever", "Skin rash", "Palpitations"];
 
 export default function DoctorSearch() {
   const { doctors } = usePortal();
   const [query, setQuery] = useState("");
-
-  const found = doctors.filter((doctor) =>
-    [
-      doctor.name,
-      doctor.specialty,
-      doctor.keywords,
-      doctor.place,
-      doctor.qualifications,
-    ].some((text) =>
-      String(text ?? "").toLowerCase().includes(query.trim().toLowerCase()),
-    ),
-  );
+  const found = filterDoctors(doctors, query);
 
   return (
     <>
@@ -33,7 +23,7 @@ export default function DoctorSearch() {
         <Icon name="search" />
         <input
           aria-label="Search doctors and symptoms"
-          className="min-h-12 w-full rounded-xl outline-none"
+          className="min-h-12 w-full rounded-xl bg-surface"
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Try fever, skin rash or Kathmandu"
           type="search"

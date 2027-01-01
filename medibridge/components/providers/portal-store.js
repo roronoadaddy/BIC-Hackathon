@@ -17,6 +17,7 @@ import {
   initialsOf,
   nepalMinutes,
   todayParts,
+  nepalParts,
 } from "../../lib/utils";
 import {
   AVATAR_TONES,
@@ -25,6 +26,7 @@ import {
 } from "../../constants/workspace";
 
 const PortalContext = createContext(null);
+const emptyRows = { profiles: [], doctors: [], availability: [], appointments: [], checks: [], photo: "" };
 
 export function usePortal() {
   const value = useContext(PortalContext);
@@ -63,7 +65,8 @@ function isoDate([year, month, day]) {
 }
 
 export default function PortalProvider({ children, workspace }) {
-  const [today, setToday] = useState(null);
+  const [now, setNow] = useState(null);
+  const today = useMemo(() => now && nepalParts(new Date(now)), [now]);
   // loading -> ready | signed-out | error. Every screen renders inside this, so
   // the three states are handled once, here.
   const [status, setStatus] = useState("loading");
@@ -72,14 +75,7 @@ export default function PortalProvider({ children, workspace }) {
   const [notice, setNotice] = useState("");
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [meId, setMeId] = useState(null);
-  const [rows, setRows] = useState({
-    profiles: [],
-    doctors: [],
-    availability: [],
-    appointments: [],
-    checks: [],
-    photo: "",
-  });
+  const [rows, setRows] = useState(emptyRows);
   const [online, setOnline] = useState(true);
 
   const account = useRef(null);
@@ -145,7 +141,7 @@ export default function PortalProvider({ children, workspace }) {
       city: null,
       created_at: null,
     }));
-    setToday(todayParts());
+    setNow(Date.now());
     setRows(previous => ({
       photo: includePhoto ? (settings.data?.photo ?? "") : previous.photo,
       profiles: [...(profiles.data ?? []), ...careTeamProfiles],
@@ -184,6 +180,10 @@ export default function PortalProvider({ children, workspace }) {
       if (event === "SIGNED_OUT") {
         account.current = null;
         setSelectedPatient(null);
+        setRows(emptyRows);
+        setNotice("");
+        setError("");
+        setLoadError("");
         setMeId(null);
         setStatus("signed-out");
       }
@@ -192,11 +192,16 @@ export default function PortalProvider({ children, workspace }) {
   }, [load]);
 
   useEffect(() => {
+    const tick = () => { if (!document.hidden) setNow(Date.now()); };
+    const timer = window.setInterval(tick, 60000);
+    document.addEventListener("visibilitychange", tick);
     const update = () => setOnline(navigator.onLine);
     update();
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
     return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
       window.removeEventListener("online", update);
       window.removeEventListener("offline", update);
     };
@@ -252,6 +257,7 @@ export default function PortalProvider({ children, workspace }) {
           // PostgREST sends "...T03:15:00+00:00"; normalise so a slot can be
           // compared with the exact string startsAt() produces.
           starts_at: new Date(row.starts_at).toISOString(),
+          upcoming: Date.parse(row.starts_at) > now,
           day: dayOffset(today, row.starts_at),
           time: timeLabel(nepalMinutes(row.starts_at)),
           doctorName: doctor?.name ?? "Doctor",
@@ -592,9 +598,40 @@ export default function PortalProvider({ children, workspace }) {
     }
 
     async function signOut() {
-      // The portal only renders with credentials present, so this does not need
-      // to survive a missing configuration.
-      return await createClient().auth.signOut();
+      const supabase = createClient();
+
+      try {
+        await Promise.race([
+          supabase.auth.signOut({ scope: "local" }),
+          new Promise((resolve) => window.setTimeout(
+            () => resolve({ error: new Error("Sign-out timed out.") }),
+            4000,
+          )),
+        ]);
+      } catch {
+        // Continue with local cookie cleanup and redirect.
+      }
+
+      try {
+        window.sessionStorage.removeItem("medibridge-dashboard");
+      } catch {
+        // Session storage is optional.
+      }
+
+      // Remove browser-session cookies if an API/logout redirect was interrupted.
+      // Supabase Auth cookies are the sb-* cookies managed by this browser client.
+      try {
+        for (const cookie of document.cookie.split(";")) {
+          const name = cookie.split("=")[0]?.trim();
+          if (name?.startsWith("sb-")) {
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+          }
+        }
+      } catch {
+        // Redirect still removes the workspace even if cookie cleanup is unavailable.
+      }
+
+      return { error: null };
     }
 
     return {
@@ -640,6 +677,7 @@ export default function PortalProvider({ children, workspace }) {
     rows,
     meId,
     today,
+    now,
     status,
     loadError,
     error,

@@ -7,6 +7,13 @@ import { googleSignIn } from "../../lib/supabase/google";
 import { createClient } from "../../lib/supabase/client";
 import { Button, field } from "../ui/primitives";
 
+function loginDestination() {
+  const requested = new URLSearchParams(window.location.search).get("next");
+  return /^\/(patient|doctor|emergency|admin)\/[a-z0-9/-]+$/.test(requested)
+    ? requested
+    : "/patient/dashboard";
+}
+
 export default function AuthForm({ mode, initialError = "" }) {
   const router = useRouter();
   const isSignup = mode === "signup";
@@ -24,7 +31,7 @@ export default function AuthForm({ mode, initialError = "" }) {
     try {
       const supabase = createClient();
       await googleSignIn(supabase);
-      router.replace("/patient/dashboard");
+      router.replace(loginDestination());
     } catch (error) {
       setFeedback({
         type: "error",
@@ -60,7 +67,7 @@ export default function AuthForm({ mode, initialError = "" }) {
 
       if (isSignup) {
         // Every account starts as a patient. The role is never taken from the
-        // form or from this metadata; a doctor is promoted in the database.
+        // form or metadata. Doctors are invited through Admin → Doctors.
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -91,11 +98,7 @@ export default function AuthForm({ mode, initialError = "" }) {
 
       if (error) throw error;
 
-      const requested = new URLSearchParams(window.location.search).get("next");
-      const next = requested && /^\/(patient|doctor|emergency|admin)\/[a-z0-9/-]+$/i.test(requested)
-        ? requested
-        : "/patient/dashboard";
-      router.replace(next);
+      router.replace(loginDestination());
     } catch (error) {
       setFeedback({
         type: "error",
@@ -219,21 +222,21 @@ export default function AuthForm({ mode, initialError = "" }) {
         {isSignup ? (
           <>
             Already have an account?{" "}
-            <Link className="text-deep hover:underline" href="/login">
+            <Link className="text-deep underline underline-offset-2" href="/login">
               Log in
             </Link>
           </>
         ) : (
           <>
             New to MediBridge?{" "}
-            <Link className="text-deep hover:underline" href="/register">
+            <Link className="text-deep underline underline-offset-2" href="/register">
               Create an account
             </Link>
           </>
         )}
       </p>
       {!isSignup && (
-        <Link className="mt-3 inline-block font-bold text-deep hover:underline" href="/forgot-password">
+        <Link className="mt-3 inline-block font-bold text-deep underline underline-offset-2" href="/forgot-password">
           Forgot your password?
         </Link>
       )}

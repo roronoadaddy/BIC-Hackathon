@@ -1,3 +1,5 @@
+import { readJson, RequestError, sameOrigin } from "../../../../lib/request";
+import { createAdminClient } from "../../../../lib/supabase/admin";
 import { createClient, hasPatientRole } from "../../../../lib/supabase/server";
 import { recoveryReview } from "../../../../lib/ai/recovery";
 import { levels, minimumUrgency } from "../../../../lib/ai/recovery-safety";
@@ -43,21 +45,16 @@ function readInput(row, answers) {
 }
 
 export async function POST(request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
+  if (!sameOrigin(request)) {
     return json({ error: "Submit from MediBridge." }, 403);
   }
-  if (!request.headers.get("content-type")?.startsWith("application/json") ||
-      Number(request.headers.get("content-length")) > 16000) {
-    return json({ error: "Invalid review request." }, 400);
-  }
-
   try {
     const supabase = createClient(request);
     const { data: auth, error } = await supabase.auth.getUser();
     if (error || !auth?.user) return json({ error: "Please sign in again." }, 401);
     const userId = auth.user.id;
     if (!await hasPatientRole(supabase, userId)) return json({ error: "Patient access required." }, 403);
-    const body = await request.json().catch(() => null);
+    const body = await readJson(request, 16000);
     if (typeof body?.checkInId !== "string" ||
         !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(body.checkInId)) {
       return json({ error: "Invalid check-in." }, 400);
@@ -86,10 +83,11 @@ export async function POST(request) {
     }
 
     const stored = { ...review, details: row.ai_review.details, followUp: input.followUp };
-    // Compare the phase as well as ownership so late responses cannot replace a final review.
-    const { data: updated, error: writeError } = await supabase.from("check_ins")
+    // Only this server write can attach generated output. The verified owner,
+    // original creation time and phase must still match the RLS-scoped read.
+    const { data: updated, error: writeError } = await createAdminClient().from("check_ins")
       .update({ ai_review: stored })
-      .eq("patient_id", userId).eq("id", row.id)
+      .eq("patient_id", userId).eq("id", row.id).eq("created_at", row.created_at)
       .eq("ai_review->>status", row.ai_review.status)
       .select("id").maybeSingle();
     if (writeError || !updated) {
@@ -97,7 +95,8 @@ export async function POST(request) {
       return json({ error: "Could not save the follow-up questions." }, 409);
     }
     return json({ review, saved: true });
-  } catch {
+  } catch (error) {
+    if (error instanceof RequestError) return json({ error: error.message }, error.status);
     return json({ error: "Recovery review unavailable." }, 503);
   }
 }

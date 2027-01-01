@@ -1,3 +1,4 @@
+import { readJson, RequestError, sameOrigin } from "./request";
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { createClient } from "./supabase/server";
@@ -86,15 +87,13 @@ async function options(admin, patient, context, target) {
 }
 
 export async function handleVisit(request, action) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) return failure(403, "Use the MediBridge page.");
-  if (!request.headers.get("content-type")?.startsWith("application/json") ||
-      Number(request.headers.get("content-length")) > 64000) return failure(400, "Invalid request.");
+  if (!sameOrigin(request)) return failure(403, "Use the MediBridge page.");
   try {
     const client = createClient(request);
     const { data: auth, error } = await client.auth.getUser();
     if (error || !auth?.user) return failure(401, "Sign in again to continue.");
-    const body = await request.json().catch(() => null);
-    if (!body || typeof body !== "object") return failure(400, "Invalid request.");
+    const body = await readJson(request, 64000);
+    if (!body || typeof body !== "object" || Array.isArray(body)) return failure(400, "Invalid request.");
     if (action === "details") {
       if (!uuid(body.appointmentId)) return failure(400, "Invalid appointment.");
       const { data, error: detailError } = await client.rpc("doctor_visit_details", { visit_id: body.appointmentId });
@@ -148,7 +147,8 @@ export async function handleVisit(request, action) {
     if (["23505", "23514", "23503"].includes(insertError?.code)) return conflict();
     if (insertError || !data) throw new Error("Reservation failed");
     return json({ id: data }, 201);
-  } catch {
+  } catch (error) {
+    if (error instanceof RequestError) return failure(error.status, error.message);
     // Provider errors can include patient data or full database rows.
     return failure(503, action === "book"
       ? "We could not confirm the booking. Check your appointments before retrying."

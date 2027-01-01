@@ -17,6 +17,7 @@ export default function Transport({ view, vehicle, point, onChange }) {
   const { me, onlineNow } = usePortal();
   const signedIn = Boolean(me);
   const patient = view === "patient";
+  const Title = patient ? "h2" : "h1";
   const [rows, setRows] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -94,8 +95,8 @@ export default function Transport({ view, vehicle, point, onChange }) {
   return (
     <section className={card + " mb-4 grid gap-4 p-4"}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-extrabold">{patient ? "Transport requests" :
-          view === "requests" ? "Waiting for assignment" : view === "tracking" ? "My assigned trips" : "Open requests and my trips"}</h2>
+        <Title className="text-xl font-extrabold">{patient ? "Transport requests" :
+          view === "requests" ? "Waiting for assignment" : view === "tracking" ? "My assigned trips" : "Open requests and my trips"}</Title>
         <Button disabled={busy || !onlineNow} kind="outline" onClick={async () => {
           setBusy(true);
           try { await refresh(); } finally { setBusy(false); }

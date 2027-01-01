@@ -1,3 +1,4 @@
+import { readForm, RequestError, sameOrigin } from "../../../../lib/request";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { DOCTOR_AVATAR_BUCKET } from "../../../../constants/workspace";
@@ -16,15 +17,22 @@ function jsonError(message, status) {
 
 async function removeAvatar(admin, path) {
   const { error } = await admin.storage.from(DOCTOR_AVATAR_BUCKET).remove([path]);
-  return error?.message ?? "";
+  return Boolean(error);
 }
 
 export async function POST(request) {
-  const requestOrigin = request.headers.get("origin");
-  if (!requestOrigin || requestOrigin !== new URL(request.url).origin) {
+  if (!sameOrigin(request)) {
     return jsonError("This request must come from the MediBridge doctor profile.", 403);
   }
 
+  try {
+    return await updateAvatar(request);
+  } catch {
+    return jsonError("Could not confirm the upload. Reload your profile before retrying.", 503);
+  }
+}
+
+async function updateAvatar(request) {
   const supabase = createClient(request);
   const {
     data: { user },
@@ -51,15 +59,13 @@ export async function POST(request) {
     return jsonError("Only doctors can update a public doctor photo.", 403);
   }
 
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > MAX_REQUEST_BYTES) {
-    return jsonError("The upload is too large. Doctor photos must be 5 MB or smaller.", 413);
-  }
-
   let formData;
   try {
-    formData = await request.formData();
-  } catch {
+    formData = await readForm(request, MAX_REQUEST_BYTES);
+  } catch (error) {
+    if (error instanceof RequestError && error.status === 413) {
+      return jsonError("The upload is too large. Doctor photos must be 5 MB or smaller.", 413);
+    }
     return jsonError("The photo upload could not be read. Please try again.", 400);
   }
 
@@ -79,11 +85,8 @@ export async function POST(request) {
   let admin;
   try {
     admin = createAdminClient();
-  } catch (error) {
-    return jsonError(
-      error instanceof Error ? error.message : "The server admin client is not configured.",
-      503,
-    );
+  } catch {
+    return jsonError("Photo uploads are not configured.", 503);
   }
 
   const { data: doctor, error: doctorError } = await admin
@@ -93,7 +96,7 @@ export async function POST(request) {
     .maybeSingle();
 
   if (doctorError) {
-    return jsonError(`We could not load your doctor profile: ${doctorError.message}`, 500);
+    return jsonError("We could not load your doctor profile.", 500);
   }
   if (!doctor) {
     return jsonError("Your doctor profile could not be found.", 404);
@@ -109,32 +112,27 @@ export async function POST(request) {
     });
 
   if (uploadError) {
-    return jsonError(`The photo could not be uploaded: ${uploadError.message}`, 500);
+    return jsonError("The photo could not be uploaded. Please try again.", 500);
   }
 
-  const { data: updatedDoctor, error: updateError } = await admin
+  const update = admin
     .from("doctors")
     .update({ avatar_path: avatarPath })
-    .eq("id", user.id)
+    .eq("id", user.id);
+  // Only replace the version we read, even when two tabs upload together.
+  const { data: updatedDoctor, error: updateError, status } = await (doctor.avatar_path
+    ? update.eq("avatar_path", doctor.avatar_path)
+    : update.is("avatar_path", null))
     .select("id")
     .maybeSingle();
 
+  if (updateError && (!status || status >= 500)) {
+    return jsonError("Could not confirm the upload. Reload your profile before retrying.", 502);
+  }
   if (updateError || !updatedDoctor) {
-    let cleanupNotice = "";
-    try {
-      const cleanupError = await removeAvatar(admin, avatarPath);
-      if (cleanupError) cleanupNotice = ` Uploaded file cleanup failed: ${cleanupError}`;
-    } catch (error) {
-      cleanupNotice = ` Uploaded file cleanup failed: ${
-        error instanceof Error ? error.message : "storage unavailable"
-      }`;
-    }
-    return jsonError(
-      `The photo could not be saved to your doctor profile: ${
-        updateError?.message ?? "doctor profile not found"
-      }.${cleanupNotice}`,
-      500,
-    );
+    const failed = await removeAvatar(admin, avatarPath).catch(() => true);
+    const reason = updateError ? "Could not save the photo." : "Your profile changed. Reload and try again.";
+    return jsonError(failed ? reason + " Photo cleanup failed." : reason, updateError ? 500 : 409);
   }
 
   let notice = "Profile photo updated. It is now used on your public doctor profile.";

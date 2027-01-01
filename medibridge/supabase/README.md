@@ -6,7 +6,7 @@
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`. The server and browser
    clients also accept `NEXT_PUBLIC_SUPABASE_ANON_KEY` for older projects. Set
    `SUPABASE_SERVICE_ROLE_KEY` from the project's API settings for server-side
-   doctor invitations and avatar updates; never expose or prefix this key with
+   doctor invitations, avatar updates, reservations and recovery review writes. Never expose or prefix this key with
    `NEXT_PUBLIC_`.
 2. In **Authentication → URL Configuration**, set the local Site URL to
    `http://localhost:3000` and add these to Redirect URLs:
@@ -40,10 +40,9 @@
    <a href="{{ .SiteURL }}/auth/callback#token_hash={{ .TokenHash }}&amp;type=signup">Confirm email</a>
    ```
 
-   Request fresh links after this change. PKCE codes from email redirects
-   cannot be exchanged in another tab. Google uses a popup so the initiating
+   Request fresh links after this change. Google uses a popup so the initiating
    tab can exchange its own code. Allow popups and keep the original tab open.
-   Sessions expire on full reload. No application cookies are used.
+   Supabase stores sessions in cookies shared by tabs on this origin.
 
    For Gmail custom SMTP, use
    `smtp.gmail.com`, port `587` (STARTTLS), the sending Gmail address as the
@@ -105,6 +104,19 @@ same migration twice in the SQL Editor.
     existing installation before applying. Do not replay an installed copy.
 11. `20270109000000_private_account_settings.sql` — owner-only preferences,
     details and private profile photo. Deploy before the new UI.
+
+12. `20270110000000_ambulances.sql` creates the ambulance directory.
+13. `20270110001000_ambulance_bookings.sql` creates the transport booking ledger.
+14. `20270110002000_admin_ambulance_writes.sql` adds admin fleet management.
+15. `20270110003000_ambulance_workflow.sql` enforces staff assignment and trip transitions.
+16. [Protect reviews and visit status](migrations/20270111000000_protect_reviews_and_visit_status.sql)
+    limits patient inserts to unreviewed or pending entries. Only the server
+    attaches generated reviews. Existing data stays unchanged. Past appointments
+    cannot be confirmed, declined or cancelled. Deploy the updated recovery route
+    with its server credential before applying this migration.
+
+The status query checks selected markers. Verify the four transport migrations
+separately against the migration history.
 
 Run [sql_editor_status.sql](sql_editor_status.sql) first and after changes.
 If either old version 20270108000000 was manually installed, compare the
@@ -195,6 +207,26 @@ appointment/check-in policies. The script rolls its test changes back. It
 impersonates users the same way PostgREST does, so it exercises the actual
 policies. It also verifies that admins cannot create doctors by changing a
 patient's role.
+
+For a fuller interface preview, [`demo_seed.sql`](./demo_seed.sql) adds
+fictional profiles, two approved demo doctors, future appointment requests and
+intakes, recovery check-ins, and private patient preferences. It requires two
+test patient accounts and two doctor accounts created through **Admin →
+Doctors**. Then replace the four email addresses at the top of the file before
+running it in the Supabase SQL Editor. Use only disposable test accounts: it
+changes their names and doctor details, replaces the selected doctors'
+availability, and overwrites the patients' saved preferences and private
+details. It is safe to rerun for the same accounts, but does not create users
+or change roles.
+
+Doctor directory searches also map the listed diagnosis labels to their
+specialties. These are search labels only: they do not diagnose patients or
+change the clinical recommendation flow.
+
+The demo seed deliberately leaves ambulance services and transport bookings
+empty: their phone numbers and map locations are actionable and should not be
+fabricated. It creates only future appointments because the database rejects
+past bookings. Do not use either seed file with production or real patient data.
 
 After applying the doctor onboarding and self-service avatar migrations, run
 [`check_doctor_onboarding.sql`](./check_doctor_onboarding.sql) in the SQL Editor.

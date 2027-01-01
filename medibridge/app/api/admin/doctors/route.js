@@ -1,3 +1,4 @@
+import { readForm, RequestError, sameOrigin } from "../../../../lib/request";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "../../../../lib/supabase/admin";
@@ -55,22 +56,18 @@ async function cleanup(admin, userId, invited, avatarPath) {
   if (avatarPath) {
     try {
       const { error } = await admin.storage.from(AVATAR_BUCKET).remove([avatarPath]);
-      if (error) errors.push(`photo cleanup failed: ${error.message}`);
-    } catch (error) {
-      errors.push(
-        `photo cleanup failed: ${error instanceof Error ? error.message : "storage unavailable"}`,
-      );
+      if (error) errors.push("photo cleanup failed");
+    } catch {
+      errors.push("photo cleanup failed");
     }
   }
 
   if (invited && userId) {
     try {
       const { error } = await admin.auth.admin.deleteUser(userId);
-      if (error) errors.push(`invite cleanup failed: ${error.message}`);
-    } catch (error) {
-      errors.push(
-        `invite cleanup failed: ${error instanceof Error ? error.message : "auth service unavailable"}`,
-      );
+      if (error) errors.push("invite cleanup failed");
+    } catch {
+      errors.push("invite cleanup failed");
     }
   }
 
@@ -78,8 +75,7 @@ async function cleanup(admin, userId, invited, avatarPath) {
 }
 
 export async function POST(request) {
-  const requestOrigin = request.headers.get("origin");
-  if (!requestOrigin || requestOrigin !== new URL(request.url).origin) {
+  if (!sameOrigin(request)) {
     return jsonError("This request must come from the MediBridge admin page.", 403);
   }
 
@@ -91,15 +87,13 @@ export async function POST(request) {
   }
   if (authorization.response) return authorization.response;
 
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > MAX_REQUEST_BYTES) {
-    return jsonError("The upload is too large. Doctor photos must be 5 MB or smaller.", 413);
-  }
-
   let formData;
   try {
-    formData = await request.formData();
-  } catch {
+    formData = await readForm(request, MAX_REQUEST_BYTES);
+  } catch (error) {
+    if (error instanceof RequestError && error.status === 413) {
+      return jsonError("The upload is too large. Doctor photos must be 5 MB or smaller.", 413);
+    }
     return jsonError("The doctor form could not be read. Please try again.", 400);
   }
 
@@ -169,28 +163,18 @@ export async function POST(request) {
   let admin;
   try {
     admin = createAdminClient();
-  } catch (error) {
-    return jsonError(
-      error instanceof Error ? error.message : "The server admin client is not configured.",
-      503,
-    );
+  } catch {
+    return jsonError("Doctor onboarding is not configured.", 503);
   }
 
   let lookupResult;
   try {
     lookupResult = await admin.rpc("admin_find_auth_user_id", { target_email: email });
-  } catch (error) {
-    return jsonError(
-      `Could not check for an existing account: ${
-        error instanceof Error ? error.message : "database unavailable"
-      }`,
-      502,
-    );
+  } catch {
+    return jsonError("Could not check for an existing account. Try again later.", 502);
   }
   const { data: existingUserId, error: lookupError } = lookupResult;
-  if (lookupError) {
-    return jsonError(`Could not check for an existing account: ${lookupError.message}`, 500);
-  }
+  if (lookupError) return jsonError("Could not check for an existing account. Try again later.", 502);
 
   let userId = existingUserId;
   let invitationSent = false;
@@ -245,26 +229,21 @@ export async function POST(request) {
     }
     previousAvatarPath = existingDoctor?.avatar_path ?? null;
   } else {
-    const redirectTo = new URL("/auth/confirm", request.url);
+    const redirectTo = new URL("/auth/confirm", request.headers.get("origin"));
     let inviteResult;
     try {
       inviteResult = await admin.auth.admin.inviteUserByEmail(email, {
         data: { full_name: fullName },
         redirectTo: redirectTo.toString(),
       });
-    } catch (error) {
-      return jsonError(
-        `Could not send the doctor invitation: ${
-          error instanceof Error ? error.message : "auth service unavailable"
-        }`,
-        502,
-      );
+    } catch {
+      return jsonError("Could not confirm the invitation. Check the account before retrying.", 502);
     }
     const { data, error } = inviteResult;
 
     if (error) {
-      const status = error.code === "email_exists" ? 409 : 502;
-      return jsonError(`Could not send the doctor invitation: ${error.message}`, status);
+      if (error.code === "email_exists") return jsonError("This account already exists. Refresh and try again.", 409);
+      return jsonError("Could not send the doctor invitation. Check the email and try again later.", 502);
     }
     if (!data.user?.id) {
       return jsonError("Supabase did not return the invited account. Please try again.", 502);
@@ -292,7 +271,7 @@ export async function POST(request) {
     if (uploadError) {
       const cleanupErrors = await cleanup(admin, userId, invitationSent, avatarPath);
       return jsonError(
-        `The photo could not be uploaded: ${uploadError.message}${
+        `The photo could not be uploaded.${
           cleanupErrors.length ? `; ${cleanupErrors.join("; ")}` : ""
         }`,
         500,
@@ -318,20 +297,19 @@ export async function POST(request) {
       doctor_approved: approved,
       doctor_avatar_path: avatarPath,
     });
-  } catch (error) {
-    const cleanupErrors = await cleanup(admin, userId, invitationSent, avatarPath);
-    return jsonError(
-      `Doctor profile setup failed: ${
-        error instanceof Error ? error.message : "database unavailable"
-      }${cleanupErrors.length ? ` Cleanup issue: ${cleanupErrors.join("; ")}` : ""}`,
-      502,
-    );
+  } catch {
+    // A lost response can follow a committed RPC. Never delete the account
+    // or its photo when the outcome is unknown.
+    return jsonError("Could not confirm the save. Check the doctor directory before retrying.", 502);
   }
-  const { data: created, error: createError } = createResult;
+  const { data: created, error: createError, status } = createResult;
+  if (createError && (!status || status >= 500)) {
+    return jsonError("Could not confirm the save. Check the doctor directory before retrying.", 502);
+  }
 
   if (createError || created !== true) {
     const cleanupErrors = await cleanup(admin, userId, invitationSent, avatarPath);
-    const reason = createError?.message ?? "The doctor profile was not saved.";
+    const reason = "The doctor profile was not saved. Check the required fields and availability.";
     return jsonError(
       `${reason}${
         invitationSent
@@ -343,7 +321,7 @@ export async function POST(request) {
   }
 
   let photoNotice = "";
-  if (avatarPath && previousAvatarPath && previousAvatarPath !== avatarPath) {
+  if (avatarPath && previousAvatarPath?.startsWith(`${userId}/`) && previousAvatarPath !== avatarPath) {
     try {
       const { error } = await admin.storage
         .from(AVATAR_BUCKET)

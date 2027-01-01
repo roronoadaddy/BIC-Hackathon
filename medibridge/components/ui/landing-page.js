@@ -9,6 +9,27 @@ import Mascot from "./mascot";
 import styles from "./landing-page.module.css";
 import { createClient } from "../../lib/supabase/client";
 
+const DASHBOARD_CACHE = "medibridge-dashboard";
+
+function readDashboardCache() {
+  try {
+    const role = window.sessionStorage.getItem(DASHBOARD_CACHE);
+    return ["patient", "doctor", "emergency", "admin"].includes(role)
+      ? `/${role}/dashboard`
+      : "/patient/dashboard";
+  } catch {
+    return "/patient/dashboard";
+  }
+}
+
+function writeDashboardCache(href) {
+  try {
+    window.sessionStorage.setItem(DASHBOARD_CACHE, href.split("/")[1] || "patient");
+  } catch {
+    // Session storage is optional; the live role lookup still works.
+  }
+}
+
 const navigation = [
   { label: "Why MediBridge", href: "#why" },
   { label: "Services", href: "#services" },
@@ -141,7 +162,7 @@ function DashboardPreview() {
           ["pulse", "Recovery", "/patient/recovery"],
           ["ambulance", "Emergency", "/patient/emergency"],
         ].map(([icon, label, path]) => (
-          <Link key={path} className="flex min-h-14 items-center gap-2 rounded-xl border border-line p-3 font-bold hover:bg-paper" href={path}>
+          <Link prefetch={false} key={path} className="flex min-h-14 items-center gap-2 rounded-xl border border-line p-3 font-bold hover:bg-paper" href={path}>
             <Icon name={icon} size={18} />{label}
           </Link>
         ))}
@@ -211,36 +232,49 @@ export default function LandingPage() {
 
   useEffect(() => {
     const supabase = createClient();
-    let active = true;
-    const resolveSession = async (session) => {
-      if (!active) return;
+    let revision = 0;
+    let resolved = false;
+
+    async function resolveRole(session) {
+      const current = ++revision;
       if (!session?.user) {
+        resolved = true;
         setAuthState("signed-out");
+        try {
+          window.sessionStorage.removeItem(DASHBOARD_CACHE);
+        } catch {
+          // Session storage is optional.
+        }
         return;
       }
-      const { data: profile, error } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", session.user.id)
-        .maybeSingle();
-      if (!active) return;
-      if (error) console.error("Could not load the signed-in dashboard role.");
-      setDashboardHref(["admin", "doctor", "emergency"].includes(profile?.role) ? "/" + profile.role + "/dashboard" : "/patient/dashboard");
+
+      const cachedHref = readDashboardCache();
+      resolved = true;
+      setDashboardHref(cachedHref);
       setAuthState("signed-in");
-    };
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (error) {
-        console.error("Could not read the current session.");
-        if (active) setAuthState("signed-out");
-        return;
-      }
-      resolveSession(data.session);
+
+      queueMicrotask(async () => {
+        const { data } = await supabase.from("profiles").select("role")
+          .eq("id", session.user.id).maybeSingle();
+        if (current !== revision) return;
+        const role = ["admin", "doctor", "emergency", "patient"].includes(data?.role)
+          ? data.role
+          : "patient";
+        const href = `/${role}/dashboard`;
+        setDashboardHref(href);
+        writeDashboardCache(href);
+      });
+    }
+
+    void supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!resolved) void resolveRole(session);
     });
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      resolveSession(session);
+      void resolveRole(session);
     });
     return () => {
-      active = false;
+      revision++;
       subscription.unsubscribe();
     };
   }, []);
@@ -268,11 +302,19 @@ export default function LandingPage() {
               </>
             )}
           </div>
-          <details className="relative sm:hidden">
+          <details className="relative sm:hidden"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary").focus();
+              }
+            }}>
             <summary aria-label="Open menu" className="grid size-11 cursor-pointer list-none place-items-center rounded-xl border border-line">
               <Icon name="settings" />
             </summary>
-            <nav aria-label="Mobile primary" className="absolute right-0 mt-2 grid w-56 gap-1 rounded-xl border border-line bg-white p-2 shadow-xl">
+            <nav aria-label="Mobile primary" onClick={(event) => {
+              if (event.target.closest("a")) event.currentTarget.closest("details").open = false;
+            }} className="absolute right-0 mt-2 grid w-56 gap-1 rounded-xl border border-line bg-white p-2 shadow-xl">
               {navigation.map((item) => (
                 <a className="rounded-lg px-3 py-3 text-sm font-bold hover:bg-paper" href={item.href} key={item.href}>{item.label}</a>
               ))}
@@ -300,7 +342,7 @@ export default function LandingPage() {
                 Care that stays connected.
               </h1>
               <p className="mt-6 max-w-[52ch] text-[16px] leading-relaxed text-muted">
-                Understand a report, find the right doctor, book a visit and keep your recovery connected—without the usual confusion.
+                Find a doctor in Nepal, request an appointment and track your recovery. Get plain-language explanations of medical reports and prescriptions.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button className="rounded-xl px-6" href="/register">Get started <Icon name="arrow" size={17} /></Button>
@@ -413,7 +455,7 @@ export default function LandingPage() {
                     <li className="flex gap-3" key={item}><Icon className="shrink-0 text-mint" name="check" size={18} />{item}</li>
                   ))}
                 </ul>
-                <Button className="mt-8 rounded-xl" href="/patient/dashboard">Patient dashboard <Icon name="arrow" size={17} /></Button>
+                <Button className="mt-8 rounded-xl" prefetch={false} href="/patient/dashboard">Patient dashboard <Icon name="arrow" size={17} /></Button>
               </article>
               <article data-reveal="right" className="rounded-3xl border border-line bg-white p-7 sm:p-10">
                 <span className="grid size-12 place-items-center rounded-xl bg-mist text-deep"><Icon name="doctors" /></span>
@@ -424,7 +466,7 @@ export default function LandingPage() {
                     <li className="flex gap-3" key={item}><Icon className="shrink-0 text-deep" name="check" size={18} />{item}</li>
                   ))}
                 </ul>
-                <Button className="mt-8 rounded-xl" href="/doctor/dashboard" kind="outline">Doctor dashboard <Icon name="arrow" size={17} /></Button>
+                <Button className="mt-8 rounded-xl" prefetch={false} href="/doctor/dashboard" kind="outline">Doctor dashboard <Icon name="arrow" size={17} /></Button>
               </article>
             </div>
           </div>
@@ -494,7 +536,7 @@ export default function LandingPage() {
               </h2>
             </div>
             <div data-reveal className="flex flex-wrap gap-3">
-              <Button className="rounded-xl" href="/patient/dashboard">Patient dashboard <Icon name="arrow" size={17} /></Button>
+              <Button className="rounded-xl" prefetch={false} href="/patient/dashboard">Patient dashboard <Icon name="arrow" size={17} /></Button>
               <Button className="rounded-xl border-white/30! bg-transparent! text-white! hover:bg-white/10!" href="/register" kind="outline">Create an account</Button>
             </div>
           </div>
@@ -514,7 +556,7 @@ export default function LandingPage() {
               ))}
               <Link className="text-sm font-bold text-muted hover:text-ink" href="/login">Log in</Link>
               <Link className="text-sm font-bold text-muted hover:text-ink" href="/register">Get started</Link>
-              <Link className="text-sm font-bold text-muted hover:text-ink" href="/patient/help">Help & support</Link>
+              <Link className="text-sm font-bold text-muted hover:text-ink" prefetch={false} href="/patient/help">Help & support</Link>
             </nav>
           </div>
           <div data-reveal className="mt-10 flex flex-wrap justify-between gap-4 border-t border-line pt-6 text-sm text-muted">

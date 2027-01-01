@@ -83,7 +83,7 @@ export default function PasswordRecoveryForm() {
       </form>
       <p className="mt-5 font-bold">
         Remember your password?{" "}
-        <Link className="text-deep hover:underline" href="/login">
+        <Link className="text-deep underline underline-offset-2" href="/login">
           Log in
         </Link>
       </p>

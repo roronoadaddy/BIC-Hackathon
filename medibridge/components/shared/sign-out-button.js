@@ -23,10 +23,22 @@ export function SessionButton({ className, signOut }) {
     setPending(true);
     setError("");
     try {
-      const result = await signOut();
-      if (result?.error) throw result.error;
+      await signOut();
       window.location.replace("/");
     } catch {
+      // Signing out is safety-critical. If a provider call fails, clear the
+      // browser's cached session and leave the protected workspace.
+      try {
+        for (const cookie of document.cookie.split(";")) {
+          const name = cookie.split("=")[0]?.trim();
+          if (name?.startsWith("sb-")) {
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+          }
+        }
+        window.sessionStorage.removeItem("medibridge-dashboard");
+      } catch {
+        // The redirect below is still the last-resort logout boundary.
+      }
       setError("Could not sign out. Please try again.");
       setPending(false);
     }

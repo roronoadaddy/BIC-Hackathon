@@ -183,6 +183,7 @@ export default function AmbulanceFinder() {
 
   return (
     <>
+      <h1 className="sr-only">Emergency assistance</h1>
       <section className="mb-4 grid gap-2 rounded-2xl border border-rose bg-[#ffe2ec] p-4 sm:p-5">
         <Button className="min-h-14 w-full text-[15px]" href="tel:102" kind="danger">
           <Icon name="ambulance" size={19} /> Call 102 Ambulance

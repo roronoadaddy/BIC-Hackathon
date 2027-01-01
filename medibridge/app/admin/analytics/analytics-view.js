@@ -142,7 +142,7 @@ function buildReport(profiles, doctors, appointments, today, range) {
 
 function csvCell(value) {
   const text = String(value ?? "");
-  const safeText = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  const safeText = /^(?:[\t\r\n]|\s*[=+\-@])/u.test(text) ? `'${text}` : text;
   return `"${safeText.replaceAll('"', '""')}"`;
 }
 

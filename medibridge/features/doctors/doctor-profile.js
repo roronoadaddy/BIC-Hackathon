@@ -13,7 +13,7 @@ export default function DoctorProfile({ doctorId }) {
   const doctor = doctorById(doctorId);
   const days = doctor ? bookableDays(doctor, today) : [];
   const searchTerms = [
-    ...new Set(doctor?.keywords?.split(/[,\s]+/).filter(Boolean) ?? []),
+    ...new Set(doctor?.keywords?.split(",").map((term) => term.trim()).filter(Boolean) ?? []),
   ];
 
   if (!doctor) {
@@ -55,7 +55,7 @@ export default function DoctorProfile({ doctorId }) {
         </p>
         {searchTerms.length > 0 && (
           <div>
-            <p className="mb-2 text-sm font-bold">Areas of care</p>
+            <p className="mb-2 text-sm font-bold">Specialty search labels</p>
             <ul className="flex flex-wrap gap-2">
               {searchTerms.map((term) => (
                 <li className="rounded-full bg-mist px-3 py-1 text-sm font-semibold" key={term}>
@@ -63,6 +63,9 @@ export default function DoctorProfile({ doctorId }) {
                 </li>
               ))}
             </ul>
+            <p className="mt-2 text-xs text-muted">
+              Search labels only; they are not diagnoses or medical advice.
+            </p>
           </div>
         )}
         {!days.length && <p className="font-bold">This doctor has no available booking days.</p>}

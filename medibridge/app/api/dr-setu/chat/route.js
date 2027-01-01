@@ -1,3 +1,5 @@
+import { minimumUrgency } from "../../../../lib/ai/recovery-safety";
+import { readJson, RequestError, sameOrigin } from "../../../../lib/request";
 import { createGeminiClient } from "../../../../lib/ai/gemini";
 import {
   DR_SETU_KNOWLEDGE,
@@ -7,6 +9,10 @@ import {
 } from "../../../../lib/ai/dr-setu-knowledge";
 
 const GEMINI_MODEL = process.env.GEMINI_CHAT_MODEL || "gemini-3.5-flash-lite";
+
+// Bound concurrent public model calls per process. The local guide remains usable.
+let activeChats = 0;
+const MAX_ACTIVE_CHATS = 6;
 
 const INTENTS = {
   report: {
@@ -83,20 +89,6 @@ function localResponse(message, history = []) {
     .map((item) => item.content)
     .join(" ");
   const context = normalize(recent);
-  const emergencyRedFlags =
-    normalized.includes("chest pain") ||
-    normalized.includes("cannot breathe") ||
-    normalized.includes("can't breathe") ||
-    normalized.includes("unconscious") ||
-    normalized.includes("severe bleeding") ||
-    normalized.includes("stroke") ||
-    normalized.includes("anaphylaxis");
-  if (emergencyRedFlags) {
-    return {
-      answer: "This may be an emergency. Call 102 now in Nepal. If safe, have someone stay with you and move to a nearby emergency department.",
-      action: ROUTE_ACTIONS.emergency,
-    };
-  }
   if (
     normalized.includes("headache") ||
     normalized.includes("fever") ||
@@ -149,21 +141,31 @@ function localResponse(message, history = []) {
 
 export async function POST(request) {
   try {
-    if (request.headers.get("origin") !== new URL(request.url).origin) {
+    if (!sameOrigin(request)) {
       return Response.json({ error: "Use MediBridge chat." }, { status: 403 });
     }
-    if (Number(request.headers.get("content-length")) > 48000) {
-      return Response.json({ error: "Message too long." }, { status: 413 });
-    }
-    const { messages } = await request.json().catch(() => null) ?? {};
+    const { messages } = await readJson(request, 48000) ?? {};
     if (!Array.isArray(messages) || messages.length > 12 ||
         messages.some(m => !["user", "assistant"].includes(m?.role) ||
           typeof m.content !== "string" || m.content.length > 3000)) {
       return Response.json({ error: "Use a shorter message." }, { status: 400 });
     }
-    const userMessage = [...messages].reverse().find((item) => item.role === "user")?.content?.trim();
+    const last = messages.at(-1);
+    const userMessage = last?.role === "user" && last.content.trim();
     if (!userMessage) return Response.json({ error: "Message is required." }, { status: 400 });
 
+    // Reuse the existing recovery guard before contacting any external model.
+    if (minimumUrgency({ notes: userMessage }) === "emergency" || /anaphylaxis/i.test(userMessage)) {
+      return Response.json({
+        answer: "This may be an emergency. Call 102 now in Nepal. If safe, have someone stay with you and move to a nearby emergency department.",
+        action: ROUTE_ACTIONS.emergency,
+        mode: "offline",
+      });
+    }
+
+    if (activeChats >= MAX_ACTIVE_CHATS) {
+      return Response.json({ ...localResponse(userMessage, messages), mode: "offline" });
+    }
     let client;
     try {
       client = createGeminiClient("GEMINI_API_KEY_1");
@@ -176,6 +178,7 @@ export async function POST(request) {
     }
 
     let response;
+    activeChats++;
     try {
       response = await client.models.generateContent({
         model: GEMINI_MODEL,
@@ -184,7 +187,7 @@ export async function POST(request) {
           parts: [{ text: content }],
         })),
         config: {
-          abortSignal: AbortSignal.timeout(15000),
+          abortSignal: AbortSignal.any([request.signal, AbortSignal.timeout(15000)]),
           temperature: 0.25,
           maxOutputTokens: 180,
           systemInstruction:
@@ -200,6 +203,8 @@ Use the clinical reasoning level for medical questions. Use the website knowledg
         mode: "offline",
         notice: "Live AI is temporarily unavailable. Dr.Setu switched to the local care guide.",
       });
+    } finally {
+      activeChats--;
     }
 
     const answer = response?.text?.trim();
@@ -216,7 +221,8 @@ Use the clinical reasoning level for medical questions. Use the website knowledg
       mode: "live",
       action: actionKey ? ROUTE_ACTIONS[actionKey] : null,
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof RequestError) return Response.json({ error: error.message }, { status: error.status });
     return Response.json({ error: "Dr.Setu could not answer right now. Please try again." }, { status: 500 });
   }
 }

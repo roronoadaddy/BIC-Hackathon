@@ -1,5 +1,6 @@
+import { readForm, RequestError, sameOrigin } from "../request";
 import { createClient, hasPatientRole } from "../supabase/server";
-import { explainDocument, httpError } from "./explain";
+import { explainDocument } from "./explain";
 import {
   CONTEXT_FIELDS, DOCUMENT_LANGUAGES, contextLimit, documentFilesError,
   documentMimeType, matchesDocumentSignature, MAX_DOCUMENT_BYTES,
@@ -11,42 +12,9 @@ function json(body, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-async function readForm(request) {
-  if (!request.headers.get("content-type")?.startsWith("multipart/form-data;")) {
-    throw httpError(415, "Send the document as a file upload.");
-  }
-  if (Number(request.headers.get("content-length")) > MAX_REQUEST_BYTES) {
-    throw httpError(413, "Choose a PDF, JPG or PNG up to 10 MB.");
-  }
-  const reader = request.body?.getReader();
-  if (!reader) throw httpError(400, "Choose a document first.");
-  const chunks = [];
-  let length = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      length += value.byteLength;
-      if (length > MAX_REQUEST_BYTES) {
-        await reader.cancel();
-        throw httpError(413, "Choose a PDF, JPG or PNG up to 10 MB.");
-      }
-      chunks.push(value);
-    }
-    return await new Response(Buffer.concat(chunks), {
-      headers: { "Content-Type": request.headers.get("content-type") },
-    }).formData();
-  } catch (error) {
-    if (error.status === 413) throw error;
-    throw httpError(400, "We could not read the upload. Please select the file again.");
-  } finally {
-    reader.releaseLock();
-  }
-}
-
 export async function handleDocumentExplanation(request, kind) {
   // Verify the signed-in user and the submitting origin before reading a file.
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
+  if (!sameOrigin(request)) {
     return json({ error: "Upload documents from the MediBridge page." }, 403);
   }
   try {
@@ -61,7 +29,7 @@ export async function handleDocumentExplanation(request, kind) {
       return json({ error: "We could not verify your session. Try again shortly." }, 503);
     }
 
-    const form = await readForm(request);
+    const form = await readForm(request, MAX_REQUEST_BYTES);
     if (form.get("consent") !== "true") {
       return json({ error: "Confirm that this document may be sent to Google Gemini." }, 400);
     }
@@ -97,6 +65,10 @@ export async function handleDocumentExplanation(request, kind) {
     const explanation = await explainDocument({ kind, documents, language, context, signal: request.signal });
     return json({ explanation, kind, source: "gemini" });
   } catch (error) {
+    if (error instanceof RequestError) {
+      return json({ error: error.status === 413 ? "Choose a PDF, JPG or PNG up to 10 MB." :
+        "We could not read the upload. Please select the file again." }, error.status);
+    }
     // Never return or log raw provider errors, document contents or credentials.
     const status = [400, 413, 415, 429, 502, 503, 504].includes(error.status) ? error.status : 500;
     return json({ error: status === 500 ? "We could not explain this document. Please try again." : error.message }, status);

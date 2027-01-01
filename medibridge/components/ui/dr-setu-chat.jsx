@@ -26,6 +26,21 @@ export default function DrSetuChat({ aboveMobileNav = false }) {
     },
   ]);
   const endRef = useRef(null);
+  const inputRef = useRef(null);
+  const launcher = useRef(null);
+  const returnFocus = useRef(null);
+
+  useEffect(() => {
+    if (open) {
+      returnFocus.current = document.activeElement;
+      inputRef.current?.focus({ preventScroll: true });
+    } else if (returnFocus.current) {
+      const previous = returnFocus.current;
+      const target = previous.isConnected && previous !== document.body ? previous : launcher.current;
+      target?.focus({ preventScroll: true });
+      returnFocus.current = null;
+    }
+  }, [open]);
   const [authenticated, setAuthenticated] = useState(() =>
     typeof window !== "undefined" &&
     /^\/(patient|doctor|emergency|admin)(\/|$)/.test(window.location.pathname),
@@ -41,14 +56,16 @@ export default function DrSetuChat({ aboveMobileNav = false }) {
   }, [messages, loading]);
 
   useEffect(() => {
-    createClient().auth.getSession().then(({ data }) => {
-      if (data.session) setAuthenticated(true);
+    const { data: { subscription } } = createClient().auth.onAuthStateChange((_event, session) => {
+      setAuthenticated(Boolean(session));
     });
+    return () => subscription.unsubscribe();
   }, []);
 
   const send = useCallback(async (text) => {
     const content = text?.trim();
     if (!content || loading) return;
+    inputRef.current?.focus({ preventScroll: true });
     const nextMessages = [...messages, { role: "user", content }];
     setMessages(nextMessages);
     setInput("");
@@ -60,7 +77,9 @@ export default function DrSetuChat({ aboveMobileNav = false }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: AbortSignal.timeout(20000),
-        body: JSON.stringify({ messages: nextMessages.slice(-12) }),
+        body: JSON.stringify({
+          messages: nextMessages.slice(-12).map(({ role, content }) => ({ role, content })),
+        }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Dr.Setu could not answer.");
@@ -83,14 +102,14 @@ export default function DrSetuChat({ aboveMobileNav = false }) {
         },
       ]);
       setMode("offline");
-      setNotice(error.message);
+      setNotice(error.name === "TimeoutError" ? "The request timed out." : "");
     } finally {
       setLoading(false);
     }
   }, [loading, messages]);
 
   const navigate = useCallback((action) => {
-    if (!action?.href) return;
+    if (!/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(action?.href)) return;
     const targetRole = action.href.match(/^\/(patient|doctor|emergency|admin)(\/|$)/)?.[1];
     if (targetRole && currentRole && currentRole !== targetRole) {
       setMessages((current) => [
@@ -130,7 +149,9 @@ export default function DrSetuChat({ aboveMobileNav = false }) {
   return (
     <div className={`fixed right-4 bottom-(--chat-bottom) z-[70] sm:right-6 ${bottomInset}`}>
       {open && (
-        <div className="mb-3 flex h-[min(600px,calc(100dvh-4rem))] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-[0_24px_70px_rgba(20,35,59,.22)]">
+        <div role="dialog" aria-label="Dr.Setu chat"
+          onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}
+          className="mb-3 flex h-[min(600px,calc(100dvh-var(--chat-bottom)-1.5rem))] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-[0_24px_70px_rgba(20,35,59,.22)]">
           <div className="flex items-center gap-3 border-b border-line bg-mist px-4 py-3">
             <div className="guide-mascot grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-white">
               <Mascot controls={false} interactive={false} size={58} />
@@ -149,7 +170,7 @@ export default function DrSetuChat({ aboveMobileNav = false }) {
           <div aria-live="polite" className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-paper p-4">
             {messages.map((message, index) => (
               <div className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`} key={`${message.role}-${index}`}>
-                <div className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${message.role === "user" ? "rounded-br-md bg-ink text-white" : "rounded-bl-md border border-line bg-white text-ink"}`}>
+                <div className={`max-w-[88%] wrap-anywhere rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${message.role === "user" ? "rounded-br-md bg-ink text-white" : "rounded-bl-md border border-line bg-white text-ink"}`}>
                   <p>{message.content}</p>
                   {message.action && (
                     <button
@@ -173,7 +194,7 @@ export default function DrSetuChat({ aboveMobileNav = false }) {
           </div>
 
           {messages.length === 1 && (
-            <div className="grid gap-2 border-t border-line bg-white p-3">
+            <div className="grid max-h-[30%] gap-2 overflow-y-auto border-t border-line bg-white p-3">
               {QUICK_PROMPTS.map((prompt) => (
                 <button className="rounded-xl bg-mist px-3 py-2.5 text-left text-xs font-bold text-ink hover:bg-[#d9f4ee]" onClick={() => send(prompt)} type="button" key={prompt}>
                   {prompt}
@@ -185,7 +206,7 @@ export default function DrSetuChat({ aboveMobileNav = false }) {
           <p className="bg-white px-3 py-1 text-xs text-muted">Messages may go to Google Gemini. Omit private information. AI can make mistakes. Call 102 in an emergency.</p>
           <form className="flex gap-2 border-t border-line bg-white p-3" onSubmit={submit}>
             <input
-              aria-label="Message Dr.Setu" maxLength={1200}
+              ref={inputRef} aria-label="Message Dr.Setu" maxLength={1200}
               className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 text-sm text-ink outline-none focus:border-deep"
               onChange={(event) => setInput(event.target.value)}
               placeholder="Ask Dr.Setu..."
@@ -200,7 +221,7 @@ export default function DrSetuChat({ aboveMobileNav = false }) {
 
       {!open && (
         <button
-          aria-label="Open Dr.Setu chat"
+          ref={launcher} aria-label="Open Dr.Setu chat"
           className="grid size-[84px] place-items-center rounded-full border-4 border-white bg-mist p-2 shadow-[0_14px_35px_rgba(20,35,59,.18)]"
           onClick={() => setOpen(true)}
           type="button"

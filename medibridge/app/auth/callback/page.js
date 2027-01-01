@@ -48,7 +48,14 @@ export default function AuthCallback() {
     verify().catch(() => setFailed(true));
   }, [router]);
 
-  return <main className="p-8" role="status">{failed
-    ? <>Invalid or expired link. <Link href="/login">Return to login</Link></>
-    : "Verifying your account…"}</main>;
+  return (
+    <main className="p-8">
+      <h1 className="sr-only">Account verification</h1>
+      <p role="status">
+        {failed
+          ? <>Invalid or expired link. <Link className="underline" href="/login">Return to login</Link></>
+          : "Verifying your account…"}
+      </p>
+    </main>
+  );
 }

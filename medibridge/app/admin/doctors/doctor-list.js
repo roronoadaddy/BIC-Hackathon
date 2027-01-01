@@ -251,10 +251,10 @@ export default function DoctorList() {
 
           <div className="flex flex-wrap items-center gap-3">
             <Button disabled={creating} type="submit">
-              {creating ? "Creating doctor..." : "Create doctor and send invite"}
+              {creating ? "Saving doctor…" : "Save doctor profile"}
             </Button>
             <span className="text-xs text-muted">
-              New accounts receive a password setup link by email.
+              Only new accounts receive an invitation by email.
             </span>
           </div>
         </form>

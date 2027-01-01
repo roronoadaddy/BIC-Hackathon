@@ -162,6 +162,49 @@ begin
   end if;
 end $$;
 
+-- A new check-in can request a review. Only the server can attach the result.
+do $$
+declare
+  entry_id uuid;
+begin
+  insert into public.check_ins (patient_id, pain, notes, ai_review)
+  values (auth.uid(), 2, 'Policy check', '{"status":"pending","language":"en","details":{}}')
+  returning id into entry_id;
+  perform set_config('medibridge.test_check_in', entry_id::text, true);
+  raise notice 'PASS  patient submitted a pending check-in';
+
+  if has_column_privilege(current_user, 'public.check_ins', 'ai_review', 'UPDATE') then
+    raise warning 'FAIL  patient can overwrite the review column';
+  else
+    raise notice 'PASS  patient cannot overwrite generated reviews';
+  end if;
+
+  begin
+    insert into public.check_ins (patient_id, pain, notes, ai_review)
+    values (auth.uid(), 2, 'Policy check', '{"status":"review","language":"en","details":{}}');
+    raise warning 'FAIL  patient submitted a completed review';
+  exception when insufficient_privilege then
+    raise notice 'PASS  patient cannot submit a completed review';
+  end;
+end $$;
+
+reset role;
+set local role service_role;
+do $$
+begin
+  update public.check_ins set ai_review = '{"status":"review"}'
+  where id = current_setting('medibridge.test_check_in')::uuid
+    and patient_id = current_setting('medibridge.patient')::uuid
+    and ai_review ->> 'status' = 'pending';
+  if found then
+    raise notice 'PASS  server attached the review to the pending submission';
+  else
+    raise warning 'FAIL  server could not save the review';
+  end if;
+end $$;
+reset role;
+set local role authenticated;
+
 -- Cannot promote themselves by editing their own row.
 do $$
 begin

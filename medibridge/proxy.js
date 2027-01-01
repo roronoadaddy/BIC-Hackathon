@@ -34,6 +34,7 @@ export async function proxy(request) {
       : NextResponse.next({ request });
     for (const { name, value, options } of changed) response.cookies.set(name, value, options);
     response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
   } catch {
     return unavailable();

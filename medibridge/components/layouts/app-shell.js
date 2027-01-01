@@ -61,13 +61,11 @@ export default function AppShell({ section, children }) {
   const title = current ? current.label : section.portal;
   const accountName = me?.full_name || "Your account";
   const settingsHref = section.preferences.find(item => item.icon === "settings")?.href;
-  const helpHref =
-    section.preferences.find((item) => item.icon === "help")?.href ?? "/patient/help";
-  const personalizationHref =
-    section.preferences.find((item) => item.icon === "spark")?.href ??
-    (isDoctor ? "/doctor/personalization" : "/patient/personalization");
-  const pendingRequests = appointments.filter((item) => item.status === "Pending").length;
-  const next = appointments.filter((item) => item.status === "Confirmed")[0];
+  const helpHref = section.preferences.find((item) => item.icon === "help")?.href;
+  const personalizationHref = section.preferences.find((item) => item.icon === "spark")?.href;
+  const appointmentsHref = section.items.find((item) => item.href.endsWith("/appointments"))?.href;
+  const pendingRequests = appointments.filter((item) => item.upcoming && item.status === "Pending").length;
+  const next = appointments.find((item) => item.upcoming && item.status === "Confirmed");
   const ready = status === "ready" && me;
   const showChat = ready && pathname === "/patient/dashboard";
   const storedProfilePhoto = isDoctor ? myDoctor?.avatarUrl : me?.photo;
@@ -174,21 +172,24 @@ export default function AppShell({ section, children }) {
               <Icon name="calendar" size={17} />
               {dayLabel(0, { weekday: "long", month: "short", day: "numeric" })}
             </span>
-            <button
-              aria-expanded={notifications}
-              aria-label="Notifications"
-              className={`${card} relative grid size-11 place-items-center hover:bg-paper`}
-              onClick={() => {
-                setNotifications(!notifications);
-                setUnread(false);
-              }}
-              type="button"
-            >
-              <Icon name="bell" />
-              {unread && ready && (
-                <span className="absolute top-2 right-2 size-2 rounded-full bg-[#167d9c] ring-2 ring-white" />
-              )}
-            </button>
+            {appointmentsHref && ready && (
+              <button
+                aria-expanded={notifications}
+                aria-label="Notifications"
+                className={`${card} relative grid size-11 place-items-center hover:bg-paper`}
+                onClick={() => {
+                  setAccountMenu(false);
+                  setNotifications(!notifications);
+                  setUnread(false);
+                }}
+                type="button"
+              >
+                <Icon name="bell" />
+                {unread && (isDoctor ? pendingRequests > 0 : next) && (
+                  <span className="absolute top-2 right-2 size-2 rounded-full bg-[#167d9c] ring-2 ring-white" />
+                )}
+              </button>
+            )}
             <button
               aria-label={`${initialsOf(accountName)} · ${section.role} account settings`}
               aria-expanded={accountMenu}
@@ -203,7 +204,7 @@ export default function AppShell({ section, children }) {
               <Icon name="down" size={16} className={menu.arrow} />
             </button>
           </div>
-          {notifications && (
+          {notifications && appointmentsHref && ready && (
             <section
               aria-label="Notifications panel"
               className={`${card} absolute top-[66px] right-4 z-20 w-[min(320px,calc(100%-2rem))] p-4 shadow-sm`}
@@ -218,7 +219,7 @@ export default function AppShell({ section, children }) {
               </p>
               <Link
                 className={link}
-                href={isDoctor ? "/doctor/appointments" : "/patient/appointments"}
+                href={appointmentsHref}
               >
                 Open appointments <Icon name="arrow" size={16} />
               </Link>

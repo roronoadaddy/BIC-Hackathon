@@ -73,7 +73,7 @@ export function AppointmentCard({ appointment, viewer, compact = false }) {
       {busy && <p role="status">Saving decision…</p>}
       {!compact && (
         <div className="mt-4 flex flex-wrap gap-2">
-          {isDoctor && appointment.status === "Pending" && (
+          {isDoctor && appointment.upcoming && appointment.status === "Pending" && (
             <>
               <Button disabled={busy} onClick={() => decide("Confirmed")}>
                 Accept
@@ -88,7 +88,7 @@ export function AppointmentCard({ appointment, viewer, compact = false }) {
               Patient record
             </Button>
           )}
-          {!isDoctor && ["Confirmed", "Pending"].includes(appointment.status) && (
+          {!isDoctor && appointment.upcoming && ["Confirmed", "Pending"].includes(appointment.status) && (
             <Button kind="outline" disabled={busy} onClick={() => decide("Cancelled")}>
               Cancel appointment
             </Button>

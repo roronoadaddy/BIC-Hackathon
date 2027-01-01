@@ -14,6 +14,12 @@ export function createAdminClient() {
   );
 
   return createSupabaseClient(url, serviceRoleKey, {
+    global: {
+      fetch: (input, init) => fetch(input, {
+        ...init, cache: "no-store", redirect: "error",
+        signal: AbortSignal.any([AbortSignal.timeout(20000), ...(init?.signal ? [init.signal] : [])]),
+      }),
+    },
     auth: {
       autoRefreshToken: false,
       persistSession: false,

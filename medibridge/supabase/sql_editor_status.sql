@@ -45,7 +45,11 @@ with markers(version, file, checks) as (
    to_regclass('public.account_settings') is not null,
    exists(select from pg_class where oid=to_regclass('public.account_settings') and relrowsecurity),
    exists(select from pg_policies where schemaname='public' and tablename='account_settings' and policyname='Own account settings'),
-   (select count(*)=4 from information_schema.columns where table_schema='public' and table_name='account_settings' and column_name in ('user_id','preferences','photo','details'))])
+   (select count(*)=4 from information_schema.columns where table_schema='public' and table_name='account_settings' and column_name in ('user_id','preferences','photo','details'))]),
+ ('20270111000000','protect_reviews_and_visit_status',array[
+   exists(select from pg_policies where schemaname='public' and tablename='check_ins' and policyname='Only pending reviews on patient submissions'),
+   exists(select from pg_policies where schemaname='public' and tablename='check_ins' and policyname='Keep reviewed submissions intact'),
+   exists(select from pg_policies where schemaname='public' and tablename='appointments' and policyname='Only future visit decisions')])
 )
 select version || '_' || file || '.sql' as migration,
   case when true = all(checks) then 'PRESENT'

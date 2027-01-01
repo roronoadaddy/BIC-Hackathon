@@ -2,6 +2,7 @@ import "./globals.css";
 import ThemeProvider from "../components/personalization/theme-provider";
 
 export const metadata = {
+  robots: { index: false, follow: false },
   icons: {
     icon: { url: "/logo.svg", type: "image/svg+xml", sizes: "any" },
   },

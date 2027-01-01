@@ -114,22 +114,21 @@ export function detectRouteAction(message) {
   const text = String(message ?? "").toLowerCase();
   const has = (...words) => words.some((word) => text.includes(word));
 
-  if (has("receipt", "bill", "invoice")) return "report";
-  if (has("upload", "report", "lab", "blood test", "prescription", "medicine", "document")) return "report";
-  if (has("book", "booking", "slot", "schedule visit", "make appointment")) return "booking";
-  if (has("appointment", "my visit", "visit status")) return "appointment";
-  if (has("emergency", "ambulance", "102", "bleeding", "unconscious", "breathing", "chest pain", "stroke", "anaphylaxis")) return "emergency";
-  if (has("recovery", "check-in", "check in", "pain", "fever", "heal")) return "recovery";
-  if (has("health history", "care timeline", "past reports", "my history")) return "history";
-  if (has("profile", "settings", "account", "personalization")) return "profile";
-  if (has("help", "support", "how do i", "where is")) return "help";
-  if (has("doctor workspace", "doctor dashboard", "doctor portal")) return "doctorWorkspace";
   if (has("emergency workspace", "emergency requests", "emergency tracking")) return "emergencyWorkspace";
+  if (has("emergency", "ambulance", "102", "bleeding", "unconscious", "breathing", "chest pain", "stroke", "anaphylaxis")) return "emergency";
+  if (has("doctor workspace", "doctor dashboard", "doctor portal")) return "doctorWorkspace";
   if (has("admin", "analytics", "manage users", "approve doctors")) return "admin";
-  if (has("public doctors", "browse doctors", "approved doctors")) return "publicDoctors";
-  if (has("find doctor", "doctor search", "specialist", "symptom", "skin rash", "fever", "palpitations", "headache", "cough", "rash", "vomit", "diarrhea", "dizzy")) return "doctor";
-  if (has("dashboard", "home page", "patient home")) return "dashboard";
+  if (has("health history", "care timeline", "past reports", "my history")) return "history";
   if (has("log in", "login", "sign in")) return "login";
-  if (has("register", "create account", "sign up")) return "register";
+  if (has("register", "create account", "create an account", "sign up")) return "register";
+  if (has("public doctors", "browse doctors", "approved doctors")) return "publicDoctors";
+  if (has("receipt", "bill", "invoice", "upload", "report", "lab", "blood test", "prescription", "medicine", "document")) return "report";
+  if (has("book", "slot", "schedule visit", "make appointment")) return "booking";
+  if (has("appointment", "my visit", "visit status")) return "appointment";
+  if (has("recovery", "check-in", "check in", "pain", "fever", "healing")) return "recovery";
+  if (has("profile", "settings", "account", "personalization")) return "profile";
+  if (has("find doctor", "find a doctor", "doctor search", "specialist", "symptom", "skin rash", "palpitations", "headache", "cough", "rash", "vomit", "diarrhea", "dizzy")) return "doctor";
+  if (has("dashboard", "home page", "patient home")) return "dashboard";
+  if (has("help", "support", "how do i", "where is")) return "help";
   return null;
 }

@@ -11,12 +11,12 @@ import Mascot from "@/components/ui/mascot";
 
 export default function PatientHome() {
   const { me, appointments, checks } = usePortal();
-  const next = appointments.find((item) => item.status === "Confirmed");
+  const next = appointments.find((item) => item.upcoming && item.status === "Confirmed");
   const firstName = me?.full_name?.trim().split(/\s+/)[0] || "there";
 
   return (
     <>
-      <section className="relative isolate min-h-[420px] overflow-hidden rounded-2xl border border-[#b5e6f8] bg-mist lg:h-[307px] lg:min-h-0">
+      <section className="relative isolate overflow-hidden rounded-2xl border border-[#b5e6f8] bg-mist lg:min-h-[307px]">
         <div className="absolute inset-y-0 right-[-40px] hidden w-[45%] items-center justify-end sm:flex lg:top-[48px] lg:right-[120px] lg:bottom-auto lg:items-start">
           <Mascot controls={false} size={190} />
         </div>
@@ -88,7 +88,7 @@ export default function PatientHome() {
           {next ? (
             <AppointmentCard appointment={next} compact viewer="patient" />
           ) : (
-            <Empty>No confirmed appointments yet.</Empty>
+            <Empty>No upcoming confirmed appointments.</Empty>
           )}
         </section>
         <section className={`${card} p-4 sm:p-5`}>

@@ -11,7 +11,7 @@ import { isFlagged } from "../../lib/ai/recovery-safety";
 
 export default function DoctorDashboard() {
   const { myDoctor, appointments, checks, patients, me } = usePortal();
-  const active = appointments.filter((item) => ["Pending", "Confirmed"].includes(item.status));
+  const active = appointments.filter((item) => item.upcoming && ["Pending", "Confirmed"].includes(item.status));
   const flagged = patients.filter((patient) =>
     checks.some(
       (check) =>
@@ -20,8 +20,8 @@ export default function DoctorDashboard() {
   );
 
   const stats = [
-    { label: "Confirmed visits", count: appointments.filter((a) => a.status === "Confirmed").length, icon: "calendar" },
-    { label: "Pending requests", count: appointments.filter((a) => a.status === "Pending").length, icon: "clock" },
+    { label: "Confirmed visits", count: active.filter((a) => a.status === "Confirmed").length, icon: "calendar" },
+    { label: "Pending requests", count: active.filter((a) => a.status === "Pending").length, icon: "clock" },
     { label: "Flagged patients", count: flagged.length, icon: "pulse" },
   ];
 
