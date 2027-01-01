@@ -42,9 +42,19 @@ function read(value, optional = false) {
   return value.trim();
 }
 
+// These are additional checks on generated prose, never a source of medical advice.
+const blocked = [
+  /https?:\/\/|\byou (?:definitely have|are safe|have been diagnosed with)\b/i,
+  /(?:^|[.!?]\s+)(?:please |you (?:must|should|can|need to) )?(?:start|stop|increase|decrease|double|skip|switch|change|reduce)\b/i,
+  /\b(?:take|give|use)\s+(?:a |one |two |three |half )?(?:dose|tablet|capsule|pill|\d)/i,
+  /\b(?:\d+(?:\.\d+)?|one|two|three|half)\s*(?:tablets?|capsules?|pills?|mg|mcg|ml)\b(?!\s*\/)/i,
+  /औषधि (?:बन्द|सुरु|परिवर्तन) गर्नु|au(?:sha|sa)dhi (?:banda|suru) garnu|(?:गोली|चक्की) (?:खानु|लिनु)/i,
+];
+
 function prose(value) {
   const text = read(value);
-  if (/https?:\/\/|(?:^|[.!?]\s+)(?:please |you (?:must|should|can) )?(?:start|stop|increase|decrease|double|skip|switch|change|reduce|take)\s+(?:taking |using |your |the |this |a |\d)|\byou (?:definitely have|are safe|have been diagnosed with)\b|\b\d+(?:\.\d+)?\s*(?:tablets?|capsules?|pills?)\b|औषधि (?:बन्द|सुरु|परिवर्तन) गर्नु|ausadhi (?:banda|suru) garnu/i.test(text)) {
+  const normalized = text.normalize("NFKC").replace(/[०-९]/g, "0").replace(/\s+/g, " ");
+  if (blocked.some((rule) => rule.test(normalized))) {
     throw new Error("Unexpected medical instruction");
   }
   return text;
@@ -78,15 +88,20 @@ const times = {
   night: /\b(?:nights?|nightly|bedtime)\b|राति|राती|सुत्ने बेला|\br[a]+ti\b/i,
 };
 
+const partial = /[?…]|\.\.|_{2,}|\b(?:unknown|unreadable|illegible|unclear|unidentified|not clearly readable)\b/i;
+const conditional = /\b(?:as needed|if|prn|when required|except|or|avoid|not|unless|alternate|every other|instead of)\b|आवश्यक|परेमा|वा |नखानु|पर्दा|parema/i;
+
 function medicineRow(row) {
   const source = read(row.evidence, true).replace(/\s+/g, " ");
   function quote(key) {
     const part = read(row[key], true).replace(/\s+/g, " ");
-    if (!part || part === UNREADABLE) return part;
+    if (!part) return "";
+    if (partial.test(part)) return UNREADABLE;
     // Reject substrings such as "5 mg" inside "15 mg" or "0.5 mg".
     const index = source.indexOf(part);
-    if (index < 0 || /[\p{L}\p{N}]/u.test(source[index - 1] ?? "") ||
-        /[\p{L}\p{N}]/u.test(source[index + part.length] ?? "") ||
+    if (index < 0 || /[\p{L}\p{N}\p{M}]/u.test(source[index - 1] ?? "") ||
+        /[\p{L}\p{N}\p{M}]/u.test(source[index + part.length] ?? "") ||
+        /^(?:[?…]|\.\.|_{2,})/.test(source.slice(index + part.length)) ||
         /\d[.,/]$/.test(source.slice(0, index)) || /^[.,/]\d/.test(source.slice(index + part.length))) {
       return UNREADABLE;
     }
@@ -102,8 +117,7 @@ function medicineRow(row) {
   const duration = quote("duration") || UNREADABLE;
   const statedReason = quote("statedReason");
   // Never convert "twice a day" to specific times or create another dose.
-  const conditional = /\b(?:as needed|if|prn|when required|except|or|avoid|not)\b|आवश्यक|परेमा|वा |नखानु|पर्दा|parema/i;
-  const schedule = ![dose, directions].includes(UNREADABLE) && !conditional.test(directions);
+  const schedule = ![dose, directions].includes(UNREADABLE) && !conditional.test(source) && !partial.test(source);
   const slots = schedule ? Object.keys(times).filter((key) => times[key].test(directions)) : [];
   return {
     brand, generic, dose, directions, duration, statedReason, slots,

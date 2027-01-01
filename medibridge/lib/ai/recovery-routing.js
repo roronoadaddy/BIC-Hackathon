@@ -1,7 +1,6 @@
 import "server-only";
 
 const gp = "General physician";
-const mentalHealth = "Mental health professional";
 // Keep the accepted labels in sync with model/train.py. The classifier only
 // sees English symptom descriptions, regardless of the patient's reply language.
 const routes = new Map([
@@ -16,19 +15,18 @@ const routes = new Map([
 ]);
 
 export function professionalName(label, language) {
+  if (!routes.has(label)) return null;
   if (language === "en") return label;
-  const names = label === mentalHealth
-    ? ["मानसिक स्वास्थ्य विशेषज्ञ", "Manasik swasthya bisheshagya"]
-    : routes.get(label);
-  return names[language === "ne" ? 0 : 1];
+  return routes.get(label)[language === "ne" ? 0 : 1];
 }
 
 export async function routeSymptoms(scope, symptoms) {
-  // These cases are outside the eight trained classes.
-  if (scope === "mental_health") return { status: "mental_health", label: mentalHealth };
-  if (scope !== "physical") return { status: "unclear", label: gp };
+  // The intake can decline classification. Only /predict can supply a label.
+  if (scope !== "physical") {
+    return { status: scope === "mental_health" ? "mental_health" : "unclear", label: null };
+  }
 
-  const unavailable = { status: "unavailable", label: gp };
+  const unavailable = { status: "unavailable", label: null };
   try {
     const url = new URL(process.env.SPECIALIST_MODEL_URL || "http://127.0.0.1:5000/predict");
     const key = process.env.SPECIALIST_MODEL_KEY?.trim();
@@ -47,12 +45,12 @@ export async function routeSymptoms(scope, symptoms) {
     });
     if (!response.ok) return unavailable;
     const { suggested_specialist: label, model_score: score, uncertain } = await response.json();
-    if (!routes.has(label) || typeof uncertain !== "boolean" ||
+    if (!routes.has(label) || typeof uncertain !== "boolean" || (uncertain && label !== gp) ||
         !Number.isFinite(score) || score < 0 || score > 1) return unavailable;
 
     // Python applies threshold.txt to the unrounded score. For an uncertain
     // result the top score belongs to the original prediction, possibly not GP.
-    return { status: uncertain ? "uncertain" : "model", label: uncertain ? gp : label, topModelScore: score };
+    return { status: uncertain ? "uncertain" : "model", label, topModelScore: score };
   } catch {
     return unavailable;
   }

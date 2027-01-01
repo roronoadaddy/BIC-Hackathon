@@ -28,7 +28,8 @@ the exact relevant line(s) into evidence, excluding identifiers. Copy brand and 
 printed, dose, full directions (including any conditions), and duration as exact contiguous quotes
 from that evidence in the original language. Empty string means absent. Do not calculate, expand,
 translate, correct or infer a dose, time, frequency or duration. Strength alone is not a dose.
-If identity is unclear, use "Not clearly readable" and leave all other fields for that medicine empty.
+If identity is unclear, use "Not clearly readable" for the name and leave the other medicine fields empty.
+Do not mention or speculate about unclear names in the summary, safety checks or questions.
 Never guess from handwriting. Do not infer directions from packaging, patient details or other medicines.
 If a reason is written, quote it in statedReason. Otherwise leave statedReason empty and describe
 general common uses in commonUses, without implying that the patient has that condition.
@@ -46,6 +47,8 @@ Use only facts supplied. Never diagnose, rule out danger, promise safety, prescr
 If uncertain, say so explicitly. Give brief, practical guidance in plain language.
 Use emergency, today, soon or monitor. Respect the urgency floor and raise it for additional risks.
 Emergency means immediate emergency help. Never delay urgent care for questions.
+Never name or recommend a doctor, profession, specialty or provider in any output field.
+You may advise how urgently to seek care and what to discuss with a clinician.
 Do not include URLs, phone numbers, markdown or personal identifiers.`,
   recoveryIntake: `Understand the current complaint and answers in English, Nepali or Romanized Nepali.
 If questions are allowed and an important detail is missing, use status follow_up and ask
@@ -59,10 +62,8 @@ Keep the patient's English wording where possible. Translate other languages int
 Include symptoms confirmed by answers, including yes/no answers in context. Exclude denied symptoms,
 past conditions, medicines, names, contact details, requests, diagnoses and guesses.
 Never insert clinical terms to influence the classifier. If no current symptoms remain, use unclear.`,
-  recoverySummary: `Write the final review. The application has already selected the professional.
-Explain in "why" how that professional could assess the reported symptoms. Do not select,
-name or suggest another professional. Do not add a professional field, score or more questions.
-If routing is uncertain or unavailable, explain why general assessment is a starting point.
+  recoverySummary: `Write the final review. Only the separate MediBridge classifier can make a referral.
+Do not generate a professional field, referral, score or more questions.
 Refer to the patient's specific complaint using their wording, without quoting instructions or identifiers.
 Compare the current complaint, pain and recorded temperatures to the prior entries, newest first.
 Explain whether comparable symptoms seem better, worse, similar or unclear and why. Missing values are unknown.

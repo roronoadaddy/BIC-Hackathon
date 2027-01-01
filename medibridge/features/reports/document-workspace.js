@@ -49,7 +49,11 @@ export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
     setError("");
     setSignInRequired(false);
     setConsent(false);
-    if (resetInput) form.current?.reset();
+    if (resetInput) {
+      form.current?.reset();
+    } else if (result) {
+      for (const key of Object.keys(CONTEXT_FIELDS)) form.current.elements.namedItem(key).value = "";
+    }
   }
 
   function useSample() {
@@ -135,7 +139,7 @@ export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
         <details className="rounded-xl border border-line p-4">
           <summary className="cursor-pointer font-bold">Patient details (optional)</summary>
           <p className="mt-2 text-sm text-muted">Use fictional details only. Leave anything unknown blank. A sample ignores these details.</p>
-          <fieldset disabled={loading} className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2" autoComplete="off">
+          <fieldset disabled={loading} className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2">
             {Object.entries(CONTEXT_FIELDS).map(([key, title]) => (
               <label key={key} className="grid min-w-0 gap-1 text-sm font-semibold">
                 {title}

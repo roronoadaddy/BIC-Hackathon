@@ -34,11 +34,15 @@ no clinical validation. It does not diagnose conditions or determine urgency.
 
 Emergency rules run first. Gemini handles questions and prepares current
 symptoms in English for the eight-class classifier. Only the symptom text is
-sent to Flask. Python applies its trained cutoff. Gemini then explains the
-selected route using the check-in and up to five past entries. The server
-sets the displayed professional. Mental health concerns bypass the classifier.
-When Flask is offline or uncertain, the review indicates why it suggests a
-general physician. If initial Gemini intake fails, the app uses local guidance.
+sent to Flask. The Python API is the sole source of doctor suggestions. It
+returns General physician when its score is below the trained cutoff. Gemini
+can explain the result and review up to five past entries.
+
+If Flask is offline, returns an invalid prediction or receives no usable
+symptoms, Recovery shows no doctor recommendation. Mental health is outside
+the eight trained classes and also gets no recommendation. A failed Gemini
+intake uses local guidance. If only the explanation fails, the app keeps
+the Python result. Emergency instructions always take priority.
 
 For evidence, inspect `review.routing` in the recovery response or
 `check_ins.ai_review.routing` on the saved check-in. The `status` field

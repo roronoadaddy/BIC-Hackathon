@@ -8,19 +8,22 @@ import { localReview, messages } from "./recovery-guidance";
 const model = process.env.GEMINI_RECOVERY_MODEL || "gemini-2.5-flash";
 const languages = { en: "English", ne: "Nepali in Devanagari", roman: "Romanized Nepali in Latin script" };
 const sections = [
-  "summary", "trend", "possibleReasons", "why",
+  "summary", "trend", "possibleReasons",
   "whatToDoNow", "whatToTellDoctor", "warningSigns",
 ];
 
 const urgencyField = { type: Type.STRING, enum: levels };
-const reviewSchema = {
-  type: Type.OBJECT,
-  properties: {
-    urgency: urgencyField,
-    ...Object.fromEntries(sections.map((key) => [key, { type: Type.STRING }])),
-  },
-  required: ["urgency", ...sections],
-};
+function reviewSchema(hasRecommendation) {
+  const fields = hasRecommendation ? [...sections, "why"] : sections;
+  return {
+    type: Type.OBJECT,
+    properties: {
+      urgency: urgencyField,
+      ...Object.fromEntries(fields.map((key) => [key, { type: Type.STRING }])),
+    },
+    required: ["urgency", ...fields],
+  };
+}
 
 function intakeSchema(allowQuestions) {
   const statuses = ["physical", "mental_health", "unclear"];
@@ -41,6 +44,10 @@ function intakeSchema(allowQuestions) {
 
 // Screen both questions and reviews. An unsafe or incomplete response uses local guidance.
 const unsafe = [
+  // The profession is rendered separately from the validated Python response.
+  // Disallow specialty suggestions hidden in questions or review prose.
+  /\b(?:\w+ologists?|orthop(?:aed|ed)ists?|psychiatrists?|therapists?|surgeons?|specialists?|gp|ent|general (?:physician|practitioner)|(?:family|primary care|skin|heart|lung|bone|stomach|kidney|eye|ear|mental health) (?:provider|doctor|physician|professional)|dr\.\s+\w+)\b/i,
+  /विशेषज्ञ|सामान्य चिकित्सक|मनोचिकित्सक|मनोरोग चिकित्सक|(?:bi|vi)shes?h?agya|samanya chikitsak|manochikitsak/i,
   /\b(?:diagnosis\s*(?::|is\b)|you(?:'ve| have) got|you suffer from|you are (?:suffering from|diagnosed with)|you definitely have|this is (?:definitely|clearly|certainly))\b/i,
   /(?<!\bdo )(?<!\bif )(?<!\bdid )\byou have\b/i,
   /\b(?:you(?:'re| are) (?:completely |perfectly |totally )?(?:safe|fine)|you can safely|no danger|no risk|nothing to worry|no need to (?:worry|see|seek)|no medical (?:attention|care) (?:is )?needed)\b/i,
@@ -68,10 +75,13 @@ function parseReview(data, language, urgency, history, routing) {
   if (!tentative[language].test(data.possibleReasons)) return null;
   const review = {
     status: "review", source: "gemini", urgency, language,
-    routing, professional: professionalName(routing.label, language),
+    routing, professional: professionalName(routing.label, language), why: null,
   };
   for (const key of sections) review[key] = data[key].trim();
   const t = messages(language);
+  if (review.professional) {
+    review.why = validText(data.why, language, 650) ? data.why.trim() : t.assess;
+  }
   if (!history.length) review.trend = t.unclear;
   if (urgency === "today" && data.urgency !== "today") review.whatToDoNow = t.today;
   return review;
@@ -88,6 +98,7 @@ export async function recoveryReview(input, history, minimum) {
     if (routing && urgency !== "emergency") {
       review.routing = routing;
       review.professional = professionalName(routing.label, language);
+      if (review.professional) review.why = messages(language).assess;
     }
     return review;
   }
@@ -161,9 +172,11 @@ export async function recoveryReview(input, history, minimum) {
     routing = await routeSymptoms(scope, intake.symptoms);
     const explanation = await generate(client, [
       prompts.recoverySummary,
-      "Selected professional: " + routing.label + ". Routing status: " + routing.status + ".",
+      routing.label
+        ? "Selected professional: " + routing.label + ". Explain in 'why' how this professional can assess the symptoms without naming the profession. Do not imply certainty."
+        : "There is no doctor recommendation. Omit 'why'. Do not suggest a substitute.",
       "Write every field in " + languages[language] + ".",
-    ].join("\n"), { current: input, history }, reviewSchema);
+    ].join("\n"), { current: input, history }, reviewSchema(Boolean(routing.label)));
     if (urgency === "emergency") return fallback();
     return parseReview(explanation, language, urgency, history, routing) ?? fallback();
   } catch {

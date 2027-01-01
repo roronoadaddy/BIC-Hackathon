@@ -28,12 +28,14 @@ function Review({ review, notes }) {
       </div>
       <p className="mt-3 break-words text-sm text-muted">{t.quote} “{notes}”</p>
       <dl className="mt-4 grid gap-3">
-        {sections.map((key, index) => (
+        {sections.map((key, index) => key === "why" && !review.professional ? null : (
           <div className="border-t border-line pt-3" key={key}>
             <dt className="font-bold">{t.headings[index + 1]}</dt>
             <dd className="mt-1 break-words leading-relaxed">
-              {review[key]}
-              {key === "professional" && review.routing && (
+              {key === "professional" && !review.professional
+                ? t.routing[review.routing?.status] ?? t.routing.unavailable
+                : review[key]}
+              {key === "professional" && review.professional && review.routing && (
                 <p className="mt-1 text-sm text-muted">{t.routing[review.routing.status]}</p>
               )}
             </dd>
@@ -198,7 +200,7 @@ function CheckInForm({ startNew }) {
             </label>
             <p className="text-sm leading-relaxed text-muted">
               Google Gemini reviews this check-in, your answers and up to five earlier check-ins.
-              MediBridge’s trained model uses an English description of your current physical symptoms to suggest a specialist.
+              Only MediBridge’s trained model suggests a doctor, using an English description of your current physical symptoms.
               Use fictional details for this demo. AI can make mistakes.
             </p>
           </fieldset>
