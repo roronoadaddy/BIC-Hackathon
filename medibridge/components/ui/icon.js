@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 const paths = {
   home: "M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3Z",
   chart: "M3 3v18h18M8 15l4-4 4 3 5-7M8 8h.01",
@@ -50,25 +52,13 @@ export default function Icon({ name, size = 20, className }) {
 
 export function BrandMark({ size = 40 }) {
   return (
-    <span
-      className="grid shrink-0 place-items-center rounded-xl bg-sky"
-      style={{ width: size, height: size }}
-    >
-      <svg aria-hidden="true" fill="none" height={size * 0.6} viewBox="0 0 24 24" width={size * 0.6}>
-        <path
-          d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z"
-          stroke="currentColor"
-          strokeLinejoin="round"
-          strokeWidth="1.8"
-        />
-        <path
-          d="M6.5 12h3l1.5-2 2 4 1.5-2h3"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="1.45"
-        />
-      </svg>
-    </span>
+    <Image
+      alt=""
+      className="shrink-0"
+      height={size}
+      src="/logo.svg"
+      unoptimized
+      width={size}
+    />
   );
 }

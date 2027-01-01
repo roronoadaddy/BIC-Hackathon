@@ -1,4 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
-  <rect width="48" height="48" rx="14" fill="#147D68"/>
-  <path d="M24 11v26M11 24h26" stroke="#fff" stroke-linecap="round" stroke-width="5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+  <defs>
+
+    <clipPath id="cross-clip">
+      <rect x="72" y="24" width="56" height="152" rx="12" ry="12" />
+      <rect x="24" y="72" width="152" height="56" rx="12" ry="12" />
+    </clipPath>
+
+
+    <linearGradient id="main-grad" x1="20%" y1="90%" x2="80%" y2="10%">
+      <stop offset="0%" stop-color="#3DB8FF" />
+      <stop offset="55%" stop-color="#5FD5FF" />
+      <stop offset="100%" stop-color="#7EF6D5" />
+    </linearGradient>
+
+
+    <linearGradient id="bottom-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3CB7FF" />
+      <stop offset="100%" stop-color="#74E1FF" />
+    </linearGradient>
+
+
+    <linearGradient id="pink-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF78A5" />
+      <stop offset="100%" stop-color="#FF5588" />
+    </linearGradient>
+
+
+    <linearGradient id="ribbon-grad" x1="0%" y1="100%" x2="100%" y2="20%">
+      <stop offset="0%" stop-color="#3DB8FF" />
+      <stop offset="50%" stop-color="#62DEFF" />
+      <stop offset="100%" stop-color="#7FF2DA" />
+    </linearGradient>
+
+
+    <linearGradient id="shadow-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C6B2CA" />
+      <stop offset="100%" stop-color="#D4C7D8" />
+    </linearGradient>
+  </defs>
+
+
+  <g clip-path="url(#cross-clip)">
+
+    <rect x="0" y="0" width="200" height="200" fill="url(#main-grad)" />
+
+
+    <path d="M 128 72 L 180 72 L 180 118 Q 160 88 128 76 Z" fill="url(#pink-grad)" />
+
+
+    <path d="M 72 128 L 128 128 L 72 162 Z" fill="url(#shadow-grad)" />
+
+
+    <path d="M 72 162 Q 90 132 128 128 L 128 180 L 72 180 Z" fill="url(#bottom-grad)" />
+
+
+    <path d="M 22 128 Q 76 48 144 74 Q 162 81 178 106 L 178 120 Q 158 84 128 78 Q 74 68 34 128 Z" fill="#FFFFFF" />
+
+
+    <path d="M 32 128 Q 74 66 132 80 Q 158 87 176 128 L 160 128 Q 146 96 122 92 Q 86 86 58 128 Z" fill="url(#ribbon-grad)" />
+
+
+    <path d="M 102 91 Q 134 86 154 128 L 174 128 Q 152 84 102 91 Z" fill="url(#shadow-grad)" />
+
+
+    <path d="M 64 128 Q 108 66 152 128 Z" fill="#FFFFFF" />
+  </g>
 </svg>

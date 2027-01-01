@@ -5,6 +5,7 @@ import DoctorBadge from "../ui/doctor-badge";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon, { BrandMark } from "../ui/icon";
+import DrSetuChat from "../ui/dr-setu-chat";
 import { Avatar, Brand, Button, card, link } from "../ui/primitives";
 import { usePortal } from "../providers/portal-store";
 import { initialsOf } from "../../lib/utils";
@@ -68,6 +69,7 @@ export default function AppShell({ section, children }) {
   const pendingRequests = appointments.filter((item) => item.status === "Pending").length;
   const next = appointments.filter((item) => item.status === "Confirmed")[0];
   const ready = status === "ready" && me;
+  const showChat = ready && pathname === "/patient/dashboard";
   const storedProfilePhoto = isDoctor ? myDoctor?.avatarUrl : me?.photo;
   const wrongWorkspace = ready && me.role !== section.roleId;
   useEffect(() => {
@@ -293,7 +295,7 @@ export default function AppShell({ section, children }) {
           {/* Keep the route mounted for Next.js navigation validation while the session loads. */}
           <div key={pathname} className={menu.page} hidden={!ready}>{children}</div>
 
-          <footer className="mt-7 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-line pt-3 text-muted">
+          <footer className={`mt-7 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-line pt-3 text-muted ${showChat ? "pr-24" : ""}`}>
             <span className="inline-flex items-center gap-2">
               <Icon name="shield" size={17} /> MediBridge · Keep your account private
             </span>
@@ -329,6 +331,9 @@ export default function AppShell({ section, children }) {
           );
         })}
       </nav>
+
+      {/* The animated page wrapper creates a containing block for fixed elements. */}
+      {showChat && <DrSetuChat aboveMobileNav />}
 
       {notice && (
         <div

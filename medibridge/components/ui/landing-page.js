@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Icon from "./icon";
-import { Button } from "./primitives";
+import Icon, { BrandMark } from "./icon";
+import { Brand, Button } from "./primitives";
 import DrSetuChat from "./dr-setu-chat";
 import Mascot from "./mascot";
 import styles from "./landing-page.module.css";
@@ -70,30 +70,78 @@ const steps = [
   ["Recover", "Check in after a visit and let a flagged response reach the doctor."],
 ];
 
-function Logo() {
-  return (
-    <Link aria-label="MediBridge home" className="flex items-center gap-2.5" href="/">
-      <span className="grid size-10 place-items-center rounded-xl bg-sky text-ink">
-        <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24">
-          <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.8" />
-          <path d="M6.5 12h3l1.5-2 2 4 1.5-2h3" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45" />
-        </svg>
-      </span>
-      <span className="text-[21px] font-extrabold tracking-[-.06em] text-ink">
-        MediBridge<span className="text-deep">.</span>
-      </span>
-    </Link>
-  );
-}
-
 function DashboardPreview() {
   return (
+<<<<<<< HEAD
     <div className={styles.preview + " relative mx-auto grid w-full max-w-[620px] gap-4 rounded-[26px] border border-line bg-white p-4 shadow-xl sm:p-6"}>
       <div className="rounded-2xl bg-mist p-5">
         <p className="text-sm font-bold text-deep">Patient tools</p>
         <h2 className="mt-2 text-2xl font-extrabold">Plan your next visit</h2>
         <p className="mt-2 max-w-[42ch] text-muted">Browse doctors by specialty. Sign in to review open times and request an appointment.</p>
         <Button className="mt-4" href="/doctors">Browse doctors <Icon name="arrow" size={17} /></Button>
+=======
+    <div className={`${styles.preview} relative mx-auto w-full max-w-[620px]`}>
+      <div aria-hidden="true" className="absolute -inset-12 rounded-full bg-mist/80 blur-3xl" />
+      <div className="relative overflow-hidden rounded-[26px] border border-[#badce7] bg-white shadow-[0_28px_80px_rgba(20,35,59,.14)]">
+        <div className="flex h-11 items-center justify-between border-b border-line px-4">
+          <div className="flex items-center gap-2">
+            <BrandMark size={28} />
+            <span className="text-[10px] font-extrabold text-ink">MediBridge care dashboard</span>
+          </div>
+          <div className="flex gap-1.5">
+            <span className="size-2 rounded-full bg-[#d3c4d1]" />
+            <span className="size-2 rounded-full bg-[#d3c4d1]" />
+          </div>
+        </div>
+        <div className="grid gap-3 p-4 sm:grid-cols-[1.15fr_.85fr] sm:p-5">
+          <div className="rounded-2xl bg-mist p-4 sm:p-5">
+            <span className="text-[8px] font-extrabold tracking-[.14em] text-deep uppercase">Your care dashboard</span>
+            <p className="mt-3 text-[24px] leading-tight font-extrabold tracking-[-.045em] text-ink sm:text-[30px]">
+              Namaste, Anisha.
+            </p>
+            <p className="mt-2 max-w-[34ch] text-[10px] leading-relaxed text-muted">
+              Understand your report, find a doctor and keep recovery in one place.
+            </p>
+            <span className="mt-4 inline-flex rounded-xl bg-sky px-3 py-2 text-[9px] font-extrabold text-ink">
+              Book an appointment →
+            </span>
+          </div>
+          <div className="relative min-h-[168px] overflow-hidden rounded-2xl border border-[#badce7] bg-[#f8fdff]">
+            <div className="absolute inset-x-4 top-4 rounded-xl border border-line bg-white p-3 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-[8px] font-extrabold text-ink">Care plan</span>
+                <span className="rounded-full bg-[#d6faf2] px-2 py-1 text-[6px] font-extrabold text-[#20576c]">ON TRACK</span>
+              </div>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {["file", "doctors", "pulse"].map((icon, index) => (
+                  <span className={`grid h-9 place-items-center rounded-lg ${index === 1 ? "bg-sky" : "bg-mist"} text-ink`} key={icon}>
+                    <Icon name={icon} size={14} />
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="absolute right-3 bottom-3 left-3 rounded-xl bg-ink p-3 text-white">
+              <p className="text-[7px] font-extrabold">Next appointment</p>
+              <p className="mt-1 text-[6px] text-white/70">Friday · 10:00 AM · General Medicine</p>
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2 border-t border-line bg-paper p-3 sm:grid-cols-4">
+          {[
+            ["spark", "Reports"],
+            ["doctors", "Doctors"],
+            ["pulse", "Recovery"],
+            ["ambulance", "Emergency"],
+          ].map(([icon, label]) => (
+            <div className="rounded-xl border border-line bg-white p-2.5" key={label}>
+              <span className="grid size-7 place-items-center rounded-lg bg-mist text-deep">
+                <Icon name={icon} size={13} />
+              </span>
+              <p className="mt-2 text-[7px] font-extrabold text-ink">{label}</p>
+            </div>
+          ))}
+        </div>
+>>>>>>> a6547dc100bf7b800a1a4175ca80c8df4bcd10ad
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
         {[
@@ -211,7 +259,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur">
         <span ref={progressBar} aria-hidden="true" className="absolute inset-x-0 bottom-[-1px] h-[2px] origin-left bg-sky" style={{ transform: "scaleX(0)" }} />
         <div className="mx-auto flex h-[76px] w-full max-w-[1180px] items-center justify-between px-5 sm:px-8">
-          <Logo />
+          <Brand className="text-ink" />
           <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
             {navigation.map((item) => (
               <a className="text-sm font-bold text-muted hover:text-ink" href={item.href} key={item.href}>{item.label}</a>
@@ -466,7 +514,7 @@ export default function LandingPage() {
         <div className="mx-auto w-full max-w-[1180px] px-5 py-12 sm:px-8">
           <div className="grid gap-10 md:grid-cols-[1fr_auto]">
             <div data-reveal>
-              <Logo />
+              <Brand className="text-ink" />
               <p className="mt-4 max-w-[40ch] leading-relaxed text-muted">One platform for the moments between report, doctor, visit and recovery.</p>
             </div>
             <nav data-reveal aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-3 sm:grid-cols-3">
