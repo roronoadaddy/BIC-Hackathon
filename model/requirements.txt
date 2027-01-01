@@ -1,5 +1,4 @@
 Flask
-flask-cors
 fsspec
 huggingface_hub
 joblib

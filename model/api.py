@@ -1,17 +1,16 @@
-"""Small local API for the specialist-routing model."""
-from pathlib import Path
+"""Server-to-server API for the specialist-routing model."""
+import os
+from hmac import compare_digest
 
-import joblib
 from flask import Flask, jsonify, request
-from flask_cors import CORS
 
-ROOT = Path(__file__).resolve().parent
-FALLBACK = "General physician"
-MODEL = joblib.load(ROOT / "model.joblib")
-THRESHOLD = float((ROOT / "threshold.txt").read_text(encoding="ascii"))
+from predict import load_router, predict as classify
+
+MODEL, THRESHOLD = load_router()
+API_KEY = os.environ.get("SPECIALIST_MODEL_KEY", "").strip()
 
 app = Flask(__name__)
-CORS(app)
+app.config["MAX_CONTENT_LENGTH"] = 16384
 
 
 @app.get("/")
@@ -25,25 +24,31 @@ def home():
 
 @app.post("/predict")
 def predict():
-    data = request.get_json(silent=True) or {}
-    symptoms = str(data.get("symptoms", "")).strip()
-    if not symptoms:
+    # Local demos use loopback. A separate deployment needs a shared secret.
+    if API_KEY:
+        provided = request.headers.get("Authorization", "")
+        if not compare_digest(provided.encode(), f"Bearer {API_KEY}".encode()):
+            return jsonify({"error": "Unauthorized"}), 401
+    elif request.remote_addr not in ("127.0.0.1", "::1") or request.headers.get("Origin"):
+        return jsonify({"error": "Local server requests only."}), 403
+
+    data = request.get_json(silent=True)
+    symptoms = data.get("symptoms") if isinstance(data, dict) else None
+    if not isinstance(symptoms, str) or not symptoms.strip() or len(symptoms) > 1000:
         return jsonify({"error": "Please describe the symptoms."}), 400
 
-    scores = MODEL.predict_proba([symptoms])[0]
-    index = int(scores.argmax())
-    model_specialist = str(MODEL.classes_[index])
-    score = float(scores[index])
-    uncertain = score < THRESHOLD
-    return jsonify({
-        "suggested_specialist": FALLBACK if uncertain else model_specialist,
-        "model_score": round(score, 4),
-        "uncertain": uncertain,
+    result = classify(symptoms, MODEL, THRESHOLD)
+    response = jsonify({
+        "suggested_specialist": result["specialist"],
+        "model_score": round(result["top_model_score"], 4),
+        "uncertain": result["fallback"],
         "message": (
             "Uncertain description. General physician is recommended."
-            if uncertain else "Routing suggestion only. This is not a diagnosis."
+            if result["fallback"] else "Routing suggestion only. This is not a diagnosis."
         ),
     })
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 if __name__ == "__main__":
