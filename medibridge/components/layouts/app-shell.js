@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import DoctorBadge from "../ui/doctor-badge";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon, { BrandMark } from "../ui/icon";
 import { Avatar, Brand, Button, card, link } from "../ui/primitives";
@@ -10,6 +10,7 @@ import { usePortal } from "../providers/portal-store";
 import { initialsOf } from "../../lib/utils";
 import { findNavItem } from "../../constants/navigation";
 import menu from "../shared/account-menu.module.css";
+import SignOutButton from "../shared/sign-out-button";
 import AccountPreferenceLinks from "../shared/account-preference-links";
 
 function WorkspaceState({ message, onRetry }) {
@@ -33,7 +34,6 @@ function WorkspaceState({ message, onRetry }) {
 
 export default function AppShell({ section, children }) {
   const pathname = usePathname();
-  const router = useRouter();
   const {
     status,
     loadError,
@@ -49,7 +49,6 @@ export default function AppShell({ section, children }) {
     goOfflineToggle,
     notice,
     dayLabel,
-    signOut,
   } = usePortal();
   const [notifications, setNotifications] = useState(false);
   const [accountMenu, setAccountMenu] = useState(false);
@@ -72,8 +71,8 @@ export default function AppShell({ section, children }) {
   const storedProfilePhoto = isDoctor
     ? myDoctor?.avatarUrl ?? ""
     : profilePhoto ||
-      (me?.id
-        ? localStorage.getItem(`medibridge-profile-photo:${me.id}`) ?? ""
+      (typeof window !== "undefined" && me?.id
+        ? window.localStorage.getItem(`medibridge-profile-photo:${me.id}`) ?? ""
         : "");
 
   useEffect(() => {
@@ -168,17 +167,7 @@ export default function AppShell({ section, children }) {
               >
                 <Icon name="pulse" size={18} /> {simulateOffline ? "End offline demo" : "Simulate offline"}
               </button>
-              <button
-                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-[#ffe2ec]"
-                onClick={() => {
-                  setAccountMenu(false);
-                  signOut();
-                  router.push("/");
-                }}
-                type="button"
-              >
-                <Icon name="logout" size={18} /> Log out
-              </button>
+              <SignOutButton className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-[#ffe2ec]" />
             </section>
           )}
         </div>
@@ -269,17 +258,7 @@ export default function AppShell({ section, children }) {
               >
                 <Icon name="pulse" size={18} /> {simulateOffline ? "End offline demo" : "Simulate offline"}
               </button>
-              <button
-                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-[#ffe2ec]"
-                onClick={() => {
-                  setAccountMenu(false);
-                  signOut();
-                  router.push("/");
-                }}
-                type="button"
-              >
-                <Icon name="logout" size={18} /> Log out
-              </button>
+              <SignOutButton className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-[#ffe2ec]" />
             </section>
           )}
         </header>

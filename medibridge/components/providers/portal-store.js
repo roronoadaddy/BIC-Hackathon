@@ -648,7 +648,7 @@ export default function PortalProvider({ today, children }) {
     async function signOut() {
       // The portal only renders with credentials present, so this does not need
       // to survive a missing configuration.
-      await createClient().auth.signOut();
+      return await createClient().auth.signOut();
     }
 
     return {

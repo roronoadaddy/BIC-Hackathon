@@ -3,7 +3,7 @@
 import { useState } from "react";
 import DoctorBadge from "../../components/ui/doctor-badge";
 import ProfileDetails from "./profile-details";
-import { useRouter } from "next/navigation";
+import SignOutButton from "../../components/shared/sign-out-button";
 import Icon from "../../components/ui/icon";
 import { Avatar, Button, Heading, Input, card } from "../../components/ui/primitives";
 import { usePortal } from "../../components/providers/portal-store";
@@ -12,7 +12,6 @@ import { fieldValue, formSubmit } from "../../lib/forms";
 import { initialsOf } from "../../lib/utils";
 
 export default function ProfileForm({ viewer }) {
-  const router = useRouter();
   const {
     me,
     myDoctor,
@@ -26,7 +25,6 @@ export default function ProfileForm({ viewer }) {
     setError,
     simulateOffline,
     goOfflineToggle,
-    signOut,
   } = usePortal();
   const isDoctor = viewer === "doctor";
   const [profilePhoto, setProfilePhoto] = useState("");
@@ -36,7 +34,9 @@ export default function ProfileForm({ viewer }) {
     isDoctor
       ? myDoctor?.avatarUrl ?? ""
       : profilePhoto ||
-        (me?.id ? localStorage.getItem(`medibridge-profile-photo:${me.id}`) ?? "" : "");
+        (typeof window !== "undefined" && me?.id
+          ? window.localStorage.getItem(`medibridge-profile-photo:${me.id}`) ?? ""
+          : "");
 
   async function chooseProfilePhoto(event) {
     const input = event.currentTarget;
@@ -95,10 +95,6 @@ export default function ProfileForm({ viewer }) {
     reader.readAsDataURL(file);
   }
 
-  async function logOut() {
-    await signOut();
-    router.push("/");
-  }
 
   return (
     <>
@@ -259,9 +255,7 @@ export default function ProfileForm({ viewer }) {
           <Button kind="outline" onClick={goOfflineToggle}>
             {simulateOffline ? "End offline simulation" : "Simulate offline"}
           </Button>
-          <Button kind="outline" onClick={logOut}>
-            <Icon name="logout" size={17} /> Log out
-          </Button>
+          <SignOutButton className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-line bg-white px-4 py-2 text-sm font-extrabold hover:bg-paper" />
         </section>
       </div>
     </>
