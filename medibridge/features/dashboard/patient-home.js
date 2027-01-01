@@ -8,6 +8,7 @@ import { AppointmentCard } from "../../components/shared/appointment-card";
 import { usePortal } from "../../components/providers/portal-store";
 import { QUICK_ACTIONS } from "../../constants/workspace";
 import Mascot from "@/components/ui/mascot";
+import DrSetuChat from "@/components/ui/dr-setu-chat";
 
 export default function PatientHome() {
   const { me, appointments, checks } = usePortal();
@@ -16,9 +17,9 @@ export default function PatientHome() {
 
   return (
     <>
-      <section className="relative isolate min-h-[360px] overflow-hidden rounded-2xl border border-[#b5e6f8] bg-mist">
+      <section className="relative isolate min-h-[420px] overflow-hidden rounded-2xl border border-[#b5e6f8] bg-mist">
         <div className="absolute inset-y-0 right-[-40px] hidden w-[45%] items-center justify-end sm:flex lg:right-[120px]">
-          <Mascot controls={false} size={210} />
+          <Mascot controls={false} size={190} />
         </div>
         <div className="relative p-5 sm:max-w-[69%] sm:p-8 lg:py-8">
           <p className="mb-3 inline-flex items-center gap-2 text-xs font-extrabold tracking-[.13em] text-[#20576c] uppercase">
@@ -99,6 +100,7 @@ export default function PatientHome() {
           <Chart checks={checks} />
         </section>
       </div>
+      <DrSetuChat />
     </>
   );
 }

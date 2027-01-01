@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "./icon";
 import Mascot from "./mascot";
 
@@ -11,7 +11,7 @@ const QUICK_PROMPTS = [
 ];
 
 export default function DrSetuChat() {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState("live");
@@ -28,7 +28,7 @@ export default function DrSetuChat() {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages, loading]);
 
-  const send = async (text) => {
+  const send = useCallback(async (text) => {
     const content = text?.trim();
     if (!content || loading) return;
     const nextMessages = [...messages, { role: "user", content }];
@@ -61,12 +61,21 @@ export default function DrSetuChat() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [loading, messages]);
 
   const submit = (event) => {
     event.preventDefault();
     send(input);
   };
+
+  useEffect(() => {
+    const openChat = (event) => {
+      setOpen(true);
+      if (event.detail?.prompt) send(event.detail.prompt);
+    };
+    window.addEventListener("dr-setu-open", openChat);
+    return () => window.removeEventListener("dr-setu-open", openChat);
+  }, [send]);
 
   return (
     <div className="fixed right-4 bottom-4 z-[70] sm:right-6 sm:bottom-6">

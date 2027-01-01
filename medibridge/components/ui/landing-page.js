@@ -5,6 +5,7 @@ import Link from "next/link";
 import Icon from "./icon";
 import { Button } from "./primitives";
 import DrSetuChat from "./dr-setu-chat";
+import Mascot from "./mascot";
 import { createClient } from "../../lib/supabase/client";
 
 const navigation = [
@@ -151,6 +152,7 @@ function CareDashboardPreview() {
 export default function LandingPage() {
   const [authState, setAuthState] = useState("loading");
   const [dashboardHref, setDashboardHref] = useState("/patient/dashboard");
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
     const elements = document.querySelectorAll("[data-reveal]");
@@ -165,6 +167,20 @@ export default function LandingPage() {
     );
     elements.forEach((element) => observer.observe(element));
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0);
+    };
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    return () => {
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
   }, []);
 
   useEffect(() => {
@@ -216,6 +232,7 @@ export default function LandingPage() {
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur">
+        <span className="absolute bottom-[-1px] left-0 h-[2px] bg-sky transition-[width]" style={{ width: `${scrollProgress}%` }} />
         <div className="mx-auto flex h-[76px] w-full max-w-[1180px] items-center justify-between px-5 sm:px-8">
           <Logo />
           <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
@@ -275,7 +292,9 @@ export default function LandingPage() {
               </div>
               <p className="mt-5 flex items-center gap-2 text-sm text-muted"><Icon name="shield" size={17} />Fictional Nepali data · Demo workspace</p>
             </div>
-            <div className="hero-enter-delay relative"><CareDashboardPreview /></div>
+            <div className="hero-enter-delay relative">
+              <div className="hero-preview-float"><CareDashboardPreview /></div>
+            </div>
           </div>
         </section>
 
@@ -378,6 +397,40 @@ export default function LandingPage() {
                 </ul>
                 <Button className="mt-8 rounded-xl border-line! bg-white! text-ink! hover:bg-paper! " href="/demo/doctor" kind="outline">Open doctor demo <Icon name="arrow" size={17} /></Button>
               </article>
+            </div>
+          </div>
+        </section>
+
+        <section className="overflow-hidden bg-white" data-reveal id="interact">
+          <div className="mx-auto grid w-full max-w-[1180px] items-center gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:py-28">
+            <div className="relative mx-auto w-full max-w-[360px]">
+              <div aria-hidden="true" className="absolute inset-10 rounded-full bg-mist blur-3xl" />
+              <div className="relative mascot-stage">
+                <Mascot controls={false} size={280} />
+              </div>
+            </div>
+            <div>
+              <p className="text-xs font-extrabold tracking-[.14em] text-deep uppercase">Interact with Dr.Setu</p>
+              <h2 className="mt-4 max-w-[18ch] text-[34px] leading-tight font-extrabold tracking-[-.045em] text-ink sm:text-[46px]">
+                Test our mascot. Ask a real care question.
+              </h2>
+              <p className="mt-5 max-w-[52ch] leading-relaxed text-muted">
+                Dr.Setu follows your pointer, blinks, reacts to taps and answers through the MediBridge care guide. Try a quick prompt or ask your own question.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <button className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-sky bg-sky px-5 text-sm font-extrabold text-ink hover:bg-[#8bdefc]" onClick={() => window.dispatchEvent(new CustomEvent("dr-setu-open", { detail: { prompt: "How do I understand a report?" } }))} type="button">
+                  Ask about a report <Icon name="arrow" size={17} />
+                </button>
+                <button className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-white px-5 text-sm font-extrabold text-ink hover:bg-paper" onClick={() => window.dispatchEvent(new CustomEvent("dr-setu-open", { detail: { prompt: "How do I find a doctor?" } }))} type="button">
+                  Find a doctor
+                </button>
+                <button className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-white px-5 text-sm font-extrabold text-ink hover:bg-paper" onClick={() => window.dispatchEvent(new CustomEvent("dr-setu-open", { detail: { prompt: "What can I try in the demo?" } }))} type="button">
+                  Explore the demo
+                </button>
+              </div>
+              <button className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-deep hover:underline" onClick={() => window.dispatchEvent(new CustomEvent("dr-setu-open"))} type="button">
+                Open free chat with Dr.Setu <Icon name="arrow" size={16} />
+              </button>
             </div>
           </div>
         </section>

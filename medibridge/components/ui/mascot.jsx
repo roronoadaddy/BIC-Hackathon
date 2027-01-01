@@ -193,6 +193,7 @@ export default function Mascot({ size = 340, controls = true, interactive = true
   const [hover, setHover] = useState(false);
   const [jump, setJump] = useState(0);
   const [bubble, setBubble] = useState(MOODS.namaste.say);
+  const [blinkDuration] = useState(() => 3.8 + Math.random() * 3);
 
   const show = useCallback((next, ms) => {
     clearTimeout(timers.current.revert);
@@ -470,7 +471,7 @@ export default function Mascot({ size = 340, controls = true, interactive = true
                   ) : closed ? (
                     <path d="M106 160q12 11 24 0M170 160q12 11 24 0" fill="none" stroke={LINE} strokeWidth="4" strokeLinecap="round" />
                   ) : (
-                    <g className="mb-blink o">
+                    <g className="mb-blink o" style={{ animationDuration: `${blinkDuration}s` }}>
                       {[118, 182].map((x, i) => (
                         <g key={x}>
                           <ellipse cx={x} cy="161" rx="14" ry="16" fill="#fff" stroke={LINE} strokeWidth="2.500" />

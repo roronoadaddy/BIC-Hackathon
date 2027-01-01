@@ -22,6 +22,24 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  .hero-preview-float {
+    animation: preview-float 5.5s ease-in-out infinite;
+  }
+
+  .mascot-stage {
+    animation: mascot-stage 4.2s ease-in-out infinite;
+  }
+
+  @keyframes preview-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes mascot-stage {
+    0%, 100% { transform: translateY(0) rotate(-.35deg); }
+    50% { transform: translateY(-6px) rotate(.35deg); }
+  }
+
   [data-reveal] {
     opacity: 0;
     transform: translateY(28px);
