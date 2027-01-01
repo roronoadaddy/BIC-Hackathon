@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "../ui/icon";
+import DoctorBadge from "../ui/doctor-badge";
 import { Avatar, Brand, card } from "../ui/primitives";
 import { initialsOf } from "../../lib/utils";
 import menu from "../shared/account-menu.module.css";
@@ -98,7 +99,7 @@ export default function DemoShell({ section, accountName, children }) {
           >
             <Avatar initials={initialsOf(demoName)} />
             <span className="min-w-0 flex-1 whitespace-normal">
-              <span className="block break-words whitespace-normal font-extrabold leading-tight">{demoName}</span>
+              <span className="block break-words whitespace-normal font-extrabold leading-tight">{demoName} {section === "doctor" && <DoctorBadge approved demo />}</span>
               <span className="block text-muted">{section === "patient" ? "Patient Demo Account" : "Doctor Demo Account"}</span>
             </span>
             <Icon name="down" size={16} className={menu.arrow} />
@@ -106,7 +107,7 @@ export default function DemoShell({ section, accountName, children }) {
           {accountMenu && (
             <section aria-label="Demo account menu" className={`${card} ${menu.popup} absolute bottom-full left-4 z-30 w-[216px] p-2 shadow-lg`}>
               <div className="mb-1 border-b border-line px-2 py-2">
-                <p className="truncate font-extrabold">{demoName}</p>
+                <p className="truncate font-extrabold">{demoName} {section === "doctor" && <DoctorBadge approved demo />}</p>
                 <p className="text-sm text-muted">{section === "patient" ? "Patient Demo Account" : "Doctor Demo Account"}</p>
               </div>
               <AccountPreferenceLinks profileHref={profileHref} personalizationHref={personalizationHref} helpHref={helpHref} onNavigate={() => setAccountMenu(false)} />
@@ -146,7 +147,7 @@ export default function DemoShell({ section, accountName, children }) {
         {accountMenu && (
           <section aria-label="Demo account menu" className={`${card} ${menu.popup} absolute right-4 top-[66px] z-30 w-[min(280px,calc(100%-2rem))] p-2 shadow-lg md:hidden`}>
             <div className="mb-1 border-b border-line px-2 py-2">
-              <p className="truncate font-extrabold">{demoName}</p>
+              <p className="truncate font-extrabold">{demoName} {section === "doctor" && <DoctorBadge approved demo />}</p>
               <p className="text-sm text-muted">{section === "patient" ? "Patient Demo Account" : "Doctor Demo Account"}</p>
             </div>
             <AccountPreferenceLinks profileHref={profileHref} personalizationHref={personalizationHref} helpHref={helpHref} onNavigate={() => setAccountMenu(false)} />

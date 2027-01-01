@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import DoctorBadge from "../../components/ui/doctor-badge";
 import Icon from "../../components/ui/icon";
 import { Avatar, Badge, Button, Empty, Heading, card } from "../../components/ui/primitives";
 import { usePortal } from "../../components/providers/portal-store";
@@ -65,7 +66,7 @@ export default function DoctorSearch() {
                 tone={doctor.tone}
               />
               <div>
-                <h2 className="text-lg font-extrabold">{doctor.name}</h2>
+                <h2 className="text-lg font-extrabold">{doctor.name} <DoctorBadge approved={doctor.approved} /></h2>
                 <p className="text-muted">{doctor.specialty}</p>
               </div>
               <p className="flex items-center gap-2">

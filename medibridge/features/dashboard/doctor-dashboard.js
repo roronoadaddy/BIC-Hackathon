@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import DoctorBadge from "../../components/ui/doctor-badge";
 import Icon from "../../components/ui/icon";
 import { Empty, Heading, Tile, card, link } from "../../components/ui/primitives";
 import { AppointmentCard } from "../../components/shared/appointment-card";
@@ -9,7 +10,7 @@ import { usePortal } from "../../components/providers/portal-store";
 import { isFlagged } from "../../lib/ai/recovery-safety";
 
 export default function DoctorDashboard() {
-  const { appointments, checks, patients, me } = usePortal();
+  const { myDoctor, appointments, checks, patients, me } = usePortal();
   const active = appointments.filter((item) => ["Pending", "Confirmed"].includes(item.status));
   const flagged = patients.filter((patient) =>
     checks.some(
@@ -26,7 +27,7 @@ export default function DoctorDashboard() {
 
   return (
     <>
-      <Heading title={`Namaste, ${me?.full_name ?? "Doctor"}`}>
+      <Heading title={<>Namaste, {me?.full_name ?? "Doctor"} <DoctorBadge approved={myDoctor?.approved} /></>}>
         Review appointment requests and see which fictional patients may need follow-up.
       </Heading>
       <div className="mb-5 grid gap-3 sm:grid-cols-3">

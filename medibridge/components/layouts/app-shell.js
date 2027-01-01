@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import DoctorBadge from "../ui/doctor-badge";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon, { BrandMark } from "../ui/icon";
@@ -142,7 +143,7 @@ export default function AppShell({ section, children }) {
           >
             <Avatar initials={initialsOf(accountName)} src={storedProfilePhoto || undefined} />
             <span className="min-w-0 flex-1 whitespace-normal">
-              <span className="block break-words whitespace-normal font-extrabold leading-tight">{accountName}</span>
+              <span className="block break-words whitespace-normal font-extrabold leading-tight">{accountName} {isDoctor && <DoctorBadge approved={myDoctor?.approved} />}</span>
               <span className="block text-muted">{section.role} account</span>
             </span>
             <Icon name="down" size={16} className={menu.arrow} />
@@ -153,7 +154,7 @@ export default function AppShell({ section, children }) {
               className={`${card} ${menu.popup} absolute bottom-full left-4 z-30 w-[216px] p-2 shadow-lg`}
             >
               <div className="mb-1 border-b border-line px-2 py-2">
-                <p className="truncate font-extrabold">{accountName}</p>
+                <p className="truncate font-extrabold">{accountName} {isDoctor && <DoctorBadge approved={myDoctor?.approved} />}</p>
                 <p className="text-sm text-muted">{section.role} account</p>
               </div>
               <AccountPreferenceLinks profileHref={section.account.href} personalizationHref={personalizationHref} helpHref={helpHref} onNavigate={() => setAccountMenu(false)} />
@@ -254,7 +255,7 @@ export default function AppShell({ section, children }) {
               className={`${card} ${menu.popup} absolute top-[66px] right-4 z-30 w-[min(280px,calc(100%-2rem))] p-2 shadow-lg md:hidden`}
             >
               <div className="mb-1 border-b border-line px-2 py-2">
-                <p className="truncate font-extrabold">{accountName}</p>
+                <p className="truncate font-extrabold">{accountName} {isDoctor && <DoctorBadge approved={myDoctor?.approved} />}</p>
                 <p className="text-sm text-muted">{section.role} account</p>
               </div>
               <AccountPreferenceLinks profileHref={section.account.href} personalizationHref={personalizationHref} helpHref={helpHref} onNavigate={() => setAccountMenu(false)} />

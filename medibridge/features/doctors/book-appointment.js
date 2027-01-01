@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import DoctorBadge from "../../components/ui/doctor-badge";
 import { useState } from "react";
 import Icon from "../../components/ui/icon";
 import { Button, Heading, card, field, link } from "../../components/ui/primitives";
@@ -67,7 +68,7 @@ export default function BookAppointment({ doctorId }) {
         ← Back to profile
       </Link>
       <Heading title="Book an appointment">
-        {doctor.name} · {doctor.place}
+        {doctor.name} <DoctorBadge approved={doctor.approved} /> · {doctor.place}
       </Heading>
       <form
         className={`${card} grid max-w-2xl gap-4 p-5`}

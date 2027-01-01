@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import DoctorBadge from "../../../components/ui/doctor-badge";
 import {
   Avatar,
   Badge,
@@ -317,7 +318,7 @@ export default function DoctorList() {
                         tone={doctor.tone}
                       />
                       <div className="min-w-0">
-                        <h3 className="truncate text-lg font-extrabold">{doctor.name}</h3>
+                        <h3 className="truncate text-lg font-extrabold">{doctor.name} <DoctorBadge approved={doctor.approved} /></h3>
                         <p className="text-sm font-semibold text-muted">{doctor.specialty}</p>
                         <p className="mt-0.5 text-sm text-muted">
                           {doctor.city || "City not provided"}

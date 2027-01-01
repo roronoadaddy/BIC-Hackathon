@@ -1,6 +1,7 @@
 "use client";
 
 import Icon from "../../components/ui/icon";
+import DoctorBadge from "../../components/ui/doctor-badge";
 import { Empty, Heading, Tile, card } from "../../components/ui/primitives";
 import { usePortal } from "../../components/providers/portal-store";
 
@@ -12,7 +13,7 @@ export default function CareTimeline() {
       key: `visit-${item.id}`,
       day: item.day,
       icon: "calendar",
-      title: `${item.doctorName} · ${item.status.toLowerCase()}`,
+      title: <>{item.doctorName} <DoctorBadge approved={item.doctorApproved} /> {"\u00b7"} {item.status.toLowerCase()}</>,
       detail: `${item.time} · ${item.doctorPlace}`,
     }));
   const entries = [

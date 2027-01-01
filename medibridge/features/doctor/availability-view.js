@@ -1,6 +1,7 @@
 "use client";
 
 import Icon from "../../components/ui/icon";
+import DoctorBadge from "../../components/ui/doctor-badge";
 import { Button, Heading, Tile, card } from "../../components/ui/primitives";
 import { usePortal } from "../../components/providers/portal-store";
 import { WEEKDAYS } from "../../constants/workspace";
@@ -59,7 +60,7 @@ export default function AvailabilityView() {
             <Tile icon="clock" /> Next 14 days
           </h2>
           <p className="mt-2 font-semibold text-muted">
-            {me?.full_name ?? "Your profile"} · Nepal Time
+            {me?.full_name ?? "Your profile"} <DoctorBadge approved={myDoctor?.approved} /> · Nepal Time
           </p>
           {days.length ? (
             <ul className="mt-3 grid gap-2">

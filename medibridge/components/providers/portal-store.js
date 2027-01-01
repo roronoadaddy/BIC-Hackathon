@@ -197,6 +197,7 @@ export default function PortalProvider({ today, children }) {
 
         return {
           ...doctor,
+          approved: profile?.role === "doctor" && doctor.approved === true,
           name: profile?.full_name ?? "Doctor",
           city: profile?.city ?? "",
           initials: initialsOf(profile?.full_name),
@@ -226,6 +227,7 @@ export default function PortalProvider({ today, children }) {
           day: dayOffset(today, row.starts_at),
           time: timeLabel(nepalMinutes(row.starts_at)),
           doctorName: doctor?.name ?? "Doctor",
+          doctorApproved: doctor?.approved === true,
           doctorSpecialty: doctor?.specialty ?? "",
           doctorPlace: doctor?.place ?? "",
           doctorInitials: doctor?.initials ?? "",
