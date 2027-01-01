@@ -76,6 +76,7 @@ export const navigation = {
       { label: "Insights", href: "/admin/analytics", icon: "chart" },
       { label: "Users", href: "/admin/users", icon: "users" },
       { label: "Doctors", href: "/admin/doctors", icon: "doctors" },
+      { label: "Ambulances", href: "/admin/ambulances", icon: "ambulance", urgent: true },
     ],
     preferences: [
       { label: "Profile & settings", href: "/admin/profile", icon: "settings" },
@@ -87,6 +88,7 @@ export const navigation = {
       { label: "Insights", href: "/admin/analytics", icon: "chart" },
       { label: "Users", href: "/admin/users", icon: "users" },
       { label: "Doctors", href: "/admin/doctors", icon: "doctors" },
+      { label: "Ambulances", href: "/admin/ambulances", icon: "ambulance", urgent: true },
     ],
     account: { href: "/admin/profile" },
   },

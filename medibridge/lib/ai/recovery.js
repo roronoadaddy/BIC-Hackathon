@@ -5,7 +5,7 @@ import { higherUrgency, levels, minimumUrgency } from "./recovery-safety";
 import { professionalName, routeSymptoms } from "./recovery-routing";
 import { localReview, messages } from "./recovery-guidance";
 
-const model = process.env.GEMINI_RECOVERY_MODEL || "gemini-2.5-flash";
+const model = process.env.GEMINI_RECOVERY_MODEL || "gemini-3.5-flash-lite";
 const languages = { en: "English", ne: "Nepali in Devanagari", roman: "Romanized Nepali in Latin script" };
 const sections = [
   "summary", "trend", "possibleReasons",
@@ -137,7 +137,7 @@ export async function recoveryReview(input, history, minimum) {
   }
 
   try {
-    const client = createGeminiClient();
+    const client = createGeminiClient("GEMINI_API_KEY_2");
     const intake = await generate(client, [
       prompts.recoveryIntake,
       allowQuestions ? "Ask any questions in " + languages[language] + "." : "No questions, even if answers are blank.",

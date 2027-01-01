@@ -5,7 +5,7 @@ import { documentSchema, parseDocument } from "./document-result";
 
 // Default to the working Flash model already used by the site's chat.
 // Deployments can select another document model without changing credentials.
-const MODEL = process.env.GEMINI_DOCUMENT_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_DOCUMENT_MODEL || "gemini-3.5-flash-lite";
 
 const PROMPT_FOR = {
   report: prompts.analyzeReport,

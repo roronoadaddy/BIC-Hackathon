@@ -1,0 +1,149 @@
+/* Map markers, shared by the patient emergency finder and the admin fleet
+   editor. Keyframes and short transitions only — no library. */
+
+/* Soft halo around an ambulance pin. 2s, ease-in-out, opacity never drops to
+   zero, so it reads as a glow rather than a flash. */
+@keyframes mb-pin-glow {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.16);
+  }
+}
+
+/* A chosen position: steady blue dot, so it can never read as an ambulance.
+   Gentle, 2.4s, opacity stays high. */
+@keyframes mb-me-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.4);
+    opacity: 0.18;
+  }
+}
+
+/* --- ambulance pin -------------------------------------------------------
+   A map pin built from one rotated square with three round corners: the sharp
+   corner becomes the point. Leaflet positions the marker with transform on the
+   outer element, so the shape and its glow live on inner elements.
+
+   iconSize [34, 34] with iconAnchor [17, 41] puts the anchor on the tip, which
+   sits ~7px below the box; transform-origin keeps the tip still while a
+   selected pin grows. */
+.mb-pin-wrap {
+  z-index: 0;
+}
+
+.mb-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  background: var(--color-danger);
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  transform-origin: 50% 121%;
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.mb-pin::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  z-index: -1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(167, 45, 89, 0.55) 0%, rgba(167, 45, 89, 0) 70%);
+  animation: mb-pin-glow 2s ease-in-out infinite;
+}
+
+.mb-pin-wrap.is-selected .mb-pin {
+  transform: rotate(-45deg) scale(1.16);
+}
+
+.mb-pin-wrap.is-selected .mb-pin::after {
+  background: radial-gradient(circle, rgba(167, 45, 89, 0.85) 0%, rgba(167, 45, 89, 0) 70%);
+}
+
+/* Undoes the pin's rotation so the icon stays upright inside the white face. */
+.mb-pin-face {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  place-items: center;
+  border-radius: 9999px;
+  background: #fff;
+  transform: rotate(45deg);
+}
+
+.mb-pin-img {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  object-fit: contain;
+}
+
+/* --- chosen position ----------------------------------------------------- */
+.mb-me {
+  background: transparent;
+  border: 0;
+}
+
+.mb-me-dot,
+.mb-me-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 9999px;
+}
+
+.mb-me-dot {
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  background: #16728d;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+.mb-me-ring {
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  background: #56cbf9;
+  animation: mb-me-pulse 2.4s ease-in-out infinite;
+}
+
+/* --- reduced motion: a glow that does not pulse, a pin that does not grow --- */
+@media (prefers-reduced-motion: reduce) {
+  .mb-me-ring,
+  .mb-pin::after {
+    animation: none;
+  }
+
+  .mb-pin {
+    transition: none;
+  }
+
+  .mb-pin::after {
+    opacity: 0.6;
+  }
+
+  .mb-pin-wrap.is-selected .mb-pin {
+    transform: rotate(-45deg);
+  }
+
+  .mb-pin-wrap.is-selected .mb-pin::after {
+    opacity: 0.9;
+  }
+}
