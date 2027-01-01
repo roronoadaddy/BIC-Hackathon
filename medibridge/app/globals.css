@@ -74,6 +74,7 @@
     background: var(--color-paper);
     color: var(--color-ink);
     font-size: var(--ui-font-size, 14px);
+    font-family: var(--font-sans);
   }
 
   html[data-reduce-motion="true"] *,
