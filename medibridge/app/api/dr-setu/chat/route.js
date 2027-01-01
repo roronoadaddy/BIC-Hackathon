@@ -1,6 +1,6 @@
 import { createGeminiClient } from "../../../../lib/ai/gemini";
 
-const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_MODEL = process.env.GEMINI_CHAT_MODEL || "gemini-3.5-flash-lite";
 
 const INTENTS = {
   report: {

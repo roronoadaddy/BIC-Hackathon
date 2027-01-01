@@ -1,21 +1,26 @@
 "use client";
 
-import { createClient as supabase } from "@supabase/supabase-js";
+import { createBrowserClient } from "@supabase/ssr";
 import { getSupabaseCredentials } from "./env";
 
-// One ephemeral session per document, including the PKCE verifier.
+// One cookie-backed session per browser, so a reload, a new tab and the server
+// (proxy.js and every route) all see the same signed-in user. @supabase/ssr
+// keeps the session in chunked cookies; nothing here touches localStorage.
 let client;
+
 export function createClient() {
   if (typeof window === "undefined") throw new Error("Browser session required.");
   if (!client) {
     const { url, key } = getSupabaseCredentials();
-    client = supabase(url, key, {
-      auth: { persistSession: false, detectSessionInUrl: false, flowType: "pkce" },
+    client = createBrowserClient(url, key, {
       global: {
+        // Our own cookies stay off requests to Supabase; the library sends the
+        // session in an Authorization header instead.
         fetch: (input, init) => fetch(input, { ...init, cache: "no-store", credentials: "omit" }),
       },
     });
   }
+
   return client;
 }
 
@@ -27,5 +32,5 @@ export async function authenticatedFetch(path, options = {}) {
   const { data: { session } } = await createClient().auth.getSession();
   const headers = new Headers(options.headers);
   if (session) headers.set("Authorization", "Bearer " + session.access_token);
-  return fetch(url, { ...options, headers, credentials: "omit", cache: "no-store", redirect: "error" });
+  return fetch(url, { ...options, headers, credentials: "same-origin", cache: "no-store", redirect: "error" });
 }

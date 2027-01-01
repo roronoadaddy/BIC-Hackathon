@@ -115,7 +115,6 @@ export default function AuthForm({ mode, initialError = "" }) {
           {isSignup
             ? "Create an account to start using your MediBridge workspace."
             : "Log in to continue to your MediBridge workspace."}
-          {" "}Reloading this tab or opening a new one requires signing in again.
         </p>
       </div>
 
