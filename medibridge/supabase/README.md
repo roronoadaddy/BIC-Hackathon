@@ -7,10 +7,12 @@
    clients also accept `NEXT_PUBLIC_SUPABASE_ANON_KEY` for older projects.
 2. In **Authentication → URL Configuration**, set the local Site URL to
    `http://localhost:3000` and add `http://localhost:3000/auth/callback` to the
-   Redirect URLs. Add the equivalent callback URL for each deployed origin.
+   Redirect URLs. Password recovery also returns through this callback. Add the
+   equivalent callback URL for each deployed origin.
 3. Keep email/password sign-in enabled under **Authentication → Providers**.
    With email confirmations enabled, users must follow the confirmation link
-   before logging in. Configure SMTP for reliable delivery outside development.
+   before logging in. Password reset emails use the same email provider.
+   Configure SMTP for reliable delivery outside development.
 
 ## Database changes
 

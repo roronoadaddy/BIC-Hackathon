@@ -38,7 +38,7 @@ JavaScript as well.
 
 ## Integration status
 
-Email/password login and signup use Supabase Auth. Appointment storage and AI
-endpoints are not wired to live services yet; those API handlers return HTTP 501
-until implemented. Do not use the emergency pages as a substitute for local
-emergency services.
+Email/password login, signup, and password recovery use Supabase Auth.
+Appointment storage and AI endpoints are not wired to live services yet; those
+API handlers return HTTP 501 until implemented. Do not use the emergency pages
+as a substitute for local emergency services.
