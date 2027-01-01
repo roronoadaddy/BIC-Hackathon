@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ProfileDetails from "./profile-details";
 import { useRouter } from "next/navigation";
 import Icon from "../../components/ui/icon";
 import { Avatar, Button, Heading, Input, card } from "../../components/ui/primitives";
@@ -101,6 +102,7 @@ export default function ProfileForm({ viewer }) {
           </div>
         </div>
       )}
+      {me?.id && <ProfileDetails key={me.id} userId={me.id} />}
       <div className="grid gap-4 lg:grid-cols-2">
         <form
           className={`${card} grid gap-4 p-5`}

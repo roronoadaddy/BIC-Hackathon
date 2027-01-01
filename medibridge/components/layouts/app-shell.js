@@ -8,6 +8,7 @@ import { Avatar, Brand, Button, card, link } from "../ui/primitives";
 import { usePortal } from "../providers/portal-store";
 import { initialsOf } from "../../lib/utils";
 import { findNavItem } from "../../constants/navigation";
+import menu from "../shared/account-menu.module.css";
 import AccountPreferenceLinks from "../shared/account-preference-links";
 
 function WorkspaceState({ message, onRetry }) {
@@ -142,12 +143,12 @@ export default function AppShell({ section, children }) {
               <span className="block break-words whitespace-normal font-extrabold leading-tight">{accountName}</span>
               <span className="block text-muted">{section.role} account</span>
             </span>
-            <Icon name="down" size={16} />
+            <Icon name="down" size={16} className={menu.arrow} />
           </button>
           {accountMenu && (
             <section
               aria-label="Account menu"
-              className={`${card} absolute bottom-[68px] left-4 z-30 w-[216px] p-2 shadow-lg`}
+              className={`${card} ${menu.popup} absolute bottom-full left-4 z-30 w-[216px] p-2 shadow-lg`}
             >
               <div className="mb-1 border-b border-line px-2 py-2">
                 <p className="truncate font-extrabold">{accountName}</p>
@@ -213,7 +214,7 @@ export default function AppShell({ section, children }) {
             <button
               aria-label={`${section.role} account settings`}
               aria-expanded={accountMenu}
-              className="grid size-11 place-items-center rounded-full md:hidden"
+              className="flex min-h-11 items-center gap-1 rounded-full md:hidden"
               onClick={() => {
                 setNotifications(false);
                 setAccountMenu((open) => !open);
@@ -221,6 +222,7 @@ export default function AppShell({ section, children }) {
               type="button"
             >
               <Avatar initials={initialsOf(accountName)} src={storedProfilePhoto || undefined} />
+              <Icon name="down" size={16} className={menu.arrow} />
             </button>
           </div>
           {notifications && (
@@ -247,7 +249,7 @@ export default function AppShell({ section, children }) {
           {accountMenu && (
             <section
               aria-label="Account menu"
-              className={`${card} absolute top-[66px] right-4 z-30 w-[min(280px,calc(100%-2rem))] p-2 shadow-lg md:hidden`}
+              className={`${card} ${menu.popup} absolute top-[66px] right-4 z-30 w-[min(280px,calc(100%-2rem))] p-2 shadow-lg md:hidden`}
             >
               <div className="mb-1 border-b border-line px-2 py-2">
                 <p className="truncate font-extrabold">{accountName}</p>

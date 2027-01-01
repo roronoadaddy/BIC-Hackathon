@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import Icon from "../ui/icon";
 import { Avatar, Brand, card } from "../ui/primitives";
 import { initialsOf } from "../../lib/utils";
+import menu from "../shared/account-menu.module.css";
 import AccountPreferenceLinks from "../shared/account-preference-links";
 
 export default function DemoShell({ section, accountName, children }) {
@@ -14,15 +15,13 @@ export default function DemoShell({ section, accountName, children }) {
   const [demoName, setDemoName] = useState(accountName);
   const dashboardHref = section === "patient" ? "/demo/patient" : "/demo/doctor";
   const helpHref = `/demo/${section}/help`;
-  const documentsHref = "/demo/patient/reports";
-  const onDocuments = section === "patient" && pathname === documentsHref;
   const profileHref = section === "patient" ? "/demo/patient/profile" : "/demo/doctor/profile";
   const personalizationHref = section === "patient" ? "/demo/patient/personalization" : "/demo/doctor/personalization";
-  const pageLabel = onDocuments ? "Reports & prescriptions" : pathname === profileHref ? "Profile & settings" : pathname === personalizationHref ? "Personalization" : pathname === helpHref ? "Help & support" : section === "patient" ? "Home" : "Dashboard";
+  const pageLabel = pathname === profileHref ? "Profile & settings" : pathname === personalizationHref ? "Personalization" : pathname === helpHref ? "Help & support" : section === "patient" ? "Home" : "Dashboard";
   const nav = section === "patient"
     ? [
         { label: "Home", icon: "home", href: dashboardHref, active: pathname === dashboardHref },
-        { label: "Reports & prescriptions", icon: "spark", href: documentsHref, active: onDocuments },
+        { label: "Reports & prescriptions", icon: "spark" },
         { label: "Doctors", icon: "doctors" },
         { label: "Appointments", icon: "calendar" },
         { label: "Recovery", icon: "pulse" },
@@ -40,7 +39,7 @@ export default function DemoShell({ section, accountName, children }) {
   const mobile = section === "patient"
     ? [
         { label: "Home", icon: "home", href: dashboardHref, active: pathname === dashboardHref },
-        { label: "Documents", icon: "spark", href: documentsHref, active: onDocuments },
+        { label: "Documents", icon: "spark" },
         { label: "Doctors", icon: "doctors" },
         { label: "Recovery", icon: "pulse" },
         { label: "Emergency", icon: "ambulance", urgent: true },
@@ -102,10 +101,10 @@ export default function DemoShell({ section, accountName, children }) {
               <span className="block break-words whitespace-normal font-extrabold leading-tight">{demoName}</span>
               <span className="block text-muted">{section === "patient" ? "Patient Demo Account" : "Doctor Demo Account"}</span>
             </span>
-            <Icon name="down" size={16} />
+            <Icon name="down" size={16} className={menu.arrow} />
           </button>
           {accountMenu && (
-            <section aria-label="Demo account menu" className={`${card} absolute bottom-[68px] left-4 z-30 w-[216px] p-2 shadow-lg`}>
+            <section aria-label="Demo account menu" className={`${card} ${menu.popup} absolute bottom-full left-4 z-30 w-[216px] p-2 shadow-lg`}>
               <div className="mb-1 border-b border-line px-2 py-2">
                 <p className="truncate font-extrabold">{demoName}</p>
                 <p className="text-sm text-muted">{section === "patient" ? "Patient Demo Account" : "Doctor Demo Account"}</p>
@@ -133,18 +132,19 @@ export default function DemoShell({ section, accountName, children }) {
             </span>
             <button
               aria-expanded={accountMenu}
-              className="grid size-11 place-items-center rounded-full md:hidden"
+              className="flex min-h-11 items-center gap-1 rounded-full md:hidden"
               onClick={() => {
                 setAccountMenu((open) => !open);
               }}
               type="button"
             >
               <Avatar initials={initialsOf(demoName)} />
+              <Icon name="down" size={16} className={menu.arrow} />
             </button>
           </div>
         </header>
         {accountMenu && (
-          <section aria-label="Demo account menu" className={`${card} absolute right-4 top-[66px] z-30 w-[min(280px,calc(100%-2rem))] p-2 shadow-lg md:hidden`}>
+          <section aria-label="Demo account menu" className={`${card} ${menu.popup} absolute right-4 top-[66px] z-30 w-[min(280px,calc(100%-2rem))] p-2 shadow-lg md:hidden`}>
             <div className="mb-1 border-b border-line px-2 py-2">
               <p className="truncate font-extrabold">{demoName}</p>
               <p className="text-sm text-muted">{section === "patient" ? "Patient Demo Account" : "Doctor Demo Account"}</p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ProfileDetails from "../../../../features/profile/profile-details";
 import DemoShell from "../../../../components/demo/demo-shell";
 import Icon from "../../../../components/ui/icon";
 import { Avatar, Button, Heading, card } from "../../../../components/ui/primitives";
@@ -40,6 +41,7 @@ export default function DoctorDemoProfilePage() {
           <Button className="w-fit" onClick={() => setName(name.trim() || "Dr. P. Shrestha")} type="button">Apply</Button>
         </div>
       </section>
+      <ProfileDetails demo />
     </DemoShell>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import Link from "next/link";
 import Icon from "../../../components/ui/icon";
 import Mascot from "../../../components/ui/mascot";
 import DemoShell from "../../../components/demo/demo-shell";
@@ -13,7 +12,7 @@ export default function PatientDemoPage() {
     setBubbleHeight((current) => (Math.abs(current - height) > 1 ? height : current));
   }, []);
   const actions = [
-    ["Reports & prescriptions", "Choose a report or prescription for a plain-language explanation.", "spark", "bg-[#d6faf2]", "/demo/patient/reports"],
+    ["Reports & prescriptions", "Choose a report or prescription for a plain-language explanation.", "spark", "bg-[#d6faf2]"],
     ["Find a doctor", "Discover specialists and book an appointment near you.", "doctors", "bg-mist"],
     ["Recovery check-in", "Log how you feel and see your recovery progress.", "pulse", "bg-[#e8efff]"],
     ["Emergency help", "Explore the demo ambulance request and tracker.", "ambulance", "bg-[#ffe2ec]"],
@@ -57,17 +56,16 @@ export default function PatientDemoPage() {
         <h2 className="text-[21px] font-extrabold tracking-tight" id="quick-actions">Quick actions</h2>
         <p className="mt-0.5 text-muted">The care you need, just a click away.</p>
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          {actions.map(([title, desc, icon, tone, href]) => {
-            const Action = href ? Link : "div";
+          {actions.map(([title, desc, icon, tone]) => {
             return (
-              <Action {...(href ? { href } : { "aria-disabled": true })} className={`${card} group flex min-w-0 ${href ? "" : "cursor-not-allowed"} flex-col items-start p-3.5 transition-all hover:-translate-y-0.5 hover:border-[#5ba6bf] hover:bg-paper sm:p-4`} key={title}>
+              <div aria-disabled="true" className={`${card} group flex min-w-0 cursor-not-allowed flex-col items-start p-3.5 transition-all hover:-translate-y-0.5 hover:border-[#5ba6bf] hover:bg-paper sm:p-4`} key={title}>
                 <span key="action-icon" className="flex w-full items-center justify-between gap-1">
                   <Tile icon={icon} tone={tone} />
                   <Icon className="text-muted" name="arrow" size={17} />
                 </span>
                 <span key="action-title" className="mt-3 text-[15px] font-extrabold sm:text-base">{title}</span>
                 <span key="action-description" className="mt-1.5 text-sm leading-relaxed text-muted">{desc}</span>
-              </Action>
+              </div>
             );
           })}
         </div>
