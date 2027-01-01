@@ -38,6 +38,7 @@ export default function AppShell({ section, children }) {
     loadError,
     reload,
     me,
+    myDoctor,
     isDoctor,
     appointments,
     error,
@@ -67,19 +68,20 @@ export default function AppShell({ section, children }) {
   const pendingRequests = appointments.filter((item) => item.status === "Pending").length;
   const next = appointments.filter((item) => item.status === "Confirmed")[0];
   const ready = status === "ready" && me;
-  const storedProfilePhoto =
-    profilePhoto ||
-    (me?.id
-      ? localStorage.getItem(`medibridge-profile-photo:${me.id}`) ?? ""
-      : "");
+  const storedProfilePhoto = isDoctor
+    ? myDoctor?.avatarUrl ?? ""
+    : profilePhoto ||
+      (me?.id
+        ? localStorage.getItem(`medibridge-profile-photo:${me.id}`) ?? ""
+        : "");
 
   useEffect(() => {
-    if (!me?.id) return;
+    if (!me?.id || isDoctor) return;
     const loadPhoto = () =>
       setProfilePhoto(localStorage.getItem(`medibridge-profile-photo:${me.id}`) ?? "");
     window.addEventListener("medibridge-profile-photo", loadPhoto);
     return () => window.removeEventListener("medibridge-profile-photo", loadPhoto);
-  }, [me?.id]);
+  }, [isDoctor, me?.id]);
 
   useEffect(() => {
     if (firstRender.current) {

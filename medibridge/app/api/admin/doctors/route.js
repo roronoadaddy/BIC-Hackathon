@@ -2,15 +2,13 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "../../../../lib/supabase/admin";
 import { createClient } from "../../../../lib/supabase/server";
+import {
+  getDoctorAvatarExtension,
+  MAX_DOCTOR_AVATAR_BYTES,
+} from "../../../../lib/doctor-avatars";
 
 const AVATAR_BUCKET = "doctor-avatars";
-const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
-const MAX_REQUEST_BYTES = MAX_AVATAR_BYTES + 64 * 1024;
-const IMAGE_TYPES = new Map([
-  ["image/jpeg", "jpg"],
-  ["image/png", "png"],
-  ["image/webp", "webp"],
-]);
+const MAX_REQUEST_BYTES = MAX_DOCTOR_AVATAR_BYTES + 64 * 1024;
 
 function jsonError(message, status) {
   return NextResponse.json({ error: message }, { status });
@@ -19,23 +17,6 @@ function jsonError(message, status) {
 function textField(formData, name) {
   const value = formData.get(name);
   return typeof value === "string" ? value.trim() : "";
-}
-
-async function getImageExtension(file) {
-  const extension = IMAGE_TYPES.get(file.type);
-  if (!extension) return null;
-
-  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-  const isJpeg = file.type === "image/jpeg"
-    && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  const isPng = file.type === "image/png"
-    && [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
-      .every((byte, index) => bytes[index] === byte);
-  const isWebp = file.type === "image/webp"
-    && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF"
-    && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
-
-  return isJpeg || isPng || isWebp ? extension : null;
 }
 
 async function authorizeAdmin() {
@@ -173,13 +154,13 @@ export async function POST(request) {
   if (photoValue !== null && typeof photoValue !== "string" && !(photoValue instanceof File)) {
     return jsonError("Choose a valid image file.", 400);
   }
-  if (photo && photo.size > MAX_AVATAR_BYTES) {
+  if (photo && photo.size > MAX_DOCTOR_AVATAR_BYTES) {
     return jsonError("Doctor photos must be 5 MB or smaller.", 413);
   }
 
   let extension = null;
   if (photo) {
-    extension = await getImageExtension(photo);
+    extension = await getDoctorAvatarExtension(photo);
     if (!extension) {
       return jsonError("Use a valid JPEG, PNG, or WebP photo.", 400);
     }

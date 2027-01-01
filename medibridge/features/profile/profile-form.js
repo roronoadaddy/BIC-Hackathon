@@ -15,6 +15,7 @@ export default function ProfileForm({ viewer }) {
   const {
     me,
     myDoctor,
+    reload,
     schedule,
     accepting,
     saveProfile,
@@ -28,19 +29,58 @@ export default function ProfileForm({ viewer }) {
   } = usePortal();
   const isDoctor = viewer === "doctor";
   const [profilePhoto, setProfilePhoto] = useState("");
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [photoNotice, setPhotoNotice] = useState("");
   const storedProfilePhoto =
-    profilePhoto ||
-    (me?.id ? localStorage.getItem(`medibridge-profile-photo:${me.id}`) ?? "" : "");
+    isDoctor
+      ? myDoctor?.avatarUrl ?? ""
+      : profilePhoto ||
+        (me?.id ? localStorage.getItem(`medibridge-profile-photo:${me.id}`) ?? "" : "");
 
-  function chooseProfilePhoto(event) {
-    const file = event.target.files?.[0];
+  async function chooseProfilePhoto(event) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       setError("Choose an image file.");
+      input.value = "";
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      setError("Choose a profile image smaller than 2 MB.");
+    const maxSize = isDoctor ? 5 * 1024 * 1024 : 2 * 1024 * 1024;
+    if (file.size > maxSize) {
+      setError(`Choose a profile image smaller than ${isDoctor ? "5" : "2"} MB.`);
+      input.value = "";
+      return;
+    }
+
+    if (isDoctor) {
+      setUploadingPhoto(true);
+      setPhotoNotice("");
+      try {
+        const formData = new FormData();
+        formData.set("photo", file);
+        const response = await fetch("/api/doctor/avatar", {
+          method: "POST",
+          body: formData,
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || "The profile photo could not be saved.");
+        }
+
+        await reload();
+        setError("");
+        setPhotoNotice(result.message || "Profile photo updated and now public.");
+      } catch (caught) {
+        setError(
+          caught instanceof Error
+            ? caught.message
+            : "The profile photo could not be saved. Please try again.",
+        );
+      } finally {
+        setUploadingPhoto(false);
+        input.value = "";
+      }
       return;
     }
 
@@ -74,11 +114,22 @@ export default function ProfileForm({ viewer }) {
         />
         <div className="min-w-0 flex-1">
           <p className="font-extrabold">Profile picture</p>
-          <p className="mt-1 text-sm text-muted">PNG or JPG, up to 2 MB. Stored in this browser.</p>
-          <label className="mt-3 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-white px-4 py-2 text-sm font-extrabold hover:bg-paper">
-            Choose image
-            <input accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={chooseProfilePhoto} type="file" />
+          <p className="mt-1 text-sm text-muted">
+            {isDoctor
+              ? "PNG, JPG or WebP, up to 5 MB. Saved to your public doctor profile."
+              : "PNG or JPG, up to 2 MB. Stored in this browser."}
+          </p>
+          <label className={`mt-3 inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-white px-4 py-2 text-sm font-extrabold hover:bg-paper ${uploadingPhoto ? "cursor-wait opacity-60" : "cursor-pointer"}`}>
+            {uploadingPhoto ? "Uploading..." : "Choose image"}
+            <input
+              accept="image/png,image/jpeg,image/webp"
+              className="sr-only"
+              disabled={uploadingPhoto}
+              onChange={chooseProfilePhoto}
+              type="file"
+            />
           </label>
+          {photoNotice && <p className="mt-2 text-sm font-semibold text-muted" role="status">{photoNotice}</p>}
         </div>
       </section>
       {isDoctor && (
@@ -86,21 +137,6 @@ export default function ProfileForm({ viewer }) {
           Directory status: {myDoctor?.approved ? "Approved and public" : "Awaiting admin approval"}.
           Changes to your professional details need approval before they appear publicly.
         </p>
-      )}
-      {isDoctor && (
-        <div className={`${card} mb-4 flex items-center gap-3 p-4`}>
-          <Avatar
-            initials={initialsOf(me?.full_name)}
-            size={56}
-            src={myDoctor?.avatarUrl}
-          />
-          <div>
-            <p className="font-bold">Public profile photo</p>
-            <p className="text-sm text-muted">
-              An admin manages your directory photo from Admin → Doctors.
-            </p>
-          </div>
-        </div>
       )}
       {me?.id && <ProfileDetails key={me.id} userId={me.id} />}
       <div className="grid gap-4 lg:grid-cols-2">

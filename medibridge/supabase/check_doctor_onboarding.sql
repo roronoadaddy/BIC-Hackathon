@@ -1,5 +1,5 @@
--- Read-only verification for admin-managed doctor onboarding.
--- Run after applying 20270107000000_grant_doctor_onboarding_read_columns.sql.
+-- Read-only verification for doctor onboarding and avatar updates.
+-- Run after applying 20270108000000_doctor_self_service_avatar.sql.
 -- Replace the email in the final query with the doctor test account you created.
 -- This file does not create, update, or delete database rows.
 -- If account_exists is false, the email did not match a row in auth.users.
@@ -89,6 +89,15 @@ checks as (
   union all
 
   select
+    'Server can update doctor profile photos',
+    has_column_privilege('service_role', 'public.doctors', 'avatar_path', 'UPDATE')
+      and not has_column_privilege('service_role', 'public.doctors', 'approved', 'UPDATE')
+      and not has_column_privilege('service_role', 'public.doctors', 'accepting', 'UPDATE'),
+    'Expected service_role UPDATE on avatar_path only; approval and availability stay protected'
+
+  union all
+
+  select
     'Browser roles cannot write doctor directory rows',
     not has_table_privilege('anon', 'public.doctors', 'INSERT')
       and not has_table_privilege('anon', 'public.doctors', 'UPDATE')
@@ -96,7 +105,7 @@ checks as (
       and not has_table_privilege('authenticated', 'public.doctors', 'INSERT')
       and not has_table_privilege('authenticated', 'public.doctors', 'UPDATE')
       and not has_table_privilege('authenticated', 'public.doctors', 'DELETE'),
-    'Doctor profile writes must use the server onboarding route'
+    'Doctor directory writes must use server-authorized routes'
 
   union all
 

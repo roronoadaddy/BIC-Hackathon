@@ -6,7 +6,8 @@
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`. The server and browser
    clients also accept `NEXT_PUBLIC_SUPABASE_ANON_KEY` for older projects. Set
    `SUPABASE_SERVICE_ROLE_KEY` from the project's API settings for server-side
-   doctor invitations; never expose or prefix this key with `NEXT_PUBLIC_`.
+   doctor invitations and avatar updates; never expose or prefix this key with
+   `NEXT_PUBLIC_`.
 2. In **Authentication → URL Configuration**, set the local Site URL to
    `http://localhost:3000` and add these to Redirect URLs:
    `http://localhost:3000/auth/callback`,
@@ -84,6 +85,9 @@ same migration twice in the SQL Editor.
 8. `20270107000000_grant_doctor_onboarding_read_columns.sql` — grants the
    server-only service role the narrow profile columns needed to verify an
    existing account and read its current avatar path.
+9. `20270108000000_doctor_self_service_avatar.sql` — permits the server-only
+   avatar endpoint to update only `doctors.avatar_path` for an authenticated
+   doctor.
 
 If an earlier run of the workspace migration stopped with
 `relation "public.appointments" does not exist` while creating `is_my_patient`,
@@ -117,13 +121,14 @@ boundary. A patient's profile is visible to that patient and admins. A doctor
 cannot read patient profile rows; after a confirmed appointment, a doctor gets
 only the patient's name through a restricted function and can read recovery
 check-ins. Admins can review patient profiles, appointments and check-ins.
-Approved doctor professional details and availability are public; account
+approved doctor professional details and availability are public; account
 emails are never included. Admin role changes run through an admin-checked
 function, and the last admin cannot be demoted. A booking must be a future time
 in one of the four slots on a day an approved doctor actually works.
 Doctor account emails stay in Supabase Auth and are not returned by the public
-directory. Profile photos are public professional information; only the
-admin-authorized server route can upload them.
+directory. Profile photos are public professional information; doctors can
+upload their own photo through an authenticated server route, and admins can
+set one during onboarding.
 
 ## Test accounts and fixtures
 
@@ -170,7 +175,7 @@ impersonates users the same way PostgREST does, so it exercises the actual
 policies. It also verifies that admins cannot create doctors by changing a
 patient's role.
 
-After applying the doctor onboarding migrations, run
+After applying the doctor onboarding and self-service avatar migrations, run
 [`check_doctor_onboarding.sql`](./check_doctor_onboarding.sql) in the SQL Editor.
 Replace its `doctor@example.com` placeholder with the test doctor's email to
 verify the invite, doctor profile, public listing, availability, and optional
