@@ -3,8 +3,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import Icon from "../../components/ui/icon";
-import { Button, card } from "../../components/ui/primitives";
-import { DOCUMENT_ACCEPT, documentFileError } from "../../lib/ai/document-upload";
+import { Button, card, field } from "../../components/ui/primitives";
+import {
+  DOCUMENT_ACCEPT, DOCUMENT_LANGUAGES, CONTEXT_FIELDS, contextLimit, documentFilesError,
+} from "../../lib/ai/document-upload";
 import { demoExplanations } from "./demo-explanations";
 import DocumentExplanation from "./document-explanation";
 import styles from "./document-workspace.module.css";
@@ -12,22 +14,29 @@ import styles from "./document-workspace.module.css";
 const DOCUMENTS = [
   { kind: "report", title: "Medical report", description: "Understand findings and reported values.", endpoint: "/api/ai/analyze-report" },
   { kind: "prescription", title: "Prescription", description: "Understand the medicines and written directions.", endpoint: "/api/ai/explain-prescription" },
+  { kind: "both", title: "Both together", description: "Review results and medicines side by side.", endpoint: "/api/ai/analyze-report" },
 ];
 
-function validExplanation(value) {
-  return value && ["summary", "medicines", "unusualValues"].every((key) => typeof value[key] === "string" && value[key].trim()) &&
-    Array.isArray(value.questions) && value.questions.every((question) => typeof question === "string");
+function validExplanation(value, kind, language) {
+  if (value?.language !== language) return false;
+  if (value.readable === false) return true;
+  return value.readable === true && Array.isArray(value.summary) && Array.isArray(value.questions) &&
+    Array.isArray(value.missing) && (kind === "prescription" || Array.isArray(value.results)) &&
+    (kind === "report" || (Array.isArray(value.medicines) && value.safety));
 }
 
 export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
-  const [file, setFile] = useState(null);
+  const [files, setFiles] = useState([]);
+  const [language, setLanguage] = useState("en");
+  const both = kind === "both";
+  const label = both ? "documents" : kind;
   const [consent, setConsent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [signInRequired, setSignInRequired] = useState(false);
   const [result, setResult] = useState(null);
   const request = useRef(null);
-  const input = useRef(null);
+  const form = useRef(null);
 
   useEffect(() => () => {
     request.current?.abort();
@@ -35,17 +44,17 @@ export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
   }, []);
 
   function clear(resetInput = true) {
-    setFile(null);
+    setFiles([]);
     setResult(null);
     setError("");
     setSignInRequired(false);
     setConsent(false);
-    if (resetInput && input.current) input.current.value = "";
+    if (resetInput) form.current?.reset();
   }
 
   function useSample() {
     clear();
-    setResult({ source: "sample", explanation: demoExplanations[kind] });
+    setResult({ source: "sample", explanation: demoExplanations(kind, language) });
   }
 
   async function submit(event) {
@@ -53,7 +62,7 @@ export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
     if (loading) return;
     setError("");
     setSignInRequired(false);
-    const invalid = documentFileError(file);
+    const invalid = documentFilesError(files, kind);
     if (invalid) { setError(invalid); return; }
     if (!consent) { setError("Confirm that this fictional document may be sent to Google Gemini."); return; }
     if (navigator.onLine === false) { setError("You are offline. Reconnect to analyze a file, or use a fictional sample."); return; }
@@ -64,8 +73,10 @@ export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
     setLoading(true);
     setResult(null);
     try {
-      const body = new FormData();
-      body.set("file", file);
+      const body = new FormData(event.currentTarget);
+      for (const file of files) body.append("file", file);
+      body.set("language", language);
+      body.set("kind", kind);
       body.set("consent", "true");
       const response = await fetch(endpoint, { method: "POST", credentials: "same-origin", body, signal: controller.signal });
       const payload = await response.json();
@@ -74,7 +85,7 @@ export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
         setSignInRequired(response.status === 401);
         throw new Error(typeof payload.error === "string" ? payload.error : "The document could not be explained. Please try again.");
       }
-      if (payload.kind !== kind || payload.source !== "gemini" || !validExplanation(payload.explanation)) {
+      if (payload.kind !== kind || payload.source !== "gemini" || !validExplanation(payload.explanation, kind, language)) {
         throw new Error("The explanation was incomplete. Please try again with a clearer document.");
       }
       setResult({ source: "gemini", explanation: payload.explanation });
@@ -89,35 +100,53 @@ export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
 
   return (
     <div className="grid gap-5">
-      {result && <DocumentExplanation kind={kind} explanation={result.explanation} source={result.source} fileName={file?.name} />}
+      {result && <DocumentExplanation kind={kind} explanation={result.explanation} source={result.source} fileName={files.map((file) => file.name).join(" · ")} />}
       <details className={`${styles.uploadCard} group`} open={!result}>
         <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-5 font-extrabold sm:px-6 [&::-webkit-details-marker]:hidden">
-          <span className="flex items-center gap-3"><Icon name="upload" size={20} />{result ? `Analyze another ${kind}` : "Upload & sample options"}</span>
+          <span className="flex items-center gap-3"><Icon name="upload" size={20} />{result ? "Analyze another document" : "Upload & sample options"}</span>
           <Icon className="transition-transform group-open:rotate-180" name="down" size={18} />
         </summary>
-      <form className="grid gap-4 border-t border-line p-5 sm:p-6" onSubmit={submit}>
-        <h2 className="text-lg font-extrabold">Upload a {kind}</h2>
-        <p className="text-muted">Use a fictional PDF, JPG or PNG up to 10 MB. You can explore a sample without signing in.</p>
+      <form ref={form} className="grid min-w-0 gap-4 border-t border-line p-5 sm:p-6" onSubmit={submit}>
+        <h2 className="text-lg font-extrabold">{both ? "Upload a report and prescription" : "Upload a " + kind}</h2>
+        <p className="text-muted">Use fictional PDF, JPG or PNG files up to 10 MB in total. You can explore a sample without signing in.</p>
         <label className={styles.fileZone}>
           <span className={styles.uploadIcon}><Icon name="upload" size={24} /></span>
-          <span className="font-bold">Choose a {kind} file</span>
-          <span className="text-sm text-muted">A clear scan or photo works best.</span>
+          <span className="font-bold">{both ? "Choose your files" : "Choose a " + kind + " file"}</span>
+          <span className="text-sm text-muted">{both ? "Choose one combined document or select both files at once for the same person." : "A clear scan or photo works best."}</span>
           <input
-            accept={DOCUMENT_ACCEPT} className={styles.fileInput} disabled={loading} ref={input} type="file"
+            accept={DOCUMENT_ACCEPT} className={styles.fileInput} disabled={loading} multiple={both} type="file"
             onChange={(event) => {
-              const selected = event.target.files?.[0];
+              const selected = Array.from(event.target.files ?? []);
               clear(false);
-              if (!selected) return;
-              const invalid = documentFileError(selected);
+              if (!selected.length) return;
+              const invalid = documentFilesError(selected, kind);
               if (invalid) { setError(invalid); event.target.value = ""; return; }
-              setFile(selected);
+              setFiles(selected);
             }}
           />
         </label>
-        {file && <p className="break-all font-semibold" role="status">Selected: {file.name}</p>}
+        {files.length > 0 && <p className="break-all font-semibold" role="status">{files.map((file) => file.name).join(" · ")}</p>}
+        <label className="grid gap-2 font-bold">
+          Explanation language
+          <select className={field} disabled={loading} value={language} onChange={(event) => setLanguage(event.target.value)}>
+            {Object.entries(DOCUMENT_LANGUAGES).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+          </select>
+        </label>
+        <details className="rounded-xl border border-line p-4">
+          <summary className="cursor-pointer font-bold">Patient details (optional)</summary>
+          <p className="mt-2 text-sm text-muted">Use fictional details only. Leave anything unknown blank. A sample ignores these details.</p>
+          <fieldset disabled={loading} className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2" autoComplete="off">
+            {Object.entries(CONTEXT_FIELDS).map(([key, title]) => (
+              <label key={key} className="grid min-w-0 gap-1 text-sm font-semibold">
+                {title}
+                <input autoComplete="off" name={key} maxLength={contextLimit(key)} className={field} />
+              </label>
+            ))}
+          </fieldset>
+        </details>
         <label className={styles.consent}>
           <input checked={consent} className="mt-1 shrink-0 accent-deep" disabled={loading} onChange={(event) => setConsent(event.target.checked)} type="checkbox" />
-          I agree to send this fictional document to Google Gemini for an AI explanation. I have removed personal and private medical information.
+          I agree to send the selected fictional files and optional details to Google Gemini for an AI explanation. I have removed personal and private medical information.
         </label>
         <p className="text-sm text-muted">MediBridge does not save these uploads or explanations to your account. Report and prescription drafts stay separate while you switch between them.</p>
         {error && <div className="rounded-xl border border-line bg-alert p-3" role="alert">
@@ -125,15 +154,15 @@ export function DocumentUploadPanel({ kind, endpoint, beforeUpload }) {
           {signInRequired && <Link className="mt-2 inline-block font-bold underline" href="/login">Sign in to analyze uploads</Link>}
         </div>}
         <div className="flex flex-wrap gap-2">
-          <Button disabled={loading} type="submit"><Icon name="spark" size={18} />{loading ? "Analyzing…" : `Explain ${kind}`}</Button>
+          <Button disabled={loading} type="submit"><Icon name="spark" size={18} />{loading ? "Analyzing…" : `Explain ${label}`}</Button>
           <Button disabled={loading} kind="outline" onClick={useSample}>Use fictional sample</Button>
-          {(file || result) && <Button disabled={loading} kind="outline" onClick={clear}>Clear {kind}</Button>}
+          <Button disabled={loading} kind="outline" onClick={() => clear()}>Clear {label}</Button>
         </div>
       </form>
       </details>
       {loading && <div className={`${card} flex flex-wrap items-center gap-4 p-5`} role="status" aria-live="polite">
         <span aria-hidden="true" className="size-6 animate-spin rounded-full border-2 border-line border-t-ink" />
-        <strong>Reading your {kind} with Gemini…</strong>
+        <strong>Reading your {label} with Gemini…</strong>
         <Button kind="outline" onClick={() => { request.current?.abort(); request.current = null; setLoading(false); setError("Analysis cancelled. You can try again."); }}>Cancel analysis</Button>
       </div>}
     </div>

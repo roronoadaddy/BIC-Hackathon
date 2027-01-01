@@ -5,7 +5,7 @@
 .intro > p:last-child { max-width: 65ch; color: var(--color-muted); line-height: 1.8; }
 .selector { margin-bottom: 24px; }
 .selector legend { margin-bottom: 12px; font-size: .9rem; font-weight: 700; }
-.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)); gap: 14px; }
 .choice { display: flex; align-items: center; gap: 14px; min-width: 0; border: 1px solid var(--color-line); border-radius: 18px; padding: 22px; background: var(--color-surface); cursor: pointer; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
 .choice:has(:checked) { border-color: var(--color-deep); background: var(--color-mist); }
 .choice:focus-within { outline: 2px solid var(--color-deep); outline-offset: 4px; }
