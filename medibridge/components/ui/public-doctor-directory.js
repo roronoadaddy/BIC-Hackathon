@@ -118,9 +118,13 @@ export default function PublicDoctorDirectory() {
           </p>
           <div className="grid gap-4 lg:grid-cols-2">
             {found.map((doctor) => {
-              const terms = String(doctor.keywords ?? "")
-                .split(/[,\s]+/)
-                .filter(Boolean);
+              const terms = [
+                ...new Set(
+                  String(doctor.keywords ?? "")
+                    .split(/[,\s]+/)
+                    .filter(Boolean),
+                ),
+              ];
 
               return (
                 <article className={`${card} grid gap-4 p-5`} key={doctor.id}>

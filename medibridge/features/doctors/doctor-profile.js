@@ -11,9 +11,9 @@ export default function DoctorProfile({ doctorId }) {
   const { doctorById, today } = usePortal();
   const doctor = doctorById(doctorId);
   const days = doctor ? bookableDays(doctor, today) : [];
-  const searchTerms = doctor?.keywords
-    ?.split(/[,\s]+/)
-    .filter(Boolean) ?? [];
+  const searchTerms = [
+    ...new Set(doctor?.keywords?.split(/[,\s]+/).filter(Boolean) ?? []),
+  ];
 
   if (!doctor) {
     return (
