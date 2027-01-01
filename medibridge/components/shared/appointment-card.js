@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import DoctorBadge from "../ui/doctor-badge";
 import Icon from "../ui/icon";
 import { Avatar, Badge, Button, card } from "../ui/primitives";
 import { usePortal } from "../providers/portal-store";
@@ -27,7 +28,7 @@ export function AppointmentCard({ appointment, viewer, compact = false, onReview
           />
           <div>
             <p className="font-extrabold">
-              {isDoctor ? appointment.patientName : appointment.doctorName}
+              {isDoctor ? appointment.patientName : <>{appointment.doctorName} <DoctorBadge approved={appointment.doctorApproved} /></>}
             </p>
             <p className="mt-0.5 text-muted">{appointment.doctorSpecialty}</p>
           </div>

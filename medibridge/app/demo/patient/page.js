@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import Icon from "../../../components/ui/icon";
+import DoctorBadge from "../../../components/ui/doctor-badge";
 import Mascot from "../../../components/ui/mascot";
 import DemoShell from "../../../components/demo/demo-shell";
 import { Avatar, Badge, Button, Tile, card, link } from "../../../components/ui/primitives";
@@ -82,7 +83,7 @@ export default function PatientDemoPage() {
               <div className="flex items-center gap-3">
                 <Avatar initials="PS" tone="bg-mist" />
                 <div>
-                  <p className="font-extrabold">Dr. P. Shrestha</p>
+                  <p className="font-extrabold">Dr. P. Shrestha <DoctorBadge approved demo /></p>
                   <p className="mt-0.5 text-muted">General medicine</p>
                 </div>
               </div>

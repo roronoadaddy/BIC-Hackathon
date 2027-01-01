@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import DoctorBadge from "../../components/ui/doctor-badge";
 import ProfileDetails from "./profile-details";
 import { useRouter } from "next/navigation";
 import Icon from "../../components/ui/icon";
@@ -73,7 +74,7 @@ export default function ProfileForm({ viewer }) {
           src={storedProfilePhoto || undefined}
         />
         <div className="min-w-0 flex-1">
-          <p className="font-extrabold">Profile picture</p>
+          <p className="font-extrabold">{isDoctor ? <>{me?.full_name ?? "Doctor"} <DoctorBadge approved={myDoctor?.approved} /></> : "Profile picture"}</p>
           <p className="mt-1 text-sm text-muted">PNG or JPG, up to 2 MB. Stored in this browser.</p>
           <label className="mt-3 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-white px-4 py-2 text-sm font-extrabold hover:bg-paper">
             Choose image

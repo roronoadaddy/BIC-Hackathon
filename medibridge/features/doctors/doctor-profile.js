@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import DoctorBadge from "../../components/ui/doctor-badge";
 import Icon from "../../components/ui/icon";
 import { Avatar, Badge, Button, Heading, card, link } from "../../components/ui/primitives";
 import { usePortal } from "../../components/providers/portal-store";
@@ -33,7 +34,7 @@ export default function DoctorProfile({ doctorId }) {
       <Link className={link} href="/patient/find-doctors">
         ← Back to doctors
       </Link>
-      <Heading title={doctor.name}>{doctor.specialty}</Heading>
+      <Heading title={<>{doctor.name} <DoctorBadge approved={doctor.approved} /></>}>{doctor.specialty}</Heading>
       <div className={`${card} grid max-w-2xl gap-4 p-6`}>
         <Avatar
           initials={doctor.initials}

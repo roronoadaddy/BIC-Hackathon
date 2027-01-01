@@ -4,6 +4,7 @@ import { useState } from "react";
 import ProfileDetails from "../../../../features/profile/profile-details";
 import DemoShell from "../../../../components/demo/demo-shell";
 import Icon from "../../../../components/ui/icon";
+import DoctorBadge from "../../../../components/ui/doctor-badge";
 import { Avatar, Button, Heading, card } from "../../../../components/ui/primitives";
 
 export default function DoctorDemoProfilePage() {
@@ -30,6 +31,7 @@ export default function DoctorDemoProfilePage() {
           </label>
         </div>
         <div className="grid content-start gap-4">
+          <p className="font-extrabold">{name} <DoctorBadge approved demo /></p>
           <label className="grid gap-2 font-bold">
             Display name
             <input className="min-h-12 rounded-xl border border-line bg-white px-3" value={name} onChange={(event) => setName(event.target.value)} />

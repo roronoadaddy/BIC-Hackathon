@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import DoctorBadge from "../../../components/ui/doctor-badge";
 import { Badge, Button, Empty, card, field } from "../../../components/ui/primitives";
 import { usePortal } from "../../../components/providers/portal-store";
 
@@ -69,7 +70,7 @@ function PatientHistory({ profile, appointments, checks }) {
                 key={appointment.id}
               >
                 <span className="font-semibold">{timeLabel(appointment.starts_at)}</span>
-                <span className="text-sm text-muted">with {appointment.doctorName}</span>
+                <span className="text-sm text-muted">with {appointment.doctorName} <DoctorBadge approved={appointment.doctorApproved} /></span>
                 <Badge
                   tone={
                     appointment.status === "Confirmed"

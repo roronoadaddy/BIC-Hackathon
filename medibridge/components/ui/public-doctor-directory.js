@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import DoctorBadge from "./doctor-badge";
 import Icon from "./icon";
 import {
   Avatar,
@@ -38,6 +39,8 @@ export default function PublicDoctorDirectory() {
         const avatars = supabase.storage.from(DOCTOR_AVATAR_BUCKET);
         setDoctors((data ?? []).map((doctor) => ({
           ...doctor,
+          // The directory RPC only returns admin-approved doctor profiles.
+          approved: true,
           avatarUrl: doctor.avatar_path
             ? avatars.getPublicUrl(doctor.avatar_path).data.publicUrl
             : null,
@@ -136,7 +139,7 @@ export default function PublicDoctorDirectory() {
                     />
                     <div>
                       <h2 className="text-lg font-extrabold">
-                        {doctor.full_name || "Doctor"}
+                        {doctor.full_name || "Doctor"} <DoctorBadge approved={doctor.approved} />
                       </h2>
                       <p className="font-semibold text-muted">{doctor.specialty}</p>
                     </div>

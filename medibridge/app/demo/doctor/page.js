@@ -1,4 +1,5 @@
 import Icon from "../../../components/ui/icon";
+import DoctorBadge from "../../../components/ui/doctor-badge";
 import DemoShell from "../../../components/demo/demo-shell";
 import { Avatar, Badge, Tile, card, link } from "../../../components/ui/primitives";
 
@@ -18,7 +19,7 @@ export default function DoctorDemoPage() {
     <DemoShell accountName="Dr. P. Shrestha" section="doctor">
       <div className="mb-6">
         <h1 className="text-[30px] font-extrabold tracking-[-.045em] sm:text-[36px]">
-          Namaste, Dr. P. Shrestha
+          Namaste, Dr. P. Shrestha <DoctorBadge approved demo />
         </h1>
         <p className="mt-1 text-muted">
           Review appointment requests and see which fictional patients may need follow-up.
