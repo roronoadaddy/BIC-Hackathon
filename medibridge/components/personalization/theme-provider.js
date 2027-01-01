@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
+import { createContext, Suspense, useContext, useLayoutEffect, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { DEFAULT_PREFERENCES, LEGACY_THEME_KEYS, normalizePreferences, resolveTheme, THEME_STORAGE_KEY } from "./theme";
 
 const ThemeContext = createContext(null);
@@ -57,27 +58,45 @@ function updatePreferences(next) {
   return persisted;
 }
 
+function ThemeStyles({ preferences, theme }) {
+  const pathname = usePathname();
+  const isLandingPage = pathname === "/";
+  const tokenSnapshot = JSON.stringify(theme.tokens);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = !isLandingPage && theme.isDark ? "dark" : "light";
+    root.style.colorScheme = !isLandingPage && theme.isDark ? "dark" : "light";
+    for (const [name, value] of Object.entries(JSON.parse(tokenSnapshot))) {
+      // Let the landing page use the original palette from globals.css.
+      // Keep saved preferences intact so workspaces restore them on navigation.
+      if (isLandingPage) root.style.removeProperty(`--color-${name}`);
+      else root.style.setProperty(`--color-${name}`, value);
+    }
+    if (isLandingPage) {
+      root.style.removeProperty("--ui-font-size");
+      root.style.removeProperty("--content-font-size");
+    } else {
+      root.style.setProperty("--ui-font-size", `${preferences.uiSize}px`);
+      root.style.setProperty("--content-font-size", `${preferences.contentSize}px`);
+    }
+    root.dataset.reduceMotion = String(preferences.reduceMotion);
+  }, [isLandingPage, tokenSnapshot, theme.isDark, preferences.uiSize, preferences.contentSize, preferences.reduceMotion]);
+
+  return null;
+}
+
 export default function ThemeProvider({ children }) {
   const raw = useSyncExternalStore(subscribe, getSnapshot, () => SERVER_SNAPSHOT);
   const systemDark = useSyncExternalStore(subscribeSystem, () => window.matchMedia("(prefers-color-scheme: dark)").matches, () => false);
   const preferences = normalizePreferences(JSON.parse(raw));
   const theme = resolveTheme(preferences, systemDark);
-  const tokenSnapshot = JSON.stringify(theme.tokens);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.theme = theme.isDark ? "dark" : "light";
-    root.style.colorScheme = theme.isDark ? "dark" : "light";
-    for (const [name, value] of Object.entries(JSON.parse(tokenSnapshot))) {
-      root.style.setProperty(`--color-${name}`, value);
-    }
-    root.style.setProperty("--ui-font-size", `${preferences.uiSize}px`);
-    root.style.setProperty("--content-font-size", `${preferences.contentSize}px`);
-    root.dataset.reduceMotion = String(preferences.reduceMotion);
-  }, [tokenSnapshot, theme.isDark, preferences.uiSize, preferences.contentSize, preferences.reduceMotion]);
 
   return (
     <ThemeContext.Provider value={{ preferences, theme, updatePreferences }}>
+      <Suspense fallback={null}>
+        <ThemeStyles preferences={preferences} theme={theme} />
+      </Suspense>
       {children}
     </ThemeContext.Provider>
   );
