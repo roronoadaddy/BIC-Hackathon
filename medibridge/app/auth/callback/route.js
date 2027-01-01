@@ -28,9 +28,9 @@ export async function GET(request) {
     }
   }
 
-  if (next === "/reset-password") {
+  if (next === "/reset-password" || next === "/set-password") {
     return NextResponse.redirect(
-      new URL("/reset-password?error=auth_callback", requestUrl.origin),
+      new URL(`${next}?error=auth_callback`, requestUrl.origin),
     );
   }
 

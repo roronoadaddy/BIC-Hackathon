@@ -28,6 +28,20 @@ select
   to_regprocedure('public.admin_find_auth_user_id(text)') as doctor_invite_lookup_function,
   to_regprocedure('public.admin_create_invited_doctor(uuid,boolean,text,text,text,text,smallint,text,text,text,smallint[],boolean,boolean,text)')
     as admin_doctor_setup_function,
+  (
+    to_regprocedure('public.set_doctor_approval(uuid,boolean)') is not null
+    and position(
+      'qualifications' in lower(pg_get_functiondef(
+        to_regprocedure('public.set_doctor_approval(uuid,boolean)')::oid
+      ))
+    ) > 0
+  ) as doctor_approval_requires_qualifications,
+  (
+    has_column_privilege('service_role', 'public.profiles', 'id', 'SELECT')
+    and has_column_privilege('service_role', 'public.profiles', 'role', 'SELECT')
+    and has_column_privilege('service_role', 'public.doctors', 'id', 'SELECT')
+    and has_column_privilege('service_role', 'public.doctors', 'avatar_path', 'SELECT')
+  ) as doctor_onboarding_read_grants_ready,
   exists (
     select 1 from storage.buckets b where b.id = 'doctor-avatars' and b.public
   ) as doctor_avatar_bucket_ready,

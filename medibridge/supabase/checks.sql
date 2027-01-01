@@ -6,7 +6,8 @@
 --      using Mon/Wed/Fri for doctor 1 and Tue/Thu/Sat for doctor 2.
 --   3. Accept both invitations and approve both profiles. Use the app to create
 --      a confirmed appointment with doctor 1 and a pending one with doctor 2.
---   4. Set the patient email below, run seed.sql, then run this file.
+--   4. Replace the patient and doctor example emails below with existing
+--      Supabase Auth emails, run seed.sql, then run this file.
 --   5. Read the messages: every line should say PASS. A FAIL line names the rule
 --      that is broken.
 --
@@ -22,17 +23,26 @@ begin;
 
 select set_config(
   'medibridge.patient',
-  (select id::text from auth.users where lower(email) = lower('patient@example.com')),
+  coalesce(
+    (select id::text from auth.users where lower(email) = lower('patient@example.com')),
+    ''
+  ),
   true
 );
 select set_config(
   'medibridge.doctor1',
-  (select id::text from auth.users where lower(email) = lower('doctor1@example.com')),
+  coalesce(
+    (select id::text from auth.users where lower(email) = lower('doctor1@example.com')),
+    ''
+  ),
   true
 );
 select set_config(
   'medibridge.doctor2',
-  (select id::text from auth.users where lower(email) = lower('doctor2@example.com')),
+  coalesce(
+    (select id::text from auth.users where lower(email) = lower('doctor2@example.com')),
+    ''
+  ),
   true
 );
 select set_config(
@@ -46,10 +56,10 @@ select set_config(
 
 do $$
 begin
-  if current_setting('medibridge.patient', true) is null
-     or current_setting('medibridge.doctor1', true) is null
-     or current_setting('medibridge.doctor2', true) is null then
-    raise exception 'No such account: fix the three emails at the top of this file, then run it again.';
+  if nullif(current_setting('medibridge.patient', true), '') is null
+     or nullif(current_setting('medibridge.doctor1', true), '') is null
+     or nullif(current_setting('medibridge.doctor2', true), '') is null then
+    raise exception 'Test account not found: replace the patient and doctor example emails at the top with existing Supabase Auth emails, then run this file again.';
   end if;
 end $$;
 
@@ -539,6 +549,16 @@ begin
     raise notice 'SKIP  admin checks: promote admin@example.com first';
     return;
   end if;
+
+  begin
+    perform public.set_user_role(target_patient_id, 'doctor');
+    raise warning 'FAIL  admin converted a patient account into a doctor';
+  exception
+    when sqlstate 'P0001' then
+      raise notice 'PASS  doctor accounts cannot be created through user-role changes';
+    when others then
+      raise warning 'FAIL  patient-to-doctor role change gave %: %', sqlstate, sqlerrm;
+  end;
 
   select count(*) into patient_profiles
   from public.profiles

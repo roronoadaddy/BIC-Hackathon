@@ -5,7 +5,8 @@ import Link from "next/link";
 import { createClient } from "../../lib/supabase/client";
 import { Button, field } from "../ui/primitives";
 
-export default function PasswordUpdateForm({ initialError = "" }) {
+export default function PasswordUpdateForm({ initialError = "", purpose = "reset" }) {
+  const isInvitation = purpose === "invite";
   const [feedback, setFeedback] = useState(
     initialError ? { type: "error", message: initialError } : null,
   );
@@ -41,7 +42,9 @@ export default function PasswordUpdateForm({ initialError = "" }) {
         message:
           error instanceof Error
             ? error.message
-            : "We could not update your password. Request a new reset link and try again.",
+            : isInvitation
+              ? "We could not set your password. Ask the admin to send a new invitation."
+              : "We could not update your password. Request a new reset link and try again.",
       });
     } finally {
       setIsSubmitting(false);
@@ -51,16 +54,20 @@ export default function PasswordUpdateForm({ initialError = "" }) {
   if (isComplete) {
     return (
       <>
-        <h1 className="text-[30px] font-extrabold tracking-[-.045em]">You are all set.</h1>
+        <h1 className="text-[30px] font-extrabold tracking-[-.045em]">
+          {isInvitation ? "Your account is ready." : "You are all set."}
+        </h1>
         <p
           className="mt-3 rounded-xl border border-line bg-[#d6faf2] p-3 text-sm"
           role="status"
         >
-          Your password has been changed successfully.
+          {isInvitation
+            ? "Your doctor password has been set successfully."
+            : "Your password has been changed successfully."}
         </p>
         <div className="mt-5">
-          <Button href="/patient/dashboard">
-            Continue to MediBridge
+          <Button href={isInvitation ? "/doctor/dashboard" : "/patient/dashboard"}>
+            {isInvitation ? "Open doctor workspace" : "Continue to MediBridge"}
           </Button>
         </div>
       </>
@@ -71,9 +78,13 @@ export default function PasswordUpdateForm({ initialError = "" }) {
     <>
       <div className="mb-5">
         <h1 className="text-[30px] font-extrabold tracking-[-.045em]">
-          Choose a new password
+          {isInvitation ? "Set your password" : "Choose a new password"}
         </h1>
-        <p className="mt-1 text-muted">Use at least 8 characters for your new password.</p>
+        <p className="mt-1 text-muted">
+          {isInvitation
+            ? "Finish setting up your MediBridge doctor account with a password of at least 8 characters."
+            : "Use at least 8 characters for your new password."}
+        </p>
       </div>
       <form className="grid gap-4" onSubmit={handleSubmit}>
         <label className="grid gap-2 font-bold">
@@ -109,14 +120,24 @@ export default function PasswordUpdateForm({ initialError = "" }) {
           </p>
         )}
         <Button className="w-full" disabled={isSubmitting} type="submit">
-          {isSubmitting ? "Please wait..." : "Update password"}
+          {isSubmitting
+            ? "Please wait..."
+            : isInvitation
+              ? "Set password"
+              : "Update password"}
         </Button>
       </form>
-      <p className="mt-5">
-        <Link className="font-bold text-deep hover:underline" href="/forgot-password">
-          Request another reset link
-        </Link>
-      </p>
+      {isInvitation ? (
+        <p className="mt-5 text-sm text-muted">
+          If your invitation link expired, contact the admin to send a new one.
+        </p>
+      ) : (
+        <p className="mt-5">
+          <Link className="font-bold text-deep hover:underline" href="/forgot-password">
+            Request another reset link
+          </Link>
+        </p>
+      )}
     </>
   );
 }

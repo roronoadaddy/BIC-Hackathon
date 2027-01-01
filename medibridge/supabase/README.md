@@ -9,14 +9,20 @@
    doctor invitations; never expose or prefix this key with `NEXT_PUBLIC_`.
 2. In **Authentication → URL Configuration**, set the local Site URL to
    `http://localhost:3000` and add these to Redirect URLs:
-   `http://localhost:3000/auth/callback` and
-   `http://localhost:3000/auth/callback?next=/reset-password`. Password recovery
-   and doctor invitations return through this callback. Add equivalent URLs for
-   each deployed origin.
+   `http://localhost:3000/auth/callback`,
+   `http://localhost:3000/auth/callback?next=/reset-password`, and
+   `http://localhost:3000/auth/callback?next=/set-password`. Password recovery
+   returns to the reset-password screen; doctor invitations return to a separate
+   password-setup screen. Add equivalent URLs for each deployed origin.
 3. Keep email/password sign-in enabled under **Authentication → Providers**.
    With email confirmations enabled, users must follow the confirmation link
    before logging in. Password reset emails and doctor invitations use the same
    email provider. Configure SMTP for reliable delivery outside development.
+   Doctor creation calls Supabase's invite API, not its password-recovery API.
+   In **Authentication → Email Templates → Invite user**, use the invitation
+   template and its `{{ .ConfirmationURL }}` link; the app sends accepted
+   invites to `/set-password`. Keep password recovery on its separate template
+   and `/reset-password` route.
 4. Enable Google under **Authentication → Providers**. Keep the Google OAuth
    client ID and secret in Supabase; the app only needs its existing Supabase
    URL and publishable key. In Google Cloud, the authorized redirect URI must
@@ -51,6 +57,12 @@ same migration twice in the SQL Editor.
    onboarding functions, qualifications and biography fields, plus the public
    `doctor-avatars` Storage bucket. The app's server route uses the service-role
    key to invite doctors and upload photos; clients cannot upload to the bucket.
+7. `20270106000000_require_complete_doctor_approval.sql` — ensures doctor
+   approval also requires qualifications at the database boundary, not only in
+   the admin form.
+8. `20270107000000_grant_doctor_onboarding_read_columns.sql` — grants the
+   server-only service role the narrow profile columns needed to verify an
+   existing account and read its current avatar path.
 
 If an earlier run of the workspace migration stopped with
 `relation "public.appointments" does not exist` while creating `is_my_patient`,
@@ -134,6 +146,16 @@ preserves patient access boundaries.
 `checks.sql` tests public doctor visibility, patient profile isolation, and
 appointment/check-in policies. The script rolls its test changes back. It
 impersonates users the same way PostgREST does, so it exercises the actual
-policies.
+policies. It also verifies that admins cannot create doctors by changing a
+patient's role.
+
+After applying the doctor onboarding migrations, run
+[`check_doctor_onboarding.sql`](./check_doctor_onboarding.sql) in the SQL Editor.
+Replace its `doctor@example.com` placeholder with the test doctor's email to
+verify the invite, doctor profile, public listing, availability, and optional
+photo. The script is read-only; all onboarding and migration readiness checks
+should report `PASS`, and the data-integrity counts should be zero. Review the
+last query's `storage.objects` write policies as well; client roles should not
+have a broad policy that lets them upload to the public doctor-avatar bucket.
 
 Never put real patient data or credentials in seed files.

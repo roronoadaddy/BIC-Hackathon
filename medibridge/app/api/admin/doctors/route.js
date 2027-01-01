@@ -223,7 +223,14 @@ export async function POST(request) {
       .maybeSingle();
 
     if (existingProfileError) {
-      return jsonError("Could not verify the existing account's role.", 500);
+      console.error("Doctor onboarding could not read the existing profile role.", {
+        code: existingProfileError.code,
+        message: existingProfileError.message,
+      });
+      return jsonError(
+        `Could not verify the existing account's role: ${existingProfileError.message}`,
+        500,
+      );
     }
     if (existingProfile?.role === "patient") {
       return jsonError(
@@ -248,12 +255,19 @@ export async function POST(request) {
       .maybeSingle();
 
     if (existingDoctorError) {
-      return jsonError("Could not verify the existing doctor profile.", 500);
+      console.error("Doctor onboarding could not read the existing doctor profile.", {
+        code: existingDoctorError.code,
+        message: existingDoctorError.message,
+      });
+      return jsonError(
+        `Could not verify the existing doctor profile: ${existingDoctorError.message}`,
+        500,
+      );
     }
     previousAvatarPath = existingDoctor?.avatar_path ?? null;
   } else {
     const redirectTo = new URL("/auth/callback", request.url);
-    redirectTo.searchParams.set("next", "/reset-password");
+    redirectTo.searchParams.set("next", "/set-password");
     let inviteResult;
     try {
       inviteResult = await admin.auth.admin.inviteUserByEmail(email, {
