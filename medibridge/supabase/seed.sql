@@ -40,3 +40,10 @@ begin
 
   raise notice 'Patient recovery-history fixtures are ready.';
 end $$;
+
+-- ---------------------------------------------------------------------------
+-- Ambulance directory (patient emergency page)
+-- ---------------------------------------------------------------------------
+-- Deliberately empty: the fleet is real data, added and edited by an admin in
+-- Admin -> Ambulances. Nothing here invents a service, its number or its
+-- position, and the page lists exactly what is in the table.

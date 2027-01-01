@@ -1,9 +1,9 @@
-import EmergencyDemo from "../../../features/emergency/emergency-demo";
+import AmbulanceFinder from "../../../features/emergency/ambulance-finder";
 
 export const metadata = {
   title: "Emergency assistance",
 };
 
 export default function PatientEmergencyPage() {
-  return <EmergencyDemo />;
+  return <AmbulanceFinder />;
 }
