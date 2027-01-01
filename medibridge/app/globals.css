@@ -9,6 +9,13 @@
   --color-rose: #ff729f;
   --color-line: #d3c4d1;
   --color-paper: #f8fafc;
+  --color-surface: #ffffff;
+  --color-on-accent: #14233b;
+  --color-accent-hover: #8bdefc;
+  --color-mint-soft: #d6faf2;
+  --color-rose-soft: #ffe2ec;
+  --color-lavender-soft: #e8efff;
+  --color-neutral-soft: #f1edf2;
   --color-mist: #e9f8ff;
   --color-muted: #4c5b70;
   --color-deep: #16728d;
@@ -69,9 +76,22 @@
   }
 
   body {
-    background: #fff;
+    background: var(--color-paper);
     color: var(--color-ink);
-    font-size: 14px;
+    font-size: var(--ui-font-size, 14px);
+  }
+
+  html[data-reduce-motion="true"] *,
+  html[data-reduce-motion="true"] *::before,
+  html[data-reduce-motion="true"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .personalization-content {
+    font-size: var(--content-font-size, 16px);
   }
 
   button:not(:disabled) {
@@ -84,8 +104,8 @@
   }
 
   ::selection {
-    background: #d6faf2;
-    color: var(--color-ink);
+    background: var(--color-sky);
+    color: var(--color-on-accent);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -97,5 +117,78 @@
       scroll-behavior: auto !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* Keep existing workspace and demo utilities on the same semantic palette.
+   White surfaces and legacy pastel fills must change with their text colors. */
+@layer utilities {
+  .bg-white {
+    background-color: var(--color-surface);
+  }
+
+  [class~="bg-white/95"] {
+    background-color: color-mix(in srgb, var(--color-surface) 95%, transparent);
+  }
+
+  .bg-ink {
+    background-color: #14233b;
+    color: #ffffff;
+  }
+
+  .bg-sky,
+  [aria-pressed="true"][class~="aria-pressed:bg-sky"] {
+    color: var(--color-on-accent);
+  }
+
+  .bg-rose,
+  .bg-mint {
+    color: #14233b;
+  }
+
+  .bg-alert {
+    color: #6f431e;
+  }
+
+  [class~="bg-[#d6faf2]"],
+  [class~="hover:bg-[#d9f4ee]"]:hover {
+    background-color: var(--color-mint-soft);
+  }
+
+  [class~="bg-[#ffe2ec]"],
+  [class~="hover:bg-[#ffe2ec]"]:hover {
+    background-color: var(--color-rose-soft);
+  }
+
+  [class~="bg-[#e8efff]"] {
+    background-color: var(--color-lavender-soft);
+  }
+
+  [class~="bg-[#f1edf2]"] {
+    background-color: var(--color-neutral-soft);
+  }
+
+  [class~="bg-[#f8fdff]"],
+  [class~="hover:bg-[#d3f1fb]"]:hover {
+    background-color: var(--color-mist);
+  }
+
+  [class~="text-[#20576c]"] {
+    color: var(--color-deep);
+  }
+
+  [class~="hover:bg-[#8bdefc]"]:hover {
+    background-color: var(--color-accent-hover);
+    color: var(--color-on-accent);
+  }
+
+  [class~="bg-[#8bdefc]"] {
+    background-color: var(--color-accent-hover);
+    color: var(--color-on-accent);
+  }
+
+  [class~="border-[#b5e6f8]"],
+  [class~="border-[#badce7]"] {
+    border-color: var(--color-line);
   }
 }

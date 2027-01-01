@@ -9,9 +9,9 @@ import { initialsOf } from "../../lib/utils";
 export default function DemoShell({ section, accountName, children }) {
   const [accountMenu, setAccountMenu] = useState(false);
   const [demoName, setDemoName] = useState(accountName);
-  const [panel, setPanel] = useState("");
-  const [tone, setTone] = useState("sky");
   const dashboardHref = section === "patient" ? "/demo/patient" : "/demo/doctor";
+  const profileHref = section === "patient" ? "/demo/patient/profile" : "/demo/doctor/profile";
+  const personalizationHref = section === "patient" ? "/demo/patient/personalization" : "/demo/doctor/personalization";
   const nav = section === "patient"
     ? [
         { label: "Home", icon: "home", active: true },
@@ -47,7 +47,7 @@ export default function DemoShell({ section, accountName, children }) {
       ];
 
   return (
-    <div className={`min-h-dvh ${tone === "mint" ? "bg-[#edfdf8]" : tone === "rose" ? "bg-[#fff1f6]" : "bg-white"}`}>
+    <div className="min-h-dvh">
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-[224px] flex-col border-r border-line bg-white md:flex xl:w-[248px]">
         <div className="flex h-[73px] items-center border-b border-line px-6">
           <Brand />
@@ -86,12 +86,18 @@ export default function DemoShell({ section, accountName, children }) {
               <p className="mb-2 px-3 text-xs font-extrabold tracking-[.14em] text-muted uppercase">
                 Preferences
               </p>
-              <span className="flex min-h-12 cursor-not-allowed items-center gap-3 rounded-xl px-3 font-bold text-muted/70 transition-colors hover:bg-paper hover:text-muted">
-                <Icon name="settings" /> Settings
-              </span>
-              <span className="flex min-h-12 cursor-not-allowed items-center gap-3 rounded-xl px-3 font-bold text-muted/70 transition-colors hover:bg-paper hover:text-muted">
-                <Icon name="help" /> Help & support
-              </span>
+              <Link className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-bold hover:bg-paper" href={profileHref}>
+                <Icon name="user" /> Profile
+              </Link>
+              <Link className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-bold hover:bg-paper" href={personalizationHref}>
+                <Icon name="settings" /> Personalization
+              </Link>
+              <Link className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-bold hover:bg-paper" href={profileHref}>
+                <Icon name="user" /> Profile
+              </Link>
+              <Link className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-bold hover:bg-paper" href={personalizationHref}>
+                <Icon name="settings" /> Personalization
+              </Link>
             </div>
           )}
           {section === "doctor" && (
@@ -111,7 +117,6 @@ export default function DemoShell({ section, accountName, children }) {
             className="group relative flex min-h-12 w-full items-center gap-2.5 rounded-xl px-1 text-left transition-colors hover:bg-paper"
             onClick={() => {
               setAccountMenu((open) => !open);
-              setPanel("");
             }}
             type="button"
           >
@@ -128,31 +133,15 @@ export default function DemoShell({ section, accountName, children }) {
                 <p className="truncate font-extrabold">{demoName}</p>
                 <p className="text-sm text-muted">{section === "patient" ? "Patient Demo Account" : "Doctor Demo Account"}</p>
               </div>
-              <button className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-paper" onClick={() => setPanel(panel === "profile" ? "" : "profile")} type="button">
+              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={profileHref}>
                 <Icon name="user" size={18} /> Profile
-              </button>
-              {panel === "profile" && (
-                <div className="mx-2 mb-1 rounded-lg bg-paper px-3 py-2 text-xs text-muted">Fictional demo profile. No account data is used.</div>
-              )}
-              <button className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-paper" onClick={() => setPanel(panel === "customization" ? "" : "customization")} type="button">
+              </Link>
+              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={personalizationHref}>
                 <Icon name="settings" size={18} /> Customization
-              </button>
-              {panel === "customization" && (
-                <div className="mx-2 mb-1 grid grid-cols-3 gap-2">
-                  {[["sky", "bg-mist"], ["mint", "bg-[#d6faf2]"], ["rose", "bg-[#ffe2ec]"]].map(([value, color]) => (
-                    <button aria-label={`${value} theme`} className={`${color} h-9 rounded-lg border ${tone === value ? "border-ink" : "border-line"} hover:border-ink`} key={value} onClick={() => setTone(value)} type="button" />
-                  ))}
-                </div>
-              )}
-              <button className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-paper" onClick={() => setPanel(panel === "personalization" ? "" : "personalization")} type="button">
+              </Link>
+              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={personalizationHref}>
                 <Icon name="spark" size={18} /> Personalization
-              </button>
-              {panel === "personalization" && (
-                <label className="mx-2 mb-2 grid gap-1 text-xs font-bold text-muted">
-                  Display name
-                  <input className="min-h-10 rounded-lg border border-line bg-white px-2 text-sm text-ink" value={demoName} onChange={(event) => setDemoName(event.target.value)} />
-                </label>
-              )}
+              </Link>
               <span className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold text-muted/70">
                 <Icon name="help" size={18} /> Help & support
               </span>
@@ -181,7 +170,6 @@ export default function DemoShell({ section, accountName, children }) {
               className="grid size-11 place-items-center rounded-full md:hidden"
               onClick={() => {
                 setAccountMenu((open) => !open);
-                setPanel("");
               }}
               type="button"
             >
@@ -195,29 +183,15 @@ export default function DemoShell({ section, accountName, children }) {
               <p className="truncate font-extrabold">{demoName}</p>
               <p className="text-sm text-muted">{section === "patient" ? "Patient Demo Account" : "Doctor Demo Account"}</p>
             </div>
-            <button className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-paper" onClick={() => setPanel(panel === "profile" ? "" : "profile")} type="button">
+            <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={profileHref}>
               <Icon name="user" size={18} /> Profile
-            </button>
-            {panel === "profile" && <div className="mx-2 mb-1 rounded-lg bg-paper px-3 py-2 text-xs text-muted">Fictional demo profile. No account data is used.</div>}
-            <button className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-paper" onClick={() => setPanel(panel === "customization" ? "" : "customization")} type="button">
+            </Link>
+            <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={personalizationHref}>
               <Icon name="settings" size={18} /> Customization
-            </button>
-            {panel === "customization" && (
-              <div className="mx-2 mb-1 grid grid-cols-3 gap-2">
-                {[["sky", "bg-mist"], ["mint", "bg-[#d6faf2]"], ["rose", "bg-[#ffe2ec]"]].map(([value, color]) => (
-                  <button aria-label={`${value} theme`} className={`${color} h-9 rounded-lg border ${tone === value ? "border-ink" : "border-line"} hover:border-ink`} key={value} onClick={() => setTone(value)} type="button" />
-                ))}
-              </div>
-            )}
-            <button className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-paper" onClick={() => setPanel(panel === "personalization" ? "" : "personalization")} type="button">
+            </Link>
+            <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={personalizationHref}>
               <Icon name="spark" size={18} /> Personalization
-            </button>
-            {panel === "personalization" && (
-              <label className="mx-2 mb-2 grid gap-1 text-xs font-bold text-muted">
-                Display name
-                <input className="min-h-10 rounded-lg border border-line bg-white px-2 text-sm text-ink" value={demoName} onChange={(event) => setDemoName(event.target.value)} />
-              </label>
-            )}
+            </Link>
             <span className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold text-muted/70">
               <Icon name="help" size={18} /> Help & support
             </span>

@@ -22,7 +22,7 @@ export function Button({
 }) {
   const tone =
     kind === "outline"
-      ? "border border-line bg-white hover:bg-paper"
+      ? "border border-line bg-white text-ink hover:bg-paper"
       : kind === "danger"
         ? "border border-rose bg-rose hover:bg-[#ff91b3]"
         : "border border-sky bg-sky hover:bg-[#8bdefc]";

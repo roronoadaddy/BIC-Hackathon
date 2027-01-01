@@ -244,13 +244,13 @@ export default function LandingPage() {
             {authState === "loading" ? (
               <span aria-label="Checking your account" className="h-11 w-[154px] animate-pulse rounded-xl bg-paper" />
             ) : authState === "signed-in" ? (
-              <Button className="rounded-xl border-sky! bg-sky! px-5 text-ink hover:bg-[#8bdefc]! " href={dashboardHref}>
+              <Button className="rounded-xl px-5" href={dashboardHref}>
                 Dashboard <Icon name="arrow" size={17} />
               </Button>
             ) : (
               <>
                 <Link className="inline-flex min-h-11 items-center px-3 text-sm font-bold text-ink hover:text-deep" href="/login">Log in</Link>
-                <Button className="rounded-xl border-sky! bg-sky! px-5 text-ink hover:bg-[#8bdefc]! " href="/register">Get started</Button>
+                <Button className="rounded-xl px-5" href="/register">Get started</Button>
               </>
             )}
           </div>
@@ -287,8 +287,8 @@ export default function LandingPage() {
                 Understand a report, find the right doctor, book a visit and keep your recovery connected—without the usual confusion.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button className="rounded-xl border-sky! bg-sky! px-6 text-ink hover:bg-[#8bdefc]! " href="/register">Get started <Icon name="arrow" size={17} /></Button>
-                <Button className="rounded-xl border-line! bg-white! text-ink! hover:bg-paper! " href="/demo/patient" kind="outline">Try the patient demo</Button>
+                <Button className="rounded-xl px-6" href="/register">Get started <Icon name="arrow" size={17} /></Button>
+                <Button className="rounded-xl" href="/demo/patient" kind="outline">Try the patient demo</Button>
               </div>
               <p className="mt-5 flex items-center gap-2 text-sm text-muted"><Icon name="shield" size={17} />Fictional Nepali data · Demo workspace</p>
             </div>
@@ -384,7 +384,7 @@ export default function LandingPage() {
                     <li className="flex gap-3" key={item}><Icon className="shrink-0 text-mint" name="check" size={18} />{item}</li>
                   ))}
                 </ul>
-                <Button className="mt-8 rounded-xl border-sky! bg-sky! text-ink! hover:bg-[#8bdefc]! " href="/demo/patient">Open patient demo <Icon name="arrow" size={17} /></Button>
+                <Button className="mt-8 rounded-xl" href="/demo/patient">Open patient demo <Icon name="arrow" size={17} /></Button>
               </article>
               <article className="rounded-3xl border border-line bg-white p-7 sm:p-10">
                 <span className="grid size-12 place-items-center rounded-xl bg-mist text-deep"><Icon name="doctors" /></span>
@@ -395,7 +395,7 @@ export default function LandingPage() {
                     <li className="flex gap-3" key={item}><Icon className="shrink-0 text-deep" name="check" size={18} />{item}</li>
                   ))}
                 </ul>
-                <Button className="mt-8 rounded-xl border-line! bg-white! text-ink! hover:bg-paper! " href="/demo/doctor" kind="outline">Open doctor demo <Icon name="arrow" size={17} /></Button>
+                <Button className="mt-8 rounded-xl" href="/demo/doctor" kind="outline">Open doctor demo <Icon name="arrow" size={17} /></Button>
               </article>
             </div>
           </div>
@@ -461,7 +461,7 @@ export default function LandingPage() {
               <h2 className="mt-4 max-w-[18ch] text-[34px] leading-tight font-extrabold tracking-[-.045em] text-white sm:text-[46px]">Take the next step with confidence.</h2>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Button className="rounded-xl border-sky! bg-sky! text-ink! hover:bg-[#8bdefc]! " href="/demo/patient">Open patient demo <Icon name="arrow" size={17} /></Button>
+              <Button className="rounded-xl" href="/demo/patient">Open patient demo <Icon name="arrow" size={17} /></Button>
               <Button className="rounded-xl border-white/30! bg-transparent! text-white! hover:bg-white/10!" href="/register" kind="outline">Create an account</Button>
             </div>
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "../../components/ui/icon";
 import { Avatar, Button, Heading, Input, card } from "../../components/ui/primitives";
@@ -25,6 +26,32 @@ export default function ProfileForm({ viewer }) {
     signOut,
   } = usePortal();
   const isDoctor = viewer === "doctor";
+  const [profilePhoto, setProfilePhoto] = useState("");
+  const storedProfilePhoto =
+    profilePhoto ||
+    (me?.id ? localStorage.getItem(`medibridge-profile-photo:${me.id}`) ?? "" : "");
+
+  function chooseProfilePhoto(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Choose an image file.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError("Choose a profile image smaller than 2 MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const value = String(reader.result ?? "");
+      setProfilePhoto(value);
+      if (me?.id) localStorage.setItem(`medibridge-profile-photo:${me.id}`, value);
+      window.dispatchEvent(new CustomEvent("medibridge-profile-photo"));
+    };
+    reader.readAsDataURL(file);
+  }
 
   async function logOut() {
     await signOut();
@@ -33,11 +60,26 @@ export default function ProfileForm({ viewer }) {
 
   return (
     <>
-      <Heading title={isDoctor ? "Profile" : "Settings"}>
+      <Heading title="Profile">
         {isDoctor
           ? "Your public professional details and appointment availability."
-          : "Your name and city, as they appear across MediBridge."}
+          : "Your profile picture, display name and city."}
       </Heading>
+      <section className={`${card} mb-4 flex flex-wrap items-center gap-4 p-5`}>
+        <Avatar
+          initials={initialsOf(me?.full_name)}
+          size={56}
+          src={storedProfilePhoto || undefined}
+        />
+        <div className="min-w-0 flex-1">
+          <p className="font-extrabold">Profile picture</p>
+          <p className="mt-1 text-sm text-muted">PNG or JPG, up to 2 MB. Stored in this browser.</p>
+          <label className="mt-3 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-white px-4 py-2 text-sm font-extrabold hover:bg-paper">
+            Choose image
+            <input accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={chooseProfilePhoto} type="file" />
+          </label>
+        </div>
+      </section>
       {isDoctor && (
         <p className="mb-4 rounded-xl bg-mist p-4 text-sm font-semibold">
           Directory status: {myDoctor?.approved ? "Approved and public" : "Awaiting admin approval"}.

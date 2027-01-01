@@ -23,6 +23,7 @@ const paths = {
   logout: "M10 4H4v16h6m4-4 4-4-4-4m-6 4h13",
   plus: "M12 5v14M5 12h14",
   alert: "M12 3 2 21h20L12 3Zm0 6v5m0 3h.01",
+  sun: "M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
 };
 
 export const iconNames = Object.keys(paths);

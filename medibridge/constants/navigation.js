@@ -14,6 +14,7 @@ export const navigation = {
     ],
     preferences: [
       { label: "Settings", href: "/patient/profile", icon: "settings" },
+      { label: "Personalization", href: "/patient/personalization", icon: "spark" },
       { label: "Help & support", href: "/patient/help", icon: "help" },
     ],
     mobile: [
@@ -36,7 +37,10 @@ export const navigation = {
       { label: "Schedule", href: "/doctor/schedule", icon: "clock" },
       { label: "Profile", href: "/doctor/profile", icon: "user" },
     ],
-    preferences: [{ label: "Help & support", href: "/doctor/help", icon: "help" }],
+    preferences: [
+      { label: "Personalization", href: "/doctor/personalization", icon: "spark" },
+      { label: "Help & support", href: "/doctor/help", icon: "help" },
+    ],
     mobile: [
       { label: "Dashboard", href: "/doctor/dashboard", icon: "home" },
       { label: "Appointments", href: "/doctor/appointments", icon: "calendar" },

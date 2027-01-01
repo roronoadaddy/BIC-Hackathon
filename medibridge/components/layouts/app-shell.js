@@ -51,6 +51,7 @@ export default function AppShell({ section, children }) {
   const [accountMenu, setAccountMenu] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [unread, setUnread] = useState(true);
+  const [profilePhoto, setProfilePhoto] = useState("");
   const main = useRef(null);
   const firstRender = useRef(true);
 
@@ -59,9 +60,25 @@ export default function AppShell({ section, children }) {
   const accountName = me?.full_name || "Your account";
   const helpHref =
     section.preferences.find((item) => item.icon === "help")?.href ?? "/patient/help";
+  const personalizationHref =
+    section.preferences.find((item) => item.icon === "spark")?.href ??
+    (isDoctor ? "/doctor/personalization" : "/patient/personalization");
   const pendingRequests = appointments.filter((item) => item.status === "Pending").length;
   const next = appointments.filter((item) => item.status === "Confirmed")[0];
   const ready = status === "ready" && me;
+  const storedProfilePhoto =
+    profilePhoto ||
+    (me?.id
+      ? localStorage.getItem(`medibridge-profile-photo:${me.id}`) ?? ""
+      : "");
+
+  useEffect(() => {
+    if (!me?.id) return;
+    const loadPhoto = () =>
+      setProfilePhoto(localStorage.getItem(`medibridge-profile-photo:${me.id}`) ?? "");
+    window.addEventListener("medibridge-profile-photo", loadPhoto);
+    return () => window.removeEventListener("medibridge-profile-photo", loadPhoto);
+  }, [me?.id]);
 
   useEffect(() => {
     if (firstRender.current) {
@@ -144,7 +161,7 @@ export default function AppShell({ section, children }) {
             }}
             type="button"
           >
-            <Avatar initials={initialsOf(accountName)} />
+            <Avatar initials={initialsOf(accountName)} src={storedProfilePhoto || undefined} />
             <span className="min-w-0 flex-1 whitespace-normal">
               <span className="block break-words whitespace-normal font-extrabold leading-tight">{accountName}</span>
               <span className="block text-muted">{section.role} account</span>
@@ -160,7 +177,7 @@ export default function AppShell({ section, children }) {
                 <p className="truncate font-extrabold">{accountName}</p>
                 <p className="text-sm text-muted">{section.role} account</p>
               </div>
-              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={section.account.href}>
+              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={personalizationHref}>
                 <Icon name="user" size={18} /> Profile
               </Link>
               <button
@@ -176,9 +193,19 @@ export default function AppShell({ section, children }) {
                   Personalize profile
                 </Link>
               )}
-              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={section.account.href}>
+              <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={personalizationHref}>
                 <Icon name="spark" size={18} /> Personalization
               </Link>
+              <button
+                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-paper"
+                onClick={() => {
+                  goOfflineToggle();
+                  setAccountMenu(false);
+                }}
+                type="button"
+              >
+                <Icon name="pulse" size={18} /> {simulateOffline ? "End offline demo" : "Simulate offline"}
+              </button>
               <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={helpHref}>
                 <Icon name="help" size={18} /> Help & support
               </Link>
@@ -238,7 +265,7 @@ export default function AppShell({ section, children }) {
               }}
               type="button"
             >
-              <Avatar initials={initialsOf(accountName)} />
+              <Avatar initials={initialsOf(accountName)} src={storedProfilePhoto || undefined} />
             </button>
           </div>
           {notifications && (
@@ -280,6 +307,16 @@ export default function AppShell({ section, children }) {
               <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={section.account.href}>
                 <Icon name="spark" size={18} /> Personalization
               </Link>
+              <button
+                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left font-bold hover:bg-paper"
+                onClick={() => {
+                  goOfflineToggle();
+                  setAccountMenu(false);
+                }}
+                type="button"
+              >
+                <Icon name="pulse" size={18} /> {simulateOffline ? "End offline demo" : "Simulate offline"}
+              </button>
               <Link className="flex min-h-11 items-center gap-3 rounded-lg px-2 font-bold hover:bg-paper" href={helpHref}>
                 <Icon name="help" size={18} /> Help & support
               </Link>

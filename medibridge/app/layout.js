@@ -1,4 +1,5 @@
 import "./globals.css";
+import ThemeProvider from "../components/personalization/theme-provider";
 
 export const metadata = {
   title: {
@@ -12,7 +13,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><ThemeProvider>{children}</ThemeProvider></body>
     </html>
   );
 }
