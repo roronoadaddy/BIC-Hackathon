@@ -1,10 +1,10 @@
 import { GoogleGenAI } from "@google/genai";
 import { requireEnvironmentVariable } from "../supabase/env";
 
-export function createGeminiClient() {
+export function createGeminiClient(environmentVariable = "GEMINI_API_KEY") {
   const apiKey = requireEnvironmentVariable(
-    "GEMINI_API_KEY",
-    process.env.GEMINI_API_KEY,
+    environmentVariable,
+    process.env[environmentVariable],
   );
 
   return new GoogleGenAI({ apiKey });

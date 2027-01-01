@@ -108,7 +108,7 @@ export async function POST(request) {
 
     let client;
     try {
-      client = createGeminiClient();
+      client = createGeminiClient("GEMINI_API_KEY_1");
     } catch {
       return Response.json({
         answer: localResponse(userMessage, messages),

@@ -31,7 +31,7 @@ export async function explainDocument({ kind, documents, language, context, sign
   let client;
 
   try {
-    client = createGeminiClient();
+    client = createGeminiClient("GEMINI_API_KEY_2");
   } catch {
     throw httpError(503, "The explanation service is not configured.");
   }
