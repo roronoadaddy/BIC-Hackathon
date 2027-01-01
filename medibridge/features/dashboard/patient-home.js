@@ -17,8 +17,8 @@ export default function PatientHome() {
 
   return (
     <>
-      <section className="relative isolate min-h-[420px] overflow-hidden rounded-2xl border border-[#b5e6f8] bg-mist">
-        <div className="absolute inset-y-0 right-[-40px] hidden w-[45%] items-center justify-end sm:flex lg:right-[120px]">
+      <section className="relative isolate min-h-[420px] overflow-hidden rounded-2xl border border-[#b5e6f8] bg-mist lg:h-[307px] lg:min-h-0">
+        <div className="absolute inset-y-0 right-[-40px] hidden w-[45%] items-center justify-end sm:flex lg:top-[48px] lg:right-[120px] lg:bottom-auto lg:items-start">
           <Mascot controls={false} size={190} />
         </div>
         <div className="relative p-5 sm:max-w-[69%] sm:p-8 lg:py-8">
@@ -32,10 +32,16 @@ export default function PatientHome() {
             One platform. Every step of healthcare. Manage your care, understand your
             reports and recover with confidence.
           </p>
-          <div className="mt-5">
-            <Button href="/patient/find-doctors">
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button
+              className="!border-[#6d58dc] !bg-[#6d58dc] !text-white hover:!bg-[#5c49c9]"
+              href="/patient/find-doctors"
+            >
               <Icon name="calendar" size={18} /> Book an appointment{" "}
               <Icon name="arrow" size={17} />
+            </Button>
+            <Button kind="outline" href="/patient/reports">
+              <Icon name="file" size={18} /> Upload lab report
             </Button>
           </div>
         </div>
