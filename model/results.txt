@@ -1,0 +1,109 @@
+Specialist routing experiment | proxy labels, no clinical validation
+
+Python 3.14.7, sklearn 1.9.1, pandas 3.1.2, numpy 2.5.5, joblib 1.6.0
+
+hf://datasets/gretelai/symptom_to_diagnosis/
+
+Train=853 | synthetic used=160/160
+
+Train SHA256 10c3434e384d406d4a349f3e536d7ad8b7278094b7aab891b5f389b124bba4e0 | synthetic SHA256 d296ed71c9ce5172fe50255eb5ec4a3202a0617c2f093b552dfe3bb4c371824e
+
+Mapping {'Dermatologist': ['psoriasis', 'impetigo', 'fungal infection', 'chicken pox', 'drug reaction', 'allergy'], 'General physician': ['common cold', 'dengue', 'malaria', 'typhoid', 'diabetes'], 'Pulmonologist': ['bronchial asthma', 'pneumonia'], 'Gastroenterologist': ['gastroesophageal reflux disease', 'peptic ulcer disease', 'jaundice'], 'Orthopedist': ['arthritis', 'cervical spondylosis'], 'Cardiologist': ['hypertension', 'varicose veins'], 'Neurologist': ['migraine'], 'Urologist': ['urinary tract infection']}
+
+5 outer stratified folds grouped by normalized text, seed 42. Each fit averages three inner grouped folds with sigmoid calibration. Synthetic rows only enter classifier/vectorizer fitting.
+
+Balanced LinearSVC C=1 with word TF-IDF (1-2), char_wb (3-5), or both.
+
+Stress proxy uses first six words and swaps letters 2/3 in the last eligible word on odd rows. It can omit relevant symptoms.
+
+Selection maximizes mean pooled macro F1 across original and stress out-of-fold predictions. Ties prefer lower original log loss then higher cutoff.
+
+CV selection scores (not independent estimates)
+
+model cutoff original_F1 stress_F1 mean_F1 original_log_loss
+
+word 0.45 0.9524 0.5434 0.7479 0.2727
+
+word 0.55 0.9381 0.5202 0.7291 0.2727
+
+word 0.65 0.9199 0.4897 0.7048 0.2727
+
+word 0.75 0.8763 0.4300 0.6532 0.2727
+
+character 0.45 0.9516 0.5578 0.7547 0.2703
+
+character 0.55 0.9424 0.5240 0.7332 0.2703
+
+character 0.65 0.9225 0.4887 0.7056 0.2703
+
+character 0.75 0.8838 0.4291 0.6564 0.2703
+
+combined 0.45 0.9540 0.5523 0.7532 0.2488
+
+combined 0.55 0.9505 0.5185 0.7345 0.2488
+
+combined 0.65 0.9377 0.4917 0.7147 0.2488
+
+combined 0.75 0.8964 0.4329 0.6646 0.2488
+
+Selected character, fallback to General physician below 45%
+
+Test SHA256 6dff18b1f3df2d8dbb7f87517ed6d7f592e13d479d5420d7611bb93ec86111f5 | normalized train matches=1
+
+Official test
+n=212 | raw accuracy=0.9575 | routed accuracy=0.9481 | macro F1=0.9664
+Low confidence=4 | changed to GP=3 | raw log loss=0.2064
+                    precision    recall  f1-score   support
+
+      Cardiologist     1.0000    1.0000    1.0000        20
+     Dermatologist     0.9464    0.9298    0.9381        57
+Gastroenterologist     1.0000    0.8889    0.9412        27
+ General physician     0.8679    0.9388    0.9020        49
+       Neurologist     1.0000    1.0000    1.0000        10
+       Orthopedist     1.0000    0.9500    0.9744        20
+     Pulmonologist     0.9524    1.0000    0.9756        20
+         Urologist     1.0000    1.0000    1.0000         9
+
+          accuracy                         0.9481       212
+         macro avg     0.9708    0.9634    0.9664       212
+      weighted avg     0.9506    0.9481    0.9485       212
+
+Routed confusion matrix (rows actual, columns predicted)
+                    Cardiologist  Dermatologist  Gastroenterologist  General physician  Neurologist  Orthopedist  Pulmonologist  Urologist
+Cardiologist                  20              0                   0                  0            0            0              0          0
+Dermatologist                  0             53                   0                  4            0            0              0          0
+Gastroenterologist             0              1                  24                  2            0            0              0          0
+General physician              0              2                   0                 46            0            0              1          0
+Neurologist                    0              0                   0                  0           10            0              0          0
+Orthopedist                    0              0                   0                  1            0           19              0          0
+Pulmonologist                  0              0                   0                  0            0            0             20          0
+Urologist                      0              0                   0                  0            0            0              0          9
+
+Test excluding exact normalized matches
+n=211 | raw accuracy=0.9573 | routed accuracy=0.9479 | macro F1=0.9661
+Low confidence=4 | changed to GP=3 | raw log loss=0.2072
+                    precision    recall  f1-score   support
+
+      Cardiologist     1.0000    1.0000    1.0000        20
+     Dermatologist     0.9464    0.9298    0.9381        57
+Gastroenterologist     1.0000    0.8846    0.9388        26
+ General physician     0.8679    0.9388    0.9020        49
+       Neurologist     1.0000    1.0000    1.0000        10
+       Orthopedist     1.0000    0.9500    0.9744        20
+     Pulmonologist     0.9524    1.0000    0.9756        20
+         Urologist     1.0000    1.0000    1.0000         9
+
+          accuracy                         0.9479       211
+         macro avg     0.9708    0.9629    0.9661       211
+      weighted avg     0.9503    0.9479    0.9482       211
+
+Routed confusion matrix (rows actual, columns predicted)
+                    Cardiologist  Dermatologist  Gastroenterologist  General physician  Neurologist  Orthopedist  Pulmonologist  Urologist
+Cardiologist                  20              0                   0                  0            0            0              0          0
+Dermatologist                  0             53                   0                  4            0            0              0          0
+Gastroenterologist             0              1                  23                  2            0            0              0          0
+General physician              0              2                   0                 46            0            0              1          0
+Neurologist                    0              0                   0                  0           10            0              0          0
+Orthopedist                    0              0                   0                  1            0           19              0          0
+Pulmonologist                  0              0                   0                  0            0            0             20          0
+Urologist                      0              0                   0                  0            0            0              0          9

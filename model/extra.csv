@@ -1,0 +1,161 @@
+input_text,label,family
+this rash itches so much,Dermatologist,itch
+itchy red patches on my arms,Dermatologist,itch
+my skin is all itchy,Dermatologist,itch
+itchy rash on my stomack,Dermatologist,itch
+flaky skin on both elbows,Dermatologist,scale
+my scalp keeps peeling,Dermatologist,scale
+dry scaly patches on my knees,Dermatologist,scale
+scaley spots on my skin,Dermatologist,scale
+skin between my toes is peeling,Dermatologist,feet
+itchy toes after wearing sneakers,Dermatologist,feet
+my feet itch and flake,Dermatologist,feet
+itching betwen my toes,Dermatologist,feet
+round itchy spot on my leg,Dermatologist,ring
+got a rash shaped like a ring,Dermatologist,ring
+red circles on my skin,Dermatologist,ring
+itchy round patche on my arm,Dermatologist,ring
+little itchy bumps on my back,Dermatologist,bumps
+my hands broke out in a rash,Dermatologist,bumps
+tiny blisters that itch,Dermatologist,bumps
+red bumbs all over my arms,Dermatologist,bumps
+nose won't stop running,General physician,cold
+sneezing with a sore throat,General physician,cold
+stuffy nose and a cough,General physician,cold
+runny nose n sneezin,General physician,cold
+i feel feverish and achy,General physician,fever
+got chills and a fever,General physician,fever
+hot then cold and tired,General physician,fever
+feaver and body aches,General physician,fever
+been tired all week,General physician,tired
+i have zero energy,General physician,tired
+just feeling run down,General physician,tired
+always tierd lately,General physician,tired
+so thirsty all the time,General physician,thirst
+i keep drinking water and i'm still thirsty,General physician,thirst
+always thirsty and tired,General physician,thirst
+thristy all day,General physician,thirst
+i feel off today,General physician,vague
+my whole body aches,General physician,vague
+been feeling sick lately,General physician,vague
+dont feel gud,General physician,vague
+i keep wheezing,Pulmonologist,wheeze
+whistling sound when i breathe out,Pulmonologist,wheeze
+my breathing sounds wheezy,Pulmonologist,wheeze
+wheezin every night,Pulmonologist,wheeze
+cough wakes me up most nights,Pulmonologist,night
+been coughing at night for weeks,Pulmonologist,night
+night cough with a wheeze,Pulmonologist,night
+cant stop coffing at nite for weeks,Pulmonologist,night
+i wheeze after running,Pulmonologist,exercise
+jogging sets off my cough,Pulmonologist,exercise
+i cough and wheeze after sports,Pulmonologist,exercise
+wheezing after excercise,Pulmonologist,exercise
+had this cough for a month,Pulmonologist,persistent
+dry cough for weeks now,Pulmonologist,persistent
+my cough has lasted ages,Pulmonologist,persistent
+been coughin for weeks,Pulmonologist,persistent
+dust makes me wheeze,Pulmonologist,dust
+i start coughing in dusty rooms,Pulmonologist,dust
+cold air makes my breathing whistle,Pulmonologist,dust
+wheezey around dust,Pulmonologist,dust
+acid keeps coming up,Gastroenterologist,reflux
+sour taste after eating,Gastroenterologist,reflux
+food comes back up when i lie down,Gastroenterologist,reflux
+acid refluks at night,Gastroenterologist,reflux
+heartburn after meals,Gastroenterologist,burn
+spicy food gives me heartburn,Gastroenterologist,burn
+i get heartburn in bed,Gastroenterologist,burn
+heart burn after eatin,Gastroenterologist,burn
+my stomach burns after eating,Gastroenterologist,stomach
+burning in my upper belly before meals,Gastroenterologist,stomach
+stomach ache after every meal,Gastroenterologist,stomach
+stomache hurts after food,Gastroenterologist,stomach
+i get bloated after meals,Gastroenterologist,bloat
+my belly feels full after a few bites,Gastroenterologist,bloat
+always gassy after eating,Gastroenterologist,bloat
+bloated tummy after eatting,Gastroenterologist,bloat
+i keep burping up acid,Gastroenterologist,burp
+sour burps after dinner,Gastroenterologist,burp
+burping and stomach burning,Gastroenterologist,burp
+burpin up sour stuff,Gastroenterologist,burp
+my knee hurts on stairs,Orthopedist,knee
+sore knees when i walk,Orthopedist,knee
+knees feel stiff after sitting,Orthopedist,knee
+knee pain when bendin,Orthopedist,knee
+finger joints stiff in the morning,Orthopedist,hand
+my knuckles ache,Orthopedist,hand
+hurts to bend my fingers,Orthopedist,hand
+stif joints in my hands,Orthopedist,hand
+neck hurts when i turn it,Orthopedist,neck
+my neck feels stiff after desk work,Orthopedist,neck
+sore neck when looking down,Orthopedist,neck
+neck pain wen i turn,Orthopedist,neck
+hip aches when walking,Orthopedist,hip
+my hip feels stiff getting up,Orthopedist,hip
+hip joint hurts on stairs,Orthopedist,hip
+sore hip after walkin,Orthopedist,hip
+my joints ache every morning,Orthopedist,joint
+stiff painful joints,Orthopedist,joint
+joint pain when i move,Orthopedist,joint
+my joints r stiff,Orthopedist,joint
+my blood pressure keeps reading high,Cardiologist,reading
+high bp on several checks,Cardiologist,reading
+my blood pressure readings are up again,Cardiologist,reading
+blood presure stays high,Cardiologist,reading
+home bp monitor keeps showing high numbers,Cardiologist,monitor
+blood pressure high at home too,Cardiologist,monitor
+getting high readings on my bp cuff,Cardiologist,monitor
+bp high evry time i check,Cardiologist,monitor
+need a checkup for high blood pressure,Cardiologist,followup
+follow up for my high bp,Cardiologist,followup
+checking on my hypertension,Cardiologist,followup
+high blood presure review,Cardiologist,followup
+bp is high most mornings,Cardiologist,morning
+my morning blood pressure is always up,Cardiologist,morning
+blood pressure runs high when i wake up,Cardiologist,morning
+high bp in the mornin,Cardiologist,morning
+my bp is still high on medication,Cardiologist,control
+having trouble controlling my blood pressure,Cardiologist,control
+blood pressure stays up despite my pills,Cardiologist,control
+bp still high on meds,Cardiologist,control
+my usual headaches get worse in bright light,Neurologist,light
+lights hurt my eyes during headaches,Neurologist,light
+need a dark room when my head aches,Neurologist,light
+headach and light bothers me,Neurologist,light
+noise makes my headaches worse,Neurologist,sound
+sounds hurt when my head throbs,Neurologist,sound
+i need quiet during my headaches,Neurologist,sound
+loud noises make my hed hurt more,Neurologist,sound
+recurring headache on one side,Neurologist,one
+one side of my head throbs every few weeks,Neurologist,one
+i keep getting headaches on the left,Neurologist,one
+one sided headake again,Neurologist,one
+my headaches make me nauseous,Neurologist,nausea
+i feel sick with my usual headaches,Neurologist,nausea
+head hurts and i get queasy again,Neurologist,nausea
+headache n nausia every month,Neurologist,nausea
+throbbing headaches every month,Neurologist,pulse
+my head keeps pounding during these headaches,Neurologist,pulse
+i keep getting pulsing headaches,Neurologist,pulse
+throbbin headachs again,Neurologist,pulse
+it burns when i pee,Urologist,burnpee
+burning when passing urine,Urologist,burnpee
+peeing feels like fire,Urologist,burnpee
+burns wen i pee,Urologist,burnpee
+i keep needing to pee but barely anything comes out,Urologist,urge
+constant urge to pee just a few drops,Urologist,urge
+feel like peeing right after i go,Urologist,urge
+gotta pee again alredy,Urologist,urge
+it hurts to pee,Urologist,painpee
+pain when i urinate,Urologist,painpee
+peeing stings a lot,Urologist,painpee
+painful urinaton,Urologist,painpee
+my bladder feels full after peeing,Urologist,bladder
+bladder pressure and frequent peeing,Urologist,bladder
+bladder aches when i pee,Urologist,bladder
+blader feels full all the time,Urologist,bladder
+cloudy pee and it stings,Urologist,cloudy
+my urine looks cloudy and smells strong,Urologist,cloudy
+cloudy urine and frequent urges,Urologist,cloudy
+pee is clowdy and burns,Urologist,cloudy
