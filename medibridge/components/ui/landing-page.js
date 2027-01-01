@@ -1,0 +1,487 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import Icon from "./icon";
+import { Button } from "./primitives";
+import Mascot from "./mascot";
+import { createClient } from "../../lib/supabase/client";
+
+const navigation = [
+  { label: "The problem", href: "#problem" },
+  { label: "Services", href: "#services" },
+  { label: "How it works", href: "#how-it-works" },
+  { label: "For you", href: "#for-you" },
+  { label: "Safety", href: "#safety" },
+];
+
+const services = [
+  {
+    icon: "spark",
+    title: "Explain a report",
+    body: "Upload a report or prescription and read a plain-language explanation with questions for your doctor.",
+  },
+  {
+    icon: "doctors",
+    title: "Find the right doctor",
+    body: "Describe symptoms, get a specialty suggestion and compare doctors available for a booking.",
+  },
+  {
+    icon: "calendar",
+    title: "Book an appointment",
+    body: "Choose a fixed demo slot, send a request and follow its status until the doctor responds.",
+  },
+  {
+    icon: "pulse",
+    title: "Recovery check-in",
+    body: "Log pain, fever and a short note so a concerning check-in can be flagged for follow-up.",
+  },
+  {
+    icon: "users",
+    title: "Doctor workspace",
+    body: "Review appointments, open shared report explanations and save consultation notes.",
+  },
+  {
+    icon: "ambulance",
+    title: "Emergency demo",
+    body: "Walk through a request and live status flow. No ambulance is dispatched and no vehicle is sent.",
+  },
+];
+
+const steps = [
+  ["Upload", "Add a report or prescription as a PDF, JPG or PNG."],
+  ["Understand", "Read a simple explanation and prepare questions for your doctor."],
+  ["Find", "Describe symptoms and see a specialty suggestion, then compare doctors."],
+  ["Book", "Choose a fixed slot and follow the appointment status."],
+  ["Recover", "Check in after a visit and let a flagged response reach the doctor."],
+];
+
+function Logo() {
+  return (
+    <Link aria-label="MediBridge home" className="flex items-center gap-2.5" href="/">
+      <span className="grid size-10 place-items-center rounded-xl bg-sky text-ink">
+        <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24">
+          <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.8" />
+          <path d="M6.5 12h3l1.5-2 2 4 1.5-2h3" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.45" />
+        </svg>
+      </span>
+      <span className="text-[21px] font-extrabold tracking-[-.06em] text-ink">MediBridge<span className="text-deep">.</span></span>
+    </Link>
+  );
+}
+
+function CareDashboardPreview() {
+  return (
+    <div className="relative mx-auto w-full max-w-[610px]">
+      <div aria-hidden="true" className="absolute -inset-10 rounded-full bg-mist/80 blur-3xl" />
+      <div className="relative rounded-[24px] border border-[#badce7] bg-white p-3 shadow-[0_24px_70px_rgba(20,35,59,.12)] sm:p-5">
+        <div className="flex items-center justify-between border-b border-line pb-3">
+          <div className="flex items-center gap-2">
+            <span className="grid size-8 place-items-center rounded-lg bg-sky text-ink">
+              <Icon name="pulse" size={17} />
+            </span>
+            <span className="text-xs font-extrabold text-ink">Care dashboard</span>
+          </div>
+          <div className="flex gap-1.5">
+            <span className="size-2 rounded-full bg-[#d3c4d1]" />
+            <span className="size-2 rounded-full bg-[#d3c4d1]" />
+          </div>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-[1.15fr_.85fr]">
+          <div className="rounded-2xl bg-mist p-4 sm:p-5">
+            <span className="text-[9px] font-extrabold tracking-[.12em] text-deep uppercase">Your care dashboard</span>
+            <p className="mt-3 text-[22px] leading-tight font-extrabold tracking-[-.04em] text-ink sm:text-[28px]">Namaste, Anisha.</p>
+            <p className="mt-2 max-w-[32ch] text-[10px] leading-relaxed text-muted">Understand your report, find a doctor and keep your recovery in one place.</p>
+            <span className="mt-4 inline-flex rounded-xl bg-sky px-3 py-2 text-[9px] font-extrabold text-ink">Book an appointment →</span>
+          </div>
+          <div className="relative min-h-[155px] overflow-hidden rounded-2xl border border-[#badce7] bg-[#f8fdff]">
+            <div className="absolute inset-x-4 top-4 rounded-xl border border-line bg-white p-3 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-[8px] font-extrabold text-ink">Care plan</span>
+                <span className="rounded-full bg-[#d6faf2] px-2 py-1 text-[6px] font-extrabold text-[#20576c]">ON TRACK</span>
+              </div>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {["file", "doctors", "pulse"].map((icon, index) => (
+                  <span className={`grid h-9 place-items-center rounded-lg ${index === 1 ? "bg-sky" : "bg-mist"} text-ink`} key={icon}>
+                    <Icon name={icon} size={14} />
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="absolute right-3 bottom-3 left-3 rounded-xl bg-ink p-3 text-white">
+              <p className="text-[7px] font-extrabold">Next appointment</p>
+              <p className="mt-1 text-[6px] text-white/70">Friday · 10:00 AM · General Medicine</p>
+            </div>
+          </div>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            ["spark", "Explain a report"],
+            ["doctors", "Find a doctor"],
+            ["pulse", "Recovery"],
+            ["ambulance", "Emergency"],
+          ].map(([icon, label]) => (
+            <div className="rounded-xl border border-line p-3" key={label}>
+              <span className="grid size-8 place-items-center rounded-lg bg-mist text-deep"><Icon name={icon} size={15} /></span>
+              <p className="mt-2 text-[7px] font-extrabold text-ink">{label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="absolute -right-3 -bottom-8 hidden w-[175px] rotate-[-2deg] rounded-[26px] border-[6px] border-ink bg-white p-2 shadow-[0_20px_55px_rgba(20,35,59,.18)] sm:block">
+        <div className="mx-auto mb-2 h-3 w-14 rounded-full bg-ink" />
+        <div className="rounded-[17px] bg-paper p-3">
+          <p className="text-[8px] font-extrabold text-ink">Your care</p>
+          <p className="mt-2 text-[12px] font-extrabold text-ink">Next step</p>
+          <div className="mt-2 rounded-xl bg-sky p-3">
+            <p className="text-[7px] font-extrabold text-ink">Choose a doctor</p>
+            <p className="mt-1 text-[6px] text-muted">Your follow-up is ready to book.</p>
+          </div>
+          <div className="mt-2 grid grid-cols-3 gap-1">
+            {["file", "doctors", "pulse"].map((icon) => (
+              <span className="grid h-7 place-items-center rounded-lg bg-white text-deep" key={icon}><Icon name={icon} size={12} /></span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LandingGuide() {
+  const [open, setOpen] = useState(false);
+  const [answer, setAnswer] = useState("Namaste! I can help you find the right next step.");
+  const answers = {
+    report: "Upload a report or prescription, then read a plain-language explanation with questions for your doctor.",
+    doctor: "Describe symptoms to get a specialty suggestion, then open a doctor profile and choose a fixed demo slot.",
+    demo: "The patient demo opens sample data so you can try report explanation, booking, recovery check-in and emergency flow.",
+  };
+  const ask = (key) => {
+    setOpen(true);
+    setAnswer(answers[key]);
+  };
+  const scrollTo = (id) => {
+    setOpen(false);
+    document.querySelector(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <div className="fixed right-4 bottom-4 z-[70] flex items-end gap-3 sm:right-6 sm:bottom-6">
+      {open && (
+        <div className="w-[min(330px,calc(100vw-2rem))] rounded-2xl border border-line bg-white p-4 shadow-[0_20px_60px_rgba(20,35,59,.18)]">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-extrabold tracking-[.12em] text-deep uppercase">MediGuide</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted">{answer}</p>
+            </div>
+            <button aria-label="Close guide" className="grid size-8 shrink-0 place-items-center rounded-full bg-paper text-ink" onClick={() => setOpen(false)} type="button">×</button>
+          </div>
+          <div className="mt-4 grid gap-2">
+            <button className="rounded-xl bg-paper px-3 py-3 text-left text-sm font-bold text-ink hover:bg-mist" onClick={() => ask("report")} type="button">How do I understand a report?</button>
+            <button className="rounded-xl bg-paper px-3 py-3 text-left text-sm font-bold text-ink hover:bg-mist" onClick={() => ask("doctor")} type="button">How do I find a doctor?</button>
+            <button className="rounded-xl bg-paper px-3 py-3 text-left text-sm font-bold text-ink hover:bg-mist" onClick={() => ask("demo")} type="button">What can I try in the demo?</button>
+            <button className="rounded-xl bg-ink px-3 py-3 text-left text-sm font-bold text-white hover:bg-deep" onClick={() => scrollTo("#services")} type="button">Show me the services →</button>
+          </div>
+        </div>
+      )}
+      <button
+        aria-expanded={open}
+        aria-label={open ? "Close MediGuide" : "Open MediGuide"}
+        className="group grid size-[88px] place-items-center rounded-full border-4 border-white bg-mist shadow-[0_14px_35px_rgba(20,35,59,.18)] transition hover:-translate-y-1"
+        onClick={() => setOpen((value) => !value)}
+        type="button"
+      >
+        <div className="guide-mascot"><Mascot controls={false} interactive={false} size={82} /></div>
+      </button>
+    </div>
+  );
+}
+
+export default function LandingPage() {
+  const [authState, setAuthState] = useState("loading");
+  const [dashboardHref, setDashboardHref] = useState("/patient/dashboard");
+
+  useEffect(() => {
+    const elements = document.querySelectorAll("[data-reveal]");
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      }),
+      { threshold: 0.12 },
+    );
+    elements.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const supabase = createClient();
+    let active = true;
+
+    const resolveSession = async (session) => {
+      if (!active) return;
+      if (!session?.user) {
+        setAuthState("signed-out");
+        return;
+      }
+
+      const { data: profile, error } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", session.user.id)
+        .maybeSingle();
+
+      if (!active) return;
+      if (error) {
+        console.error("Could not load the signed-in dashboard role.", error);
+      }
+      setDashboardHref(profile?.role === "doctor" ? "/doctor/dashboard" : "/patient/dashboard");
+      setAuthState("signed-in");
+    };
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        console.error("Could not read the current session.", error);
+        if (active) setAuthState("signed-out");
+        return;
+      }
+      resolveSession(data.session);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      resolveSession(session);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  return (
+    <>
+      <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-[76px] w-full max-w-[1180px] items-center justify-between px-5 sm:px-8">
+          <Logo />
+          <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
+            {navigation.map((item) => (
+              <a className="text-sm font-bold text-muted hover:text-ink" href={item.href} key={item.href}>{item.label}</a>
+            ))}
+          </nav>
+          <div className="hidden items-center gap-3 sm:flex">
+            {authState === "loading" ? (
+              <span aria-label="Checking your account" className="h-11 w-[154px] animate-pulse rounded-xl bg-paper" />
+            ) : authState === "signed-in" ? (
+              <Button className="rounded-xl border-sky! bg-sky! px-5 text-ink hover:bg-[#8bdefc]! " href={dashboardHref}>
+                Dashboard <Icon name="arrow" size={17} />
+              </Button>
+            ) : (
+              <>
+                <Link className="inline-flex min-h-11 items-center px-3 text-sm font-bold text-ink hover:text-deep" href="/login">Log in</Link>
+                <Button className="rounded-xl border-sky! bg-sky! px-5 text-ink hover:bg-[#8bdefc]! " href="/register">Get started</Button>
+              </>
+            )}
+          </div>
+          <details className="relative sm:hidden">
+            <summary aria-label="Open menu" className="grid size-11 cursor-pointer list-none place-items-center rounded-xl border border-line">
+              <Icon name="settings" />
+            </summary>
+            <nav aria-label="Mobile primary" className="absolute right-0 mt-2 grid w-56 gap-1 rounded-xl border border-line bg-white p-2 shadow-xl">
+              {navigation.map((item) => (
+                <a className="rounded-lg px-3 py-3 text-sm font-bold hover:bg-paper" href={item.href} key={item.href}>{item.label}</a>
+              ))}
+              {authState === "signed-in" ? (
+                <Link className="rounded-lg bg-sky px-3 py-3 text-sm font-bold text-ink" href={dashboardHref}>Dashboard →</Link>
+              ) : authState === "signed-out" ? (
+                <>
+                  <Link className="rounded-lg px-3 py-3 text-sm font-bold hover:bg-paper" href="/login">Log in</Link>
+                  <Link className="rounded-lg bg-sky px-3 py-3 text-sm font-bold text-ink" href="/register">Get started</Link>
+                </>
+              ) : null}
+            </nav>
+          </details>
+        </div>
+      </header>
+
+      <main>
+        <section className="overflow-hidden bg-mist">
+          <div className="mx-auto grid min-h-[690px] w-full max-w-[1180px] items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[.88fr_1.12fr] lg:gap-10 lg:py-20">
+            <div className="hero-enter relative z-10">
+              <span className="inline-flex rounded-full bg-white px-4 py-2 text-xs font-extrabold tracking-[.08em] text-deep uppercase">Healthcare, from report to recovery</span>
+              <h1 className="mt-6 max-w-[14ch] text-[42px] leading-[1.08] font-extrabold tracking-[-.055em] text-ink sm:text-[58px] lg:text-[64px]">
+                Care that stays connected.
+              </h1>
+              <p className="mt-6 max-w-[52ch] text-[16px] leading-relaxed text-muted">
+                Understand a report, find the right doctor, book a visit and keep your recovery connected—without the usual confusion.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button className="rounded-xl border-sky! bg-sky! px-6 text-ink hover:bg-[#8bdefc]! " href="/register">Get started <Icon name="arrow" size={17} /></Button>
+                <Button className="rounded-xl border-line! bg-white! text-ink! hover:bg-paper! " href="/patient/dashboard" kind="outline">Try the patient demo</Button>
+              </div>
+              <p className="mt-5 flex items-center gap-2 text-sm text-muted"><Icon name="shield" size={17} />Fictional Nepali data · Demo workspace</p>
+            </div>
+            <div className="hero-enter-delay relative"><CareDashboardPreview /></div>
+          </div>
+        </section>
+
+        <section className="border-b border-line bg-white" data-reveal>
+          <div className="mx-auto grid w-full max-w-[1180px] grid-cols-2 gap-px bg-line px-5 sm:grid-cols-4 sm:px-8">
+            {[["5", "care steps"], ["6", "demo services"], ["2", "workspaces"], ["102", "real emergency"]].map(([value, label]) => (
+              <div className="bg-white px-4 py-6 text-center" key={label}>
+                <p className="text-[28px] font-extrabold text-deep">{value}</p>
+                <p className="mt-1 text-xs font-bold text-muted">{label}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="bg-white" data-reveal id="problem">
+          <div className="mx-auto grid w-full max-w-[1180px] gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[.7fr_1.3fr] lg:gap-20 lg:py-28">
+            <div>
+              <p className="text-xs font-extrabold tracking-[.14em] text-deep uppercase">The problem</p>
+              <h2 className="mt-4 text-[34px] leading-tight font-extrabold tracking-[-.045em] text-ink sm:text-[46px]">Care gets lost between the moments.</h2>
+              <p className="mt-5 max-w-[38ch] leading-relaxed text-muted">MediBridge was built around the points where patients in Nepal get stuck.</p>
+            </div>
+            <div className="grid gap-4">
+              {[
+                ["01", "A report you cannot read", "Numbers, ranges and abbreviations with no one to explain what they mean for you."],
+                ["02", "No idea which doctor to see", "You leave with a piece of paper instead of a referral, and the next step stays unclear."],
+                ["03", "Care stops after the visit", "Nobody checks how you are recovering, so a slow recovery is noticed late or not at all."],
+              ].map(([number, title, body]) => (
+                <article className="grid gap-5 rounded-2xl border border-line p-5 sm:grid-cols-[55px_1fr] sm:p-7" key={title}>
+                  <span className="text-sm font-extrabold text-deep">{number}</span>
+                  <div><h3 className="text-xl font-extrabold text-ink">{title}</h3><p className="mt-2 leading-relaxed text-muted">{body}</p></div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-paper" data-reveal id="services">
+          <div className="mx-auto w-full max-w-[1180px] px-5 py-20 sm:px-8 lg:py-28">
+            <div className="max-w-[620px]">
+              <p className="text-xs font-extrabold tracking-[.14em] text-deep uppercase">Services</p>
+              <h2 className="mt-4 text-[34px] leading-tight font-extrabold tracking-[-.045em] text-ink sm:text-[46px]">Everything you need for the next step.</h2>
+              <p className="mt-5 leading-relaxed text-muted">The demo follows the MVP journey: explain, find, book, doctor review, emergency and recovery.</p>
+            </div>
+            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {services.map((service, index) => (
+                <article className={`rounded-2xl border p-6 transition hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(20,35,59,.08)] ${index === 0 ? "border-[#b5e6f8] bg-mist" : "border-line bg-white"}`} key={service.title}>
+                  <span className="grid size-12 place-items-center rounded-xl bg-sky text-ink"><Icon name={service.icon} /></span>
+                  <h3 className="mt-5 text-lg font-extrabold text-ink">{service.title}</h3>
+                  <p className="mt-2 leading-relaxed text-muted">{service.body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white" data-reveal id="how-it-works">
+          <div className="mx-auto w-full max-w-[1180px] px-5 py-20 sm:px-8 lg:py-28">
+            <div className="text-center">
+              <p className="text-xs font-extrabold tracking-[.14em] text-deep uppercase">How it works</p>
+              <h2 className="mx-auto mt-4 max-w-[20ch] text-[34px] leading-tight font-extrabold tracking-[-.045em] text-ink sm:text-[46px]">Five steps, in the order care happens.</h2>
+            </div>
+            <ol className="mt-14 grid gap-5 md:grid-cols-3 lg:grid-cols-5">
+              {steps.map(([title, body], index) => (
+                <li className="rounded-2xl border border-line p-5" key={title}>
+                  <span className="grid size-10 place-items-center rounded-full bg-ink text-sm font-extrabold text-white">{index + 1}</span>
+                  <h3 className="mt-5 text-lg font-extrabold text-ink">{title}</h3>
+                  <p className="mt-2 leading-relaxed text-muted">{body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="bg-mist" data-reveal id="for-you">
+          <div className="mx-auto w-full max-w-[1180px] px-5 py-20 sm:px-8 lg:py-28">
+            <div className="text-center">
+              <p className="text-xs font-extrabold tracking-[.14em] text-deep uppercase">For you</p>
+              <h2 className="mt-4 text-[34px] font-extrabold tracking-[-.045em] text-ink sm:text-[46px]">One platform, two workspaces.</h2>
+            </div>
+            <div className="mt-12 grid gap-6 lg:grid-cols-2">
+              <article className="rounded-3xl bg-ink p-7 text-white sm:p-10">
+                <span className="grid size-12 place-items-center rounded-xl bg-sky text-ink"><Icon name="user" /></span>
+                <h3 className="mt-6 text-[26px] font-extrabold">For patients</h3>
+                <p className="mt-3 max-w-[45ch] leading-relaxed text-white/70">Keep your own care in one place and know what happens next.</p>
+                <ul className="mt-6 grid gap-3">
+                  {["Reports and prescriptions", "Every appointment status", "Your recovery log", "Demo ambulance request"].map((item) => (
+                    <li className="flex gap-3" key={item}><Icon className="shrink-0 text-mint" name="check" size={18} />{item}</li>
+                  ))}
+                </ul>
+                <Button className="mt-8 rounded-xl border-sky! bg-sky! text-ink! hover:bg-[#8bdefc]! " href="/patient/dashboard">Open patient demo <Icon name="arrow" size={17} /></Button>
+              </article>
+              <article className="rounded-3xl border border-line bg-white p-7 sm:p-10">
+                <span className="grid size-12 place-items-center rounded-xl bg-mist text-deep"><Icon name="doctors" /></span>
+                <h3 className="mt-6 text-[26px] font-extrabold text-ink">For doctors</h3>
+                <p className="mt-3 max-w-[45ch] leading-relaxed text-muted">See the requests and check-ins that need a decision, without hunting for them.</p>
+                <ul className="mt-6 grid gap-3 text-ink">
+                  {["Requests to accept or decline", "Shared reports and consultation notes", "Check-ins flagged for follow-up", "A sample patient record"].map((item) => (
+                    <li className="flex gap-3" key={item}><Icon className="shrink-0 text-deep" name="check" size={18} />{item}</li>
+                  ))}
+                </ul>
+                <Button className="mt-8 rounded-xl border-line! bg-white! text-ink! hover:bg-paper! " href="/doctor/dashboard" kind="outline">Open doctor demo <Icon name="arrow" size={17} /></Button>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white" data-reveal id="safety">
+          <div className="mx-auto w-full max-w-[1180px] px-5 py-20 sm:px-8 lg:py-24">
+            <div className="rounded-3xl border border-line bg-alert p-7 sm:p-10">
+              <div className="grid gap-8 lg:grid-cols-[.7fr_1.3fr]">
+                <div>
+                  <p className="text-xs font-extrabold tracking-[.14em] text-danger uppercase">Safety first</p>
+                  <h2 className="mt-4 text-[28px] leading-tight font-extrabold tracking-[-.04em] text-ink sm:text-[36px]">MediBridge does not diagnose.</h2>
+                </div>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <p className="leading-relaxed text-muted"><strong className="text-ink">AI explanations may contain mistakes.</strong> Confirm every result with your doctor.</p>
+                  <p className="leading-relaxed text-muted"><strong className="text-ink">Emergency transport is a demo.</strong> No vehicle is sent. In a real emergency call 102.</p>
+                  <p className="leading-relaxed text-muted"><strong className="text-ink">Fictional data only.</strong> Do not enter real health information in the demo.</p>
+                  <p className="leading-relaxed text-muted"><strong className="text-ink">Not monitored in real time.</strong> Recovery flags are demo placeholders, not clinical rules.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-ink" data-reveal>
+          <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-8 px-5 py-16 sm:px-8 lg:flex-row lg:items-end lg:justify-between lg:py-20">
+            <div>
+              <p className="text-xs font-extrabold tracking-[.14em] text-sky uppercase">Start with the demo</p>
+              <h2 className="mt-4 max-w-[18ch] text-[34px] leading-tight font-extrabold tracking-[-.045em] text-white sm:text-[46px]">Take the next step with confidence.</h2>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button className="rounded-xl border-sky! bg-sky! text-ink! hover:bg-[#8bdefc]! " href="/patient/dashboard">Open patient demo <Icon name="arrow" size={17} /></Button>
+              <Button className="rounded-xl border-white/30! bg-transparent! text-white! hover:bg-white/10!" href="/register" kind="outline">Create an account</Button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-line bg-white">
+        <div className="mx-auto w-full max-w-[1180px] px-5 py-12 sm:px-8">
+          <div className="grid gap-10 md:grid-cols-[1fr_auto]">
+            <div><Logo /><p className="mt-4 max-w-[40ch] leading-relaxed text-muted">One platform for the moments between report, doctor, visit and recovery.</p></div>
+            <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-3 sm:grid-cols-3">
+              {navigation.map((item) => <a className="text-sm font-bold text-muted hover:text-ink" href={item.href} key={item.href}>{item.label}</a>)}
+              <Link className="text-sm font-bold text-muted hover:text-ink" href="/login">Log in</Link>
+              <Link className="text-sm font-bold text-muted hover:text-ink" href="/register">Get started</Link>
+              <Link className="text-sm font-bold text-muted hover:text-ink" href="/patient/help">Help & support</Link>
+            </nav>
+          </div>
+          <div className="mt-10 flex flex-wrap justify-between gap-4 border-t border-line pt-6 text-sm text-muted">
+            <span>Demo workspace · Fictional Nepali data</span>
+            <span>MediBridge does not diagnose. In a real emergency call 102.</span>
+          </div>
+        </div>
+      </footer>
+      <LandingGuide />
+    </>
+  );
+}

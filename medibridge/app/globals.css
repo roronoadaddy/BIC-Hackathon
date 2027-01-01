@@ -22,6 +22,34 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+
+  [data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .hero-enter {
+    animation: hero-in .75s cubic-bezier(.2,.8,.2,1) both;
+  }
+
+  .hero-enter-delay {
+    animation: hero-in .9s .15s cubic-bezier(.2,.8,.2,1) both;
+  }
+
+  @keyframes hero-in {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .guide-mascot .mb-pop {
+    display: none;
+  }
+
   body {
     background: #fff;
     color: var(--color-ink);
