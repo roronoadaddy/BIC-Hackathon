@@ -32,7 +32,7 @@ export default function AvailabilityView() {
             <div className="flex flex-wrap gap-x-3">
               {WEEKDAYS.map((day, weekday) => (
                 <label className="flex min-h-11 items-center gap-2" key={day}>
-                  <input
+                  <input 
                     checked={schedule.includes(weekday)}
                     onChange={(event) => toggleWeekday(weekday, event.target.checked)}
                     type="checkbox"
